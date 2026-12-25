@@ -1,0 +1,47 @@
+/* The daily routine: which blocks belong to a date, and how their results are saved and read back. */
+window.Plan = (function () {
+  "use strict";
+  const { fromIso, addDays, today, clockText } = UI;
+  const BLOCK = {
+    maths: { name: "Mental maths sprint", what: "3 rounds of 2 minutes", mins: 10, test: "b-maths", opt: { rounds: 3 } },
+    num: { name: "Numerical reasoning", what: "10 questions on tables and charts", mins: 10, test: "b-num", opt: {} },
+    prob: { name: "Probability", what: "3 questions, with hints", mins: 10, test: "b-prob", opt: { n: 3 } },
+    seq: { name: "Number sequences", what: "10 of “what comes next?”", mins: 10, test: "b-seq", opt: {} },
+    code: { name: "Coding", what: "1 Python problem", mins: 10, test: "b-code", opt: {} },
+    redo: { name: "Coding", what: "This week's hardest problem again, from a blank page", mins: 10, test: "b-code", opt: { redo: 1 } },
+    talk: { name: "Interview answer", what: "1 question, 2 minutes to speak", mins: 10, test: "b-talk", opt: {} },
+    sjt: { name: "Work scenarios", what: "2 situations, best and worst response", mins: 10, test: "b-sjt", opt: { n: 2 } },
+    case: { name: "Case practice", what: "1 case from a firm's own site", mins: 30, test: "b-case", opt: {} }
+  };
+  const caseNo = date => { let n = 0; for (let d = "2027-01-18"; d < date; d = addDays(d, 1)) if ([1, 4].includes(fromIso(d).getDay())) n++; return n; };
+  function planFor(date) {
+    const w = fromIso(date).getDay(), rows = [];
+    if (w === 0) return { kind: "rest", rows, note: "Sunday is your day off." };
+    if (w === 6) {
+      const weeks = Math.round((fromIso(date) - fromIso("2026-12-26")) / 6048e5), bank = Math.abs(weeks) % 2 === 1;
+      return { kind: "mock", test: bank ? "mock-bank" : "mock-trading", rows, note: bank ? "Saturday mock: bank and consulting style, 32 minutes." : "Saturday mock: trading firm style, 33 minutes." };
+    }
+    if (date >= "2027-04-01") return { kind: "week", rows: ["maths", "num"], note: "20 minutes to keep your speed up. Do a mock before each new test." };
+    rows.push("maths", "num", [1, 3, 5].includes(w) ? "prob" : "seq", w === 5 ? "redo" : "code", w === 4 ? "sjt" : "talk");
+    let note = "50 minutes, five blocks of ten.";
+    if (date >= "2027-01-18" && date <= "2027-02-14" && (w === 1 || w === 4)) { rows.push("case"); note = "80 minutes today: the usual five blocks, then a case."; }
+    if (date >= "2027-02-15") note = "50 minutes, five blocks of ten. Got a test invite? Do that firm's test instead.";
+    return { kind: "week", rows, note };
+  }
+  const dayDoc = d => { const x = Store.get("day-" + d); x.blocks = x.blocks || {}; x.log = x.log || []; return x; };
+  function save(date, id, result, daily) {
+    const d = dayDoc(date); result.at = Date.now(); if (daily) d.blocks[id] = result;
+    d.log.push(Object.assign({ k: id, mode: daily ? "plan" : "free" }, ["score", "right", "total", "level"].reduce((o, k) => (result[k] !== undefined && (o[k] = result[k]), o), {})));
+    d.log = d.log.slice(-80); Store.set("day-" + date, d);
+  }
+  const text = (id, x) => {
+    if (!x) return "";
+    if (id === "maths") return `Best ${x.score}`;
+    if (id === "code" || id === "redo") return x.right ? (x.tries === 1 ? "Solved first try" : `Solved in ${x.tries} tries`) : "Not solved yet";
+    if (id === "talk") return x.said ? `Spoke for ${clockText(x.said)}` : "Done";
+    if (id === "case") return "Done";
+    return `${x.right} of ${x.total}`;
+  };
+  const left = (date, p) => { const d = dayDoc(date); return (p || planFor(date)).rows.filter(b => !d.blocks[b]); };
+  return { BLOCK, caseNo, planFor, dayDoc, save, text, left, today };
+})();

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily test practice</title>
+<meta name="claude:search" content="Practice app for graduate online tests and interviews. Timed copies of quant trading tests (80 in 8, sequences, probability, order books), numerical, verbal and logical reasoning, Watson Glaser, banking technicals, LBO models, SQL and Excel tasks, consulting cases and short games, with working and the fastest method after each question. Firm presets run a firm's tests in order. HireVue-style video interviews are recorded and marked by Claude. A planner takes a test or interview, its due date, how deep to go and how well each part is known, and builds a day-by-day plan. A Learn page has short lessons with worked examples, weak and strong example answers, and a formula sheet. Also runs a 50-minute daily session, mental maths speed rounds and spaced review of wrong answers, and keeps scores, streaks and weak topics. Also known as an online assessment trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/pip.css">
+</head>
+<body>
+<claude-header class="site">
+  <button id="menubtn" class="quiet" data-act="menu" aria-controls="menu" aria-label="Menu"></button>
+  <a class="brand" href="#home"><span id="logo"></span>Daily test practice</a>
+  <a id="streak" class="streak" href="#results" hidden><span id="flame"></span><b id="streakn"></b><span class="sr"> in a row</span></a>
+  <button id="install" class="quiet" hidden>Install as an app</button>
+  <button class="quiet keys" data-act="help">Shortcuts <kbd>?</kbd></button>
+</claude-header>
+<div class="shell">
+<nav id="menu" aria-label="Main"></nav>
+<nav id="dock" aria-label="Main pages"></nav>
+<div class="col" id="col">
+<main id="main"><p class="tell">Getting things ready…</p></main>
+<footer class="foot"><span id="sync">Saving in this browser</span><a href="#sources">How real is this?</a></footer>
+</div>
+</div>
+<div id="shade" hidden></div>
+<dialog id="help" aria-labelledby="helph">
+  <h2 id="helph">Keyboard shortcuts</h2>
+  <h3>In a test</h3>
+  <dl><div><dt><kbd>1</kbd> to <kbd>9</kbd></dt><dd>Pick an answer</dd></div><div><dt><kbd>Enter</kbd></dt><dd>Check, or go to the next question</dd></div><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move between questions</dd></div><div><dt><kbd>F</kbd></dt><dd>Flag it to come back</dd></div><div><dt><kbd>S</kbd></dt><dd>Skip</dd></div><div><dt><kbd>H</kbd></dt><dd>Hint (in practice)</dd></div><div><dt><kbd>⌘</kbd> <kbd>Enter</kbd></dt><dd>Run your SQL or check your Python</dd></div></dl>
+  <h3>Anywhere else</h3>
+  <dl><div><dt><kbd>H</kbd></dt><dd>Home</dd></div><div><dt><kbd>P</kbd></dt><dd>Your plans</dd></div><div><dt><kbd>L</kbd></dt><dd>Learn</dd></div><div><dt><kbd>T</kbd></dt><dd>Tests</dd></div><div><dt><kbd>F</kbd></dt><dd>Firms</dd></div><div><dt><kbd>V</kbd></dt><dd>Video interview</dd></div><div><dt><kbd>W</kbd></dt><dd>Review wrong answers</dd></div><div><dt><kbd>R</kbd></dt><dd>Results</dd></div><div><dt><kbd>Enter</kbd></dt><dd>Start or continue what's at the top</dd></div><div><dt><kbd>/</kbd></dt><dd>Find a test or firm</dd></div><div><dt><kbd>M</kbd></dt><dd>Show or hide the menu</dd></div><div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div></dl>
+  <button class="go" data-act="closehelp">Close</button>
+</dialog>
+<script src="js/gen.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/bank-verbal.js"></script>
+<script src="js/bank-finance.js"></script>
+<script src="js/bank-data.js"></script>
+<script src="js/bank-more.js"></script>
+<script src="js/more-verbal.js"></script>
+<script src="js/more-cases.js"></script>
+<script src="js/more-work.js"></script>
+<script src="js/problems.js"></script>
+<script src="js/harness.js"></script>
+<script src="js/fast.js"></script>
+<script src="js/make.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/store.js"></script>
+<script src="js/python.js"></script>
+<script src="js/sql.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/keys.js"></script>
+<script src="js/pip.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/games.js"></script>
+<script src="js/tests.js"></script>
+<script src="js/firms.js"></script>
+<script src="js/study.js"></script>
+<script src="js/kinds.js"></script>
+<script src="js/run.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/hire-bank.js"></script>
+<script src="js/hire.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/prep-bank.js"></script>
+<script src="js/prep.js"></script>
+<script src="js/side.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+# Daily test practice
+
+A web app for practising the online tests and interviews used by trading firms, banks, consultancies and the Big 4. Pip the kiwi keeps you company.
+
+![The home page](pictures/home.png)
+
+## What it does
+
+- **Tests.** More than 60 timed or untimed tests: numerical, verbal, logical, Watson Glaser, mental maths, probability, number sequences, Python, SQL, Excel, online cases and work scenarios. Timed mode runs a real clock and shows the answers at the end. Practice mode gives hints and working as you go.
+- **Plans.** Pick a firm or a kind of test, the due date, how deep to go and how long you have each day. The app plans every day up to the date and changes the plan as your results come in.
+- **Learn.** 28 short lessons with worked examples, 14 example answers with a weak and a strong version side by side, and a formula sheet.
+- **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. Videos stay in your browser.
+- **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
+
+| Learn | Plans | Code box |
+| --- | --- | --- |
+| ![Lessons](pictures/learn.png) | ![Planner](pictures/planner.png) | ![Code box with arrow buttons](pictures/code.png) |
+
+## Run it on your computer
+
+It's plain HTML, CSS and JavaScript, so there is nothing to install or build. It does need a small local server, because the Python and SQL parts load files that a browser won't open straight from a folder.
+
+1. Open a terminal in this folder.
+2. Run `python3 -m http.server 8000`.
+3. Go to <http://localhost:8000>.
+
+Your results are saved in that browser.
+
+The app was first made as a page inside Claude. Saving to an account and having Claude mark video answers only work there. Everything else works on its own.
+
+## How it's put together
+
+| Files | What's in them |
+| --- | --- |
+| `index.html`, `css/` | The page and its look |
+| `js/gen.js`, `js/make.js` | Questions made fresh each time, with their answers worked out in code |
+| `js/bank*.js`, `js/more-*.js`, `js/problems.js` | Written questions, cases and Python problems |
+| `js/tests.js`, `js/firms.js` | The list of tests, and which firm uses which |
+| `js/run.js`, `js/kinds.js`, `js/games.js` | The clock, each kind of question, and the games |
+| `js/prep.js`, `js/prep-bank.js` | The planner |
+| `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
+| `js/hire.js`, `js/hire-bank.js` | The video interview |
+| `js/store.js`, `js/study.js` | Saving, streaks and the review list |
+| `js/pages.js`, `js/app.js`, `js/side.js`, `js/ui.js`, `js/pip.js`, `js/keys.js` | Pages, menus, Pip and the code buttons |
+| `pyodide/`, `sqljs/` | Python and SQLite, running inside the browser |
+| `tests/` | Scripts that check the questions and answers |
+
+## Check the questions
+
+The scripts in `tests/` work the answers out a second way and compare. They need Node, and the Python one also needs Python 3.
+
+```
+node tests/numerical.js
+node tests/probability.js
+node tests/python-problems.js
+```
+
+## Good to know
+
+- Every question, company, passage and case in the practice was written for this app. None of it comes from a real test.
+- The test formats come from the firms' own pages and from public reports, and they change. The app lists its sources, and what isn't confirmed, under "How real is this?".
+- This project isn't connected to any of the firms or test makers it names.
+- Python and SQLite come from other open source projects. See [THIRD-PARTY.md](THIRD-PARTY.md).
