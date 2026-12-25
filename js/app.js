@@ -22,7 +22,7 @@
     const live = route === "video" && H.inside(), test = route === "session" || live; main.className = `${test ? "session" : ""} ${top ? "enter" : ""}`; document.body.classList.toggle("focus", test); main.innerHTML = page(); menu(top);
     [...main.querySelectorAll(".scroll")].forEach((s, i) => { if (scrolls[i]) [s.scrollLeft, s.scrollTop] = scrolls[i]; });
     if (route === "session") { R.after(); R.keep(); } else P.charts(); if (route === "video" || /^[va]-/.test(route)) H.after();
-    if (top) { scrollTo(0, 0); const n = main.querySelector(".score[data-n]"); if (n) UI.countUp(n); if (main.querySelector("[data-party]")) Pip.party(); }
+    if (top) { scrollTo(0, 0); const n = main.querySelector(".score[data-n]"); if (n) UI.countUp(n); if (main.querySelector("[data-party]")) Pebble.party(); }
     const f = main.querySelector("[data-focus]") || (back && back[0] && [...main.querySelectorAll(`button[data-act="${back[0]}"]`)].find(b => b.dataset.v === back[1])); if (f && !(f.tagName === "INPUT" && !matchMedia("(pointer:fine)").matches)) f.focus({ preventScroll: true });
   }
   function menu(moved) {
@@ -105,7 +105,7 @@
   /* ---------- starting up ---------- */
   function boot(saved) {
     R.restore(saved); Store.listen(() => { const a = document.activeElement; if (route !== "session" && !H.inside() && !(a && main.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) show(); }, t => { $("sync").textContent = t; });
-    const h = read(), had = R.run; Side.draw(); $("flame").innerHTML = UI.icon("flame"); $("logo").innerHTML = Pip.head("open"); if (h !== "session") { if (had) R.park(); open(h); } else { route = "session"; show(1); }
+    const h = read(), had = R.run; Side.draw(); $("stones").innerHTML = UI.icon("stones"); $("logo").innerHTML = Pebble.head("open"); if (h !== "session") { if (had) R.park(); open(h); } else { route = "session"; show(1); }
     Store.connect();
     const use = n => (window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
     use("sample").then(s => { if (s) { R.caps.sample = s; document.body.classList.add("claude"); } }); use("dictation").then(d => { if (d) R.caps.dictation = { api: d }; }); use("downloads").then(d => { if (d) R.caps.downloads = d; });

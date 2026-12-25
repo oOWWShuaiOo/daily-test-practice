@@ -1,6 +1,6 @@
 # Daily test practice
 
-A web app for practising the online tests and interviews used by trading firms, banks, consultancies and the Big 4. Pip the kiwi keeps you company.
+A web app for practising the online tests and interviews used by trading firms, banks, consultancies and the Big 4. A pebble called Pebble keeps you company, and every day you practise adds a stone to your stack.
 
 ![The home page](pictures/home.png)
 
@@ -12,9 +12,11 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. Videos stay in your browser.
 - **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
 
-| Learn | Plans | Code box |
-| --- | --- | --- |
-| ![Lessons](pictures/learn.png) | ![Planner](pictures/planner.png) | ![Code box with arrow buttons](pictures/code.png) |
+| Tests | Learn |
+| --- | --- |
+| ![The list of tests](pictures/tests.png) | ![Lessons](pictures/learn.png) |
+| **Plans** | **Code box** |
+| ![Planner](pictures/planner.png) | ![Code box with arrow buttons](pictures/code.png) |
 
 ## Run it on your computer
 
@@ -41,7 +43,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
 | `js/hire.js`, `js/hire-bank.js` | The video interview |
 | `js/store.js`, `js/study.js` | Saving, streaks and the review list |
-| `js/pages.js`, `js/app.js`, `js/side.js`, `js/ui.js`, `js/pip.js`, `js/keys.js` | Pages, menus, Pip and the code buttons |
+| `js/pages.js`, `js/app.js`, `js/side.js`, `js/ui.js`, `js/pebble.js`, `js/keys.js` | Pages, menus, Pebble and its river, and the buttons for moving along code and numbers |
 | `pyodide/`, `sqljs/` | Python and SQLite, running inside the browser |
 | `tests/` | Scripts that check the questions and answers |
 

@@ -1,11 +1,16 @@
 /* The buttons under a code box: arrows to move around, line start and end, indent, undo and redo.
-   Hold one down to keep going. They work on the Python box and the SQL box. */
+   They work on the Python box and the SQL box. Number and formula boxes get a left and a right button, one on
+   each side, to move along the digits. Hold one down to keep going. */
 window.CodeKeys = (function () {
   "use strict";
   const { $, esc, icon } = UI;
   const MOVES = [["left", "Left"], ["up", "Up a line"], ["down", "Down a line"], ["right", "Right"]];
   const MORE = [["home", "Start of line", "Start"], ["end", "End of line", "End"], ["in", "Indent", "Indent"], ["out", "Take out one indent", "Outdent"], ["undo", "Undo", "Undo"], ["redo", "Redo", "Redo"]];
   const html = id => `<div class="ckeys" role="toolbar" aria-label="Move around your code" aria-controls="${id}"><span class="pad4">${MOVES.map(([k, t]) => `<button type="button" data-key="${k}" data-for="${id}" title="${t}" aria-label="${t}">${icon(k)}</button>`).join("")}</span><span class="more6">${MORE.map(([k, t, s]) => `<button type="button" data-key="${k}" data-for="${id}" title="${t}">${esc(s)}</button>`).join("")}</span></div>`;
+
+  /* a number box with its two buttons. The keyboard's own arrow keys do the same, so Tab skips these. */
+  const side = (id, k, t) => `<button type="button" tabindex="-1" data-key="${k}" data-for="${id}" title="${t}" aria-label="${t}">${icon(k)}</button>`;
+  const digits = (id, box, open) => (open === false ? box : `<div class="numbox">${side(id, "left", "Left one place")}${box}${side(id, "right", "Right one place")}</div>`);
 
   /* the line the cursor is on, and how far along it is */
   const at = (v, p) => { const from = v.lastIndexOf("\n", p - 1) + 1, to = v.indexOf("\n", p); return { from, to: to < 0 ? v.length : to, col: p - from }; };
@@ -44,5 +49,5 @@ window.CodeKeys = (function () {
   document.addEventListener("click", e => { const b = e.target.closest("[data-key]"); if (b && e.detail === 0) press($(b.dataset.for), b.dataset.key); });      /* from the keyboard */
   /* the box's own arrow keys and clicks start a new column to aim for */
   document.addEventListener("keydown", e => { if (/^(code|sql)$/.test(e.target.id || "")) goal = -1; });
-  return { html, press, row: box => box.value.slice(0, box.selectionEnd).split("\n").length };
+  return { html, digits, press, row: box => box.value.slice(0, box.selectionEnd).split("\n").length };
 })();

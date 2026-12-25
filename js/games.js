@@ -45,7 +45,7 @@ window.Games = (function () {
           box.innerHTML = `${bar(`${len} digits`, `Misses: ${miss} of 3`)}<p class="digit">·</p>`; g.after(700, show);
         };
         const ask = d => {
-          box.innerHTML = `${bar(`${len} digits`, `Misses: ${miss} of 3`)}<form class="type mid"><label for="dg">Type the digits</label><input id="dg" inputmode="numeric" autocomplete="off"><button class="go">Check</button></form>`;
+          box.innerHTML = `${bar(`${len} digits`, `Misses: ${miss} of 3`)}<form class="type mid"><label for="dg">Type the digits</label>${CodeKeys.digits("dg", `<input id="dg" inputmode="numeric" autocomplete="off">`)}<button class="go">Check</button></form>`;
           const f = box.querySelector("form"); f.querySelector("input").focus();
           f.addEventListener("submit", e => { e.preventDefault(); e.stopPropagation(); const v = f.querySelector("input").value.replace(/\D/g, ""), ok = v === d.join(""); if (ok) { best = Math.max(best, len); len++; } else { miss++; len = Math.max(3, len - 1); } box.innerHTML = `${bar(ok ? "Right" : `It was ${d.join(" ")}`, `Misses: ${miss} of 3`)}`; g.after(ok ? 600 : 1500, () => (miss >= 3 ? g.end({ score: best, text: `Longest: ${best} digits`, notes: ["Try grouping the digits in twos or threes, like a phone number."] }) : round())); });
         };
@@ -138,7 +138,7 @@ window.Games = (function () {
           const fair = () => cards.slice(0, k).reduce((a, b) => a + b, 0) + 7 * (5 - k), widest = [12, 10, 8];
           const face = i => `<span class="pcard ${i < k ? "" : "back"}">${i < k ? cards[i] : "?"}</span>`, rows = () => log.map(l => `<li>${l}</li>`).join("");
           const quote = err => {
-            box.innerHTML = `${bar(`Game ${n} of ${GAMES}, quote ${trades.length + 1} of 3`, `${pts} points`)}<div class="cards">${cards.map((_, i) => face(i)).join("")}</div><p class="gsay">What's the total of all five? Your ask can be at most ${widest[k]} above your bid.</p><form class="quote"><label>Bid (you buy)<input name="b" inputmode="decimal" autocomplete="off"></label><label>Ask (you sell)<input name="a" inputmode="decimal" autocomplete="off"></label><button class="go">Quote</button></form>${err ? `<p class="say">${err}</p>` : ""}<ul class="glog">${rows()}</ul>`;
+            box.innerHTML = `${bar(`Game ${n} of ${GAMES}, quote ${trades.length + 1} of 3`, `${pts} points`)}<div class="cards">${cards.map((_, i) => face(i)).join("")}</div><p class="gsay">What's the total of all five? Your ask can be at most ${widest[k]} above your bid.</p><form class="quote">${[["b", "qb", "Bid (you buy)"], ["a", "qa", "Ask (you sell)"]].map(([k, id, t]) => `<div><label for="${id}">${t}</label>${CodeKeys.digits(id, `<input id="${id}" name="${k}" inputmode="decimal" autocomplete="off">`)}</div>`).join("")}<button class="go">Quote</button></form>${err ? `<p class="say">${err}</p>` : ""}<ul class="glog">${rows()}</ul>`;
             const f = box.querySelector("form"); f.b.focus({ preventScroll: true });
             f.addEventListener("submit", e => { e.preventDefault(); e.stopPropagation(); const b = Gen.parseAnswer(f.b.value), a = Gen.parseAnswer(f.a.value); if (!Number.isFinite(a) || !Number.isFinite(b)) return quote("Type two numbers."); if (a <= b) return quote("The ask has to be above the bid."); if (a - b > widest[k]) return quote(`Too wide. At most ${widest[k]} between them.`); deal(b, a); });
           };

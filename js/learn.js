@@ -46,23 +46,23 @@ window.Learn = (function () {
   }
   function Lessons() {
     const d = done(), n = LESSONS.filter(l => d[l.id]).length, up = next(), groups = [...new Set(LESSONS.map(l => l.group))];
-    return `<header class="page"><h1>Learn</h1><p class="lead">Short lessons, about four minutes each. Every one has a worked example, the usual traps, and practice to try straight after.</p></header>${tabs("learn")}
-    <section class="card upnext">${Pip.draw(up ? "happy" : "open", { prop: "cap" })}<div><p class="mode">${n ? `${n} of ${LESSONS.length} lessons done` : "Start here"}</p>${up ? `<h2>${esc(up.l.t)}</h2><p>${esc(up.why)}</p><p class="row"><a class="btn go" href="#l-${up.l.id}">Start the lesson</a></p>` : `<h2>You've done them all</h2><p>Come back to any of them before a test.</p>`}${n ? `<i class="meter"><b style="width:${n / LESSONS.length * 100}%"></b></i>` : ""}</div></section>
+    return `${Pebble.band("learn", "Learn", "Short lessons, about four minutes each. Every one has a worked example, the usual traps, and practice to try straight after.", "happy", "cap")}${tabs("learn")}
+    <section class="card upnext">${Pebble.draw(up ? "happy" : "open", { prop: "cap" })}<div><p class="mode">${n ? `${n} of ${LESSONS.length} lessons done` : "Start here"}</p>${up ? `<h2>${esc(up.l.t)}</h2><p>${esc(up.why)}</p><p class="row"><a class="btn go" href="#l-${up.l.id}">Start the lesson</a></p>` : `<h2>You've done them all</h2><p>Come back to any of them before a test.</p>`}${n ? `<i class="meter"><b style="width:${n / LESSONS.length * 100}%"></b></i>` : ""}</div></section>
     ${groups.map(g => `<section class="lot-l"><h2>${esc(g)}</h2><ul class="lessons">${LESSONS.filter(l => l.group === g).map(l => card("l-" + l.id, l, l.sum, d[l.id])).join("")}</ul></section>`).join("")}`;
   }
   function Examples() {
     const kinds = [...new Set(EXAMPLES.map(x => x.kind))], d = done();
-    return `<header class="page"><h1>Learn</h1><p class="lead">A weak answer and a strong one, side by side, with notes on what makes the difference. The people, firms and figures are made up, so borrow the shape and use your own stories.</p></header>${tabs("examples")}
+    return `${Pebble.band("learn", "Learn", "A weak answer and a strong one, side by side, with notes on what makes the difference. The people, firms and figures are made up, so borrow the shape and use your own stories.", "happy", "cap")}${tabs("examples")}
     ${kinds.map(k => `<section class="lot-l"><h2>${esc(k)}</h2><ul class="lessons">${EXAMPLES.filter(x => x.kind === k).map(x => card("x-" + x.id, x, x.len, d["x-" + x.id])).join("")}</ul></section>`).join("")}`;
   }
-  const Formulas = () => `<header class="page"><h1>Learn</h1><p class="lead">The formulas that come up most, when to use each one, and a small example to check it against.</p></header>${tabs("formulas")}
+  const Formulas = () => `${Pebble.band("learn", "Learn", "The formulas that come up most, when to use each one, and a small example to check it against.", "happy", "cap")}${tabs("formulas")}
     ${FORMULAS.map(([t, k, l]) => `<section class="card forms k-${k}"><h2 class="withic">${icon(k)}${esc(t)}</h2><dl>${l.map(([n, f, w, e]) => `<div><dt>${esc(n)}</dt><dd class="f">${esc(f)}</dd><dd>${esc(w)}</dd><dd class="e">${esc(e)}</dd></div>`).join("")}</dl></section>`).join("")}`;
 
   /* ---------- one lesson ---------- */
   const crumbs = l => Pages.crumbs(l), after = (l, id) => l[(l.findIndex(x => x.id === id) + 1) % l.length];
   function Lesson(id) {
     const l = lesson(id); if (!l) return Pages.Missing(); const e = l.eg, d = done()[id], nx = after(LESSONS, id), see = (l.see || []).map(example).filter(Boolean);
-    return `${crumbs([["Learn", "learn"], [l.t]])}<header class="page k-${l.k}"><h1>${icon(l.ic)}${esc(l.t)}</h1><p class="lead">${esc(l.sum)}</p></header>
+    return `${crumbs([["Learn", "learn"], [l.t]])}${Pages.flat("k-" + l.k, icon(l.ic), esc(l.t), esc(l.sum))}
     <div class="lesson k-${l.k}"><section class="card"><ol class="steps-l">${l.steps.map(([h, t, f, c], i) => `<li class="step"><i aria-hidden="true">${i + 1}</i><div><h3>${esc(h)}</h3>${paras(t)}${figure(f)}${code(c)}</div></li>`).join("")}</ol></section>
     <section class="card"><h2>Worked example</h2><p class="ask">${esc(e.q)}</p>${figure(e.fig)}${e.work.length ? `<details class="qa work"><summary><span>Have a go, then see the working</span></summary><div class="inside">${code(e.code)}<ol class="working">${e.work.map(w => `<li>${esc(w)}</li>`).join("")}</ol>${e.a ? `<p class="answer">${esc(e.a)}</p>` : ""}</div></details>` : code(e.code)}</section>
     ${l.fig ? figure(l.fig) : ""}
@@ -77,7 +77,7 @@ window.Learn = (function () {
   const side = (kind, [text, notes]) => `<section class="ans ${kind}"><h2>${icon(kind === "weak" ? "cross" : "check")}${kind === "weak" ? "Weaker" : "Stronger"}</h2>${marked(text)}<ol class="notes">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ol></section>`;
   function Example(id) {
     const x = example(id); if (!x) return Pages.Missing(); const nx = after(EXAMPLES, id), d = done()["x-" + id], from = LESSONS.filter(l => (l.see || []).includes(id));
-    return `${crumbs([["Learn", "learn"], ["Example answers", "examples"], [x.t]])}<header class="page k-${x.k}"><h1>${icon("quote")}${esc(x.t)}</h1><p class="lead">${esc(x.len[0].toUpperCase() + x.len.slice(1))}. ${esc(x.note || "The person and the numbers are made up. Borrow the shape, not the story.")}</p></header>
+    return `${crumbs([["Learn", "learn"], ["Example answers", "examples"], [x.t]])}${Pages.flat("k-" + x.k, icon("quote"), esc(x.t), `${esc(x.len[0].toUpperCase() + x.len.slice(1))}. ${esc(x.note || "The person and the numbers are made up. Borrow the shape, not the story.")}`)}
     <div class="vs">${side("weak", x.weak)}${side("strong", x.strong)}</div>
     ${from.length ? `<section class="lot-l"><h2>The lesson behind it</h2><ul class="lessons">${from.map(l => card("l-" + l.id, l, l.sum, done()[l.id])).join("")}</ul></section>` : ""}
     <p class="row starts">${button(x.go, "go")}<button class="${d ? "did" : ""}" data-act="learnt" data-v="x-${id}" aria-pressed="${!!d}">${icon("check")}${d ? "Read" : "Mark as read"}</button><a class="btn" href="#x-${nx.id}">Next: ${esc(nx.t)}</a></p>${d ? Prep.onward() : ""}`;
