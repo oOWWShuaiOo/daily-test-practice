@@ -6,16 +6,20 @@ A web app for practising the online tests and interviews used by trading firms, 
 
 ## What it does
 
+- **Practice by topic.** 21 topics split into 223 parts, from mental maths and options to audit, SQL and interview questions. Pick the parts you want, say how many questions, and choose hints or a clock.
+- **Daily practice.** Five short blocks a day, with a timed mock on Saturdays if you want one.
 - **Tests.** More than 60 timed or untimed tests: numerical, verbal, logical, Watson Glaser, mental maths, probability, number sequences, Python, SQL, Excel, online cases and work scenarios. Timed mode runs a real clock and shows the answers at the end. Practice mode gives hints and working as you go.
-- **Plans.** Pick a firm or a kind of test, the due date, how deep to go and how long you have each day. The app plans every day up to the date and changes the plan as your results come in.
-- **Learn.** 28 short lessons with worked examples, 14 example answers with a weak and a strong version side by side, and a formula sheet.
+- **Test planner.** Pick a firm or a kind of test, the due date, how deep to go and how long you have each day. The app plans every day up to the date and changes the plan as your results come in.
+- **Learn.** 32 short lessons with worked examples, 14 example answers with a weak and a strong version side by side, and a formula sheet.
 - **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. Videos stay in your browser.
 - **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
 
-| Tests | Learn |
+| Practice by topic | Choosing the parts |
 | --- | --- |
+| ![The list of topics](pictures/practice.png) | ![Trading and markets, with 16 parts to pick from](pictures/topic.png) |
+| **Tests** | **Learn** |
 | ![The list of tests](pictures/tests.png) | ![Lessons](pictures/learn.png) |
-| **Plans** | **Code box** |
+| **Test planner** | **Code box** |
 | ![Planner](pictures/planner.png) | ![Code box with arrow buttons](pictures/code.png) |
 
 ## Run it on your computer
@@ -37,6 +41,8 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `index.html`, `css/` | The page and its look |
 | `js/gen.js`, `js/make.js` | Questions made fresh each time, with their answers worked out in code |
 | `js/bank*.js`, `js/more-*.js`, `js/problems.js` | Written questions, cases and Python problems |
+| `js/extra*.js` | Trading, reasoning, finance, business and data questions for Practice by topic |
+| `js/topics.js`, `js/practice.js` | The topics and their parts, and the page that puts a set together |
 | `js/tests.js`, `js/firms.js` | The list of tests, and which firm uses which |
 | `js/run.js`, `js/kinds.js`, `js/games.js` | The clock, each kind of question, and the games |
 | `js/prep.js`, `js/prep-bank.js` | The planner |
@@ -49,12 +55,13 @@ The app was first made as a page inside Claude. Saving to an account and having 
 
 ## Check the questions
 
-The scripts in `tests/` work the answers out a second way and compare. They need Node, and the Python one also needs Python 3.
+The scripts in `tests/` work the answers out a second way and compare. They need Node, and the last two also need Python 3.
 
 ```
 node tests/numerical.js
 node tests/probability.js
 node tests/python-problems.js
+node tests/new-topics.js
 ```
 
 ## Good to know

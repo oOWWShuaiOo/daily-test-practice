@@ -29,6 +29,7 @@ window.Kinds = (function () {
   function picture(q, a, show) {
     let h = "";
     if (q.mat) h += `<div class="matrix">${q.mat.map(c => `<span>${fig(c)}</span>`).join("")}<span class="gap">${show && show.reveal ? fig(q.opts[q.a]) : "?"}</span></div>`;
+    if (q.row) h += `<div class="matrix five">${q.row.map(c => `<span>${fig(c)}</span>`).join("")}<span class="gap">${show && show.reveal ? fig(q.opts[q.a]) : "?"}</span></div>`;
     if (q.sw) h += `<div class="switch"><div>${q.sw.start.map(s => sym(s)).join("")}</div>${q.sw.codes.map(c => `<div class="code ${c ? "" : "gap"}">${c ? [...c].map(d => `<span>${d}</span>`).join("") : show && show.reveal ? [...q.opts[q.a]].map(d => `<span>${d}</span>`).join("") : "<span>?</span>"}</div>`).join("")}<div>${q.sw.end.map(s => sym(s)).join("")}</div></div>`;
     if (q.gap) { const names = ["circle", "triangle", "square", "plus", "star"], N = q.gap.N; h += `<div class="latin" style="--n:${N}">${q.gap.cells.map((c, i) => `<span class="${i === q.gap.at ? "gap" : ""}">${i === q.gap.at ? (show && show.reveal ? sym(names[q.a]) : "?") : c < 0 ? (show && show.reveal && q.sol ? sym(names[q.sol[i]], 0) : "") : sym(names[c])}</span>`).join("")}</div>`; }
     return h + seqRow(q);

@@ -82,6 +82,29 @@ window.LESSONS = [
     traps: ["Leaving the quote where it was after a trade.", "Judging a trade by how it ended. One unlucky roll doesn't make the price wrong."],
     go: ["start", "practice:market", "Play the market game"] },
 
+  { id: "options", on: "mkts:Option payoffs,mkts:Put-call parity,mkts:Greeks,mkts:Strategies,mkts:One-step pricing", k: "trading", ic: "trading", t: "Calls and puts", sum: "What an option pays, and when you make money.", group: "Trading and maths",
+    steps: [
+      ["A call is the right to buy", "It lets you buy a share at a fixed price, called the strike. It's worth having when the share ends above the strike.\nA call pays: share price − strike, or nothing."],
+      ["A put is the right to sell", "It lets you sell at the strike, so it's worth having when the share ends below it.\nA put pays: strike − share price, or nothing."],
+      ["Take off what you paid", "The payoff isn't your profit. An option costs money up front, and that's the most you can lose when you buy one.", { kind: "table", title: "A $50 call that cost $3, and a $50 put that cost $2", cols: ["Share ends at", "Call profit", "Put profit"], rows: [["$40", "−3", "+8"], ["$50", "−3", "−2"], ["$53", "0", "−2"], ["$60", "+7", "−2"]] }],
+      ["Find the break-even", "For a call it's the strike plus the cost: 50 + 3 = $53. For a put it's the strike minus the cost: 50 − 2 = $48."],
+      ["Know what lifts the price", "Bigger swings in the share make calls and puts both worth more, because you keep the good side and drop the bad one. More time usually helps too."]],
+    eg: { q: "A call with a $40 strike costs $4. A put with a $40 strike costs $3. You buy both, and the share ends at $49. What's your profit, and where do you break even?", work: ["The call pays 49 − 40 = $9. The put pays nothing.", "You paid 4 + 3 = $7 for the pair, so the profit is 9 − 7 = $2.", "To get the $7 back, the share has to move $7 either way: 40 − 7 = 33, or 40 + 7 = 47."], a: "$2 profit. You break even at $33 and $47." },
+    rule: ["Buying: you can only lose what you paid. Selling: you keep the price, and take the risk."],
+    traps: ["Giving the payoff when they asked for the profit. Take off the cost.", "Forgetting that most options cover 100 shares. Read the question to see if they want one share or the whole contract."],
+    go: ["only-topic", "mkts:Option payoffs,mkts:Strategies", "Practise calls and puts"] },
+
+  { id: "bonds", on: "mkts:Bonds", k: "banking", ic: "banking", t: "Bond prices and yields", sum: "Why one goes up when the other goes down.", group: "Trading and maths",
+    steps: [
+      ["A bond is a loan you can sell", "It pays a fixed amount each year, then gives the full loan back at the end."],
+      ["When rates rise, old bonds get cheaper", "Say yours pays 5% and new ones pay 6%. Nobody will pay full price for yours, so its price drops until it's as good a deal as a new one."],
+      ["Add up what each payment is worth today", "A 3-year bond pays $50 a year and $1,000 at the end. If the yield is 5%, it's worth $1,000. If the yield goes to 6%, it's worth 50 ÷ 1.06 + 50 ÷ 1.06² + 1,050 ÷ 1.06³ = $973."],
+      ["Use duration to be quick", "Duration tells you how much the price moves when the yield moves 1%. A duration of 2.7 means the price falls about 2.7%. That matches: 1,000 to 973."]],
+    eg: { q: "You hold $2 million of bonds with a duration of 6. Yields rise by 0.5%. What happens?", work: ["Price change is about −6 × 0.5% = −3%.", "3% of $2 million is $60,000.", "The real loss is a little smaller, because the price falls more slowly as yields climb. That bend is called convexity."], a: "You lose about $60,000" },
+    rule: ["Yields up, prices down. The longer the bond, the bigger the move."],
+    traps: ["Mixing up 0.5% and 50%. Traders say “50 basis points” for 0.5%, because one basis point is 0.01%.", "Thinking a bond with a bigger coupon moves more. It moves less, because you get your money back sooner."],
+    go: ["only-topic", "mkts:Bonds", "Practise bond questions"] },
+
   /* ---------- aptitude ---------- */
   { id: "tables", on: "num:*", k: "aptitude", ic: "num", t: "Tables and percentages", sum: "The sums behind most numerical tests.", group: "Aptitude tests",
     steps: [
@@ -139,6 +162,18 @@ window.LESSONS = [
     rule: ["Early, honest, and with a next step."],
     traps: ["Picking the hero answer, such as working all night to do everyone's job.", "Forgetting the firm. Read its values page first, since each firm marks against its own."],
     go: ["start", "practice:scenarios", "Practise 8 situations"] },
+
+  { id: "persona", k: "aptitude", ic: "talk", t: "Personality questionnaires", sum: "No right answers, but a few easy mistakes.", group: "Aptitude tests",
+    steps: [
+      ["Know what you'll see", "Some ask how much you agree with a line, from 1 to 5. Others show three or four lines and ask which is most like you and which is least."],
+      ["Think of yourself at work or uni", "Not at a party, and not on your best day ever. Picture a normal week last month."],
+      ["Go with your first answer", "The same habit often comes up several times in different words. If you answer how you think they want, your answers start to clash."],
+      ["Use the ends of the scale when you mean it", "Picking the middle for everything says nothing about you."],
+      ["Remember what you said", "Some firms bring it up in the interview. If you said you like to plan, have a story about a plan."]],
+    eg: { q: "Which is most like you, and which is least? 1: I like to finish one job before I start the next. 2: I enjoy persuading people. 3: I check details twice.", work: ["There's no right one, so think of last month. Say you spent it fixing numbers in a group project, and let someone else do the talking.", "Then 3 is most like you, and 2 is least.", "Later you might see “I often spot small mistakes”. Say yes to that too, because it's the same habit."], a: "Whichever is true of a normal week" },
+    rule: ["Honest, quick and the same all the way through."],
+    traps: ["Being perfect. Nobody is always calm, always early and always in charge, and some questionnaires look for people who say they are.", "Doing it when you're tired. It's long, so pick a quiet half hour."],
+    go: ["start", "practice:scenarios", "Practise work situations next"] },
 
   /* ---------- banking and private equity ---------- */
   { id: "three", on: "ib:Three statements,ib:Accounting", k: "banking", ic: "banking", t: "How the three statements link", sum: "One change, followed through all three.", group: "Banking and private equity",
@@ -198,6 +233,18 @@ window.LESSONS = [
     rule: ["Over five years: 2x is 15%, 2.5x is 20%, 3x is 25%."],
     traps: ["Counting on selling at a higher multiple. Assume that it stays the same.", "Leaving out fees. They add to what you put in."],
     go: ["start", "practice:paperlbo", "Practise paper LBOs"], see: ["memo"] },
+
+  { id: "audit", on: "audit:Testing,audit:Controls,audit:Fraud,audit:What an audit is for", k: "consulting", ic: "audit", t: "How an auditor checks a number", sum: "What could be wrong, and which way to look.", group: "Banking and private equity",
+    steps: [
+      ["Ask what could be wrong", "Is it real? Is anything missing? Is the amount right? Is it in the right year? Does the company own it? Each one needs a different check."],
+      ["Go from the books to the proof", "To see if something is real, pick a line in the books and look for the paper behind it: the order, the delivery, the money in the bank."],
+      ["Go from the proof to the books", "To see if something is missing, do it the other way round. Pick a delivery note or a bill, and check that it made it into the books."],
+      ["Trust outside proof more", "A letter from the bank beats a screenshot from the client. A contract signed by both sides beats what someone tells you."],
+      ["Look harder where there's pressure", "Bonuses tied to sales, a loan that's close to its limit, or a big guess in the numbers all raise the risk."]],
+    eg: { q: "Sales jumped 20% in the last week of the year. What would you check?", work: ["What could be wrong: the sales might not be real, or they might belong to next year.", "So start in the books. Pick the late sales and look for delivery notes with dates before the year ended.", "Then look at the first weeks of the new year for goods sent back or refunds.", "For the biggest ones, ask the customers directly what they owed on the last day."], a: "Trace the late sales to deliveries, then look for refunds just after year end" },
+    rule: ["Is it real? Start in the books. Is it missing? Start outside them."],
+    traps: ["Saying “I'd check everything”. Auditors pick samples, and look hardest at what's large or risky.", "Accusing someone. Say what you saw, keep the proof, and tell your manager first."],
+    go: ["only-topic", "audit:Testing,audit:Fraud,audit:Controls", "Practise audit questions"] },
 
   /* ---------- data ---------- */
   { id: "sql", on: "sql:Join and total,sql:Filter after grouping,sql:Count and filter,sql:Rows with no match", k: "analytics", ic: "analytics", t: "SQL: join, group, filter", sum: "One order of thinking for most questions.", group: "Data and coding",

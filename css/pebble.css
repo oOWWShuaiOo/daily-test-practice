@@ -1,13 +1,13 @@
 /* Colour for each kind of thing, Pebble and the river, the picture across the top of each page, the tiles, the day's stepping stones, the stacks, the coloured tiles, and the Learn pages. */
 
 /* ---------- one colour each ---------- */
-.k-trading, [href="#k-trading"], [href="#home"] { --k: #f6b352; --ke: #cd8522; --ki: #482b00; }
+.k-trading, [href="#k-trading"], [href="#home"], [href="#daily"] { --k: #f6b352; --ke: #cd8522; --ki: #482b00; }
 .k-banking, [href="#k-banking"], [href="#tests"], .i-clock, .i-clock a, .i-tests, .i-tests a { --k: #6fb7e6; --ke: #3f8dc2; --ki: #0b3550; }
 .k-pe, [href="#k-pe"], [href="#firms"] { --k: #b5a0ea; --ke: #8973cb; --ki: #2b195c; }
 .k-analytics, [href="#k-analytics"], .i-review, .i-review a, [href="#review"] { --k: #62ccbb; --ke: #329c8c; --ki: #063f38; }
 .k-aptitude, [href="#k-aptitude"], [href="#video"] { --k: #f3a0bb; --ke: #cd7091; --ki: #551530; }
-.k-consulting, [href="#k-consulting"], [href="#learn"], .i-check, .i-check a { --k: #a1d073; --ke: #6f9f3f; --ki: #223d0a; }
-.k-drills, [href="#k-drills"], [href="#results"], .i-star, .i-star a, .i-bolt, .i-bolt a { --k: #f5d568; --ke: #cba632; --ki: #493800; }
+.k-consulting, [href="#k-consulting"], [href="#practice"], [href="#p-mix"], .i-check, .i-check a { --k: #a1d073; --ke: #6f9f3f; --ki: #223d0a; }
+.k-drills, [href="#k-drills"], [href="#results"], [href="#learn"], .i-star, .i-star a, .i-bolt, .i-bolt a { --k: #f5d568; --ke: #cba632; --ki: #493800; }
 .k-games, [href="#k-games"], [href="#prep"], .i-bank, .i-bank a { --k: #f39d87; --ke: #cb6b52; --ki: #521a0c; }
 .i-stones, .i-stones a { --k: #b9c5d0; --ke: #8c9bab; --ki: #2b3a47; }
 
@@ -75,6 +75,7 @@
 .b-learn { --sky1: light-dark(#dcefc9, #10251f); --sky2: light-dark(#fbf8e2, #2c4c40); }
 .b-video { --sky1: light-dark(#f7c9d5, #211a33); --sky2: light-dark(#ffe9cd, #56405f); }
 .b-results { --sky1: light-dark(#d3dcf6, #151c36); --sky2: light-dark(#f6f1f7, #38436a); }
+.b-practice { --sky1: light-dark(#d6efc4, #13241f); --sky2: light-dark(#fbf6e0, #2c4a41); }
 .b-prep { --sky1: light-dark(#ffe6a6, #1f2430); --sky2: light-dark(#fff8e2, #4a4a48); }
 .b-firms .river { --t1: light-dark(#f3c9a6, #353650); --t2: light-dark(#dfa988, #2a2b43); }
 .river .t1 { fill: var(--t1); } .river .t2 { fill: var(--t2); }
@@ -89,6 +90,7 @@
 .b-learn .far { fill: light-dark(#a9cd92, #234a3b); } .b-learn .trees { fill: light-dark(#6fa56b, #173529); }
 .b-video .river { --m1: light-dark(#d9a5bf, #3c3155); --m2: light-dark(#b98bb0, #2f2a48); --w1: light-dark(#eeb4b4, #54456c); --w2: light-dark(#d997ab, #43395c); --rip: light-dark(#ffdccb, #8b78a4); --sun: light-dark(#ffb27d, #f0c79a); }
 .b-results .river { --m1: light-dark(#a9b8e4, #2b3660); --m2: light-dark(#8fb3b0, #20374a); }
+.b-practice .river { --m1: light-dark(#c5dfa0, #2c4436); --m2: light-dark(#98c37b, #264031); }
 .b-prep .river { --m1: light-dark(#e6d992, #3a4138); --m2: light-dark(#b9c776, #2f4034); }
 .river .sun { fill: var(--sun); } .river .m1 { fill: var(--m1); } .river .m2 { fill: var(--m2); } .river .water { fill: var(--w1); } .river .deep { fill: var(--w2); } .river .ripples { stroke: var(--rip); }
 /* one test, one kind, one firm, one lesson: its own colour right across, with its picture on a big stone */
@@ -124,7 +126,7 @@
 .kind { display: grid; gap: 12px; }
 .kind > .top h2 { font-size: 23px; font-weight: 900; }
 .kind > .top { gap: 2px 14px; justify-content: flex-start; align-items: baseline; }
-#found { gap: 32px; }
+#found, #pfound { display: grid; gap: 32px; }
 .tcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
 .tcard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; align-content: space-between; align-items: center; height: 100%; padding: 16px 15px 14px; background: var(--card); border: 2px solid var(--rim); border-radius: var(--r); box-shadow: 0 4px 0 var(--under); color: var(--text); text-decoration: none; transition: transform var(--fast), box-shadow var(--fast), border-color var(--fast); }
 .tcard:hover { color: var(--text); border-color: var(--k); box-shadow: 0 6px 0 var(--ke); transform: translateY(-2px); }
@@ -413,3 +415,46 @@ button.banner b { font-weight: 800; }
 .brand, .streak { white-space: nowrap; }
 @media (max-width: 420px) { .brand { font-size: 16px; gap: 6px; } .site { gap: 4px; } }
 @media (max-width: 350px) { .brand { font-size: 14.5px; } }
+
+/* ---------- practice by topic ---------- */
+.board { stroke: #7a5a34; stroke-width: 2.4; stroke-linejoin: round; }
+.b1 { fill: #f6b352; } .b2 { fill: #6fb7e6; } .b3 { fill: #f3a0bb; }
+.quicks.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.quicks.four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.bits em.low { color: light-dark(#a3372a, #ffb4a8); background: light-dark(#ffe6e1, #4a2620); }
+.lessons .badge { width: 42px; height: 39px; border-radius: var(--peb1); background: var(--k); color: var(--ki); display: grid; place-items: center; box-shadow: 0 3px 0 var(--ke); }
+.subs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr)); gap: 10px; }
+.subs button { width: 100%; height: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 11px; align-items: center; text-align: left; padding: 11px 13px 12px; min-height: 62px; background: var(--card); color: var(--text); border: 2px solid var(--line); border-radius: var(--r2); box-shadow: 0 3px 0 var(--line); font-weight: 600; }
+.subs button:hover { border-color: var(--ke); background: var(--card); }
+.subs button[aria-pressed=true] { background: var(--kt); border-color: var(--ke); box-shadow: 0 3px 0 var(--ke); }
+.subs i { width: 28px; height: 27px; border-radius: 10px 11px 9px 12px; border: 2px solid var(--edge, var(--soft)); display: grid; place-items: center; background: var(--card); }
+.subs i .ic { width: 18px; height: 18px; stroke-width: 3.4; opacity: 0; }
+.subs [aria-pressed=true] i { background: var(--k); border-color: var(--ke); color: var(--ki); }
+.subs [aria-pressed=true] i .ic { opacity: 1; }
+.subs b { display: block; font-weight: 800; font-size: 16px; line-height: 1.25; }
+.subs small { display: block; color: var(--soft); line-height: 1.35; margin-top: 2px; font-weight: 600; }
+.subs em { font-style: normal; font-weight: 800; font-size: 13.5px; color: var(--ok); background: var(--ok-bg); padding: 2px 8px; border-radius: 99px; }
+.subs em.low { color: light-dark(#a3372a, #ffb4a8); background: light-dark(#ffe6e1, #4a2620); }
+.howmany h2 + .chips { margin-top: 0; }
+.howmany .chips .chip { min-width: 56px; justify-content: center; }
+.own-n { display: inline-flex; align-items: center; gap: 8px; color: var(--soft); font-weight: 700; margin-left: 6px; }
+.own-n input { width: 68px; text-align: center; font-weight: 800; }
+.bigpicks.two-up { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+/* what to practise on the left, how many on the right, and the start button always in view */
+.chooser { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.gobar { grid-column: 1 / -1; position: sticky; bottom: 14px; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding: 14px 16px 16px 22px; border-color: var(--edge, var(--line)); }
+.gobar p { flex: 1 1 200px; font-weight: 800; }
+.under { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 20px; align-items: start; }
+@container main (max-width: 860px) { .chooser { grid-template-columns: minmax(0, 1fr); } }
+[data-menu=bar] .gobar { bottom: calc(76px + env(safe-area-inset-bottom)); }
+.howmany h2:not(:first-child) { margin-top: 8px; }
+/* on Home, side by side unless there's room for four across, so all of them show at once */
+@container main (max-width: 860px) {
+  .tiles.hub .card { grid-template-columns: 54px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 2px 14px; padding: 15px 16px 17px; }
+  .tiles.hub .badge { grid-row: 1 / 4; margin: 0; }
+}
+@container main (max-width: 520px) { .tiles.hub { grid-template-columns: 1fr; gap: 13px; } }
+.side .ofday, .bar .ofday { margin-left: auto; font-size: 13px; font-weight: 800; padding: 2px 9px; border-radius: 99px; background: rgb(255 255 255 / .16); color: #fff; }
+.ofday.full { background: #bfe3a0; color: #223d0a; display: inline-grid; place-items: center; }
+.ofday .ic { width: 15px; height: 15px; stroke-width: 3.4; }
+@media (max-width: 560px) { .own-n { margin-left: 0; } .gobar { padding: 11px 12px 13px 15px; } .gobar p { font-size: 14.5px; line-height: 1.35; flex-basis: 130px; } .gobar kbd, .gobar .go span { display: none; } .gobar .go { padding-inline: 26px; } }

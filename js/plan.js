@@ -15,14 +15,14 @@ window.Plan = (function () {
   };
   const caseNo = date => { let n = 0; for (let d = "2027-01-18"; d < date; d = addDays(d, 1)) if ([1, 4].includes(fromIso(d).getDay())) n++; return n; };
   function planFor(date) {
-    const w = fromIso(date).getDay(), rows = [];
-    if (w === 0) return { kind: "rest", rows, note: "Sunday is your day off." };
+    /* the blocks are there every day. On Saturday a mock counts instead, and on Sunday they're a bonus */
+    const w = fromIso(date).getDay(), rows = date >= "2027-04-01" ? ["maths", "num"] : ["maths", "num", [1, 3, 5, 6].includes(w) ? "prob" : "seq", w === 5 ? "redo" : "code", w === 4 ? "sjt" : "talk"];
+    if (w === 0) return { kind: "rest", rows, note: "Sunday is your day off. If you feel like it, the blocks are here anyway." };
     if (w === 6) {
       const weeks = Math.round((fromIso(date) - fromIso("2026-12-26")) / 6048e5), bank = Math.abs(weeks) % 2 === 1;
-      return { kind: "mock", test: bank ? "mock-bank" : "mock-trading", rows, note: bank ? "Saturday mock: bank and consulting style, 32 minutes." : "Saturday mock: trading firm style, 33 minutes." };
+      const short = bank ? "bank and consulting style, 32 minutes" : "trading firm style, 33 minutes"; return { kind: "mock", test: bank ? "mock-bank" : "mock-trading", rows, short, note: "A timed mock today, or the usual blocks. Either one counts." };
     }
-    if (date >= "2027-04-01") return { kind: "week", rows: ["maths", "num"], note: "20 minutes to keep your speed up. Do a mock before each new test." };
-    rows.push("maths", "num", [1, 3, 5].includes(w) ? "prob" : "seq", w === 5 ? "redo" : "code", w === 4 ? "sjt" : "talk");
+    if (date >= "2027-04-01") return { kind: "week", rows, note: "20 minutes to keep your speed up. Do a mock before each new test." };
     let note = "50 minutes, five blocks of ten.";
     if (date >= "2027-01-18" && date <= "2027-02-14" && (w === 1 || w === 4)) { rows.push("case"); note = "80 minutes today: the usual five blocks, then a case."; }
     if (date >= "2027-02-15") note = "50 minutes, five blocks of ten. Got a test invite? Do that firm's test instead.";
@@ -43,5 +43,6 @@ window.Plan = (function () {
     return `${x.right} of ${x.total}`;
   };
   const left = (date, p) => { const d = dayDoc(date); return (p || planFor(date)).rows.filter(b => !d.blocks[b]); };
-  return { BLOCK, caseNo, planFor, dayDoc, save, text, left, today };
+  const done = (date, p) => ((p || planFor(date)).kind === "mock" && !!dayDoc(date).blocks.mock) || !left(date, p).length;
+  return { BLOCK, caseNo, planFor, dayDoc, save, text, left, done, today };
 })();

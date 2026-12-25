@@ -281,7 +281,7 @@ main > section > h2 + .chips { margin-top: 10px; }
 .two-in > * { flex: 1 1 220px; }
 .find { position: relative; display: block; }
 .find .ic { position: absolute; left: 13px; top: 13px; color: var(--soft); }
-.find input#find, .find input#jump { padding-left: 40px; }
+.find input { padding-left: 40px; }
 .find input#jump { padding-right: 34px; }
 .sel-box { display: grid; gap: 4px; }
 #found { display: grid; gap: 20px; }
@@ -471,6 +471,9 @@ button.wrong em { color: var(--no); }
 .terms .gap, .matrix .gap, .latin .gap, .switch .gap { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); background: var(--tint); font-weight: 800; }
 .matrix, .latin { display: grid; gap: 6px; justify-content: center; }
 .matrix { grid-template-columns: repeat(3, 88px); }
+.matrix.five { grid-template-columns: repeat(6, minmax(0, 68px)); }
+.matrix.five span { padding: 5px; }
+@media (max-width: 480px) { .matrix.five { grid-template-columns: repeat(3, 76px); } }
 .latin { grid-template-columns: repeat(var(--n), 56px); }
 .matrix span, .latin span { aspect-ratio: 1; background: var(--sunk); border-radius: var(--r2); padding: 8px; display: grid; place-items: center; font-size: 22px; }
 .latin span { padding: 10px; }

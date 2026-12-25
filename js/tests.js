@@ -1,6 +1,7 @@
 /* The list of tests. Each one has the facts about the real test, the parts to run, and where the facts came from.
    Part settings: secs = time for the part, per = seconds for each question, back = can move around,
    skip = can leave a question, mark = what a wrong answer costs, quick = picking an answer moves on. */
+window.TOPIC_SRC = ["tBainCase", "tBainSova", "tBainTg", "tBainCb", "tCapp", "tPs", "tKpmg", "tShl", "tKf", "tLq", "tTm", "tAk", "tJs", "tOp", "tImc", "tSt", "tIb", "tCam", "tGs", "tB4", "tAc", "tHk", "tDa", "tRto"];
 window.SOURCES = {
   tradermaths: ["TraderMaths: Optiver test guide", "https://tradermaths.com/trading-firms-prep/optiver"],
   atpOptiver: ["Aptitude Test Prep: Optiver assessment", "https://www.aptitude-test-prep.com/employers/trading-assessments/optiver-assessment/"],
@@ -88,7 +89,32 @@ window.SOURCES = {
   hciHv: ["Hacking the Case Interview: consulting HireVue", "https://www.hackingthecaseinterview.com/pages/consulting-hirevue"],
   macProc: ["Macquarie: graduate recruitment process", "https://www.macquarie.com/uk/en/careers/graduates-and-interns/recruitment-process.html"],
   pwcVid: ["PwC UK: video interview", "https://www.pwc.co.uk/careers/early-careers/apply/video-interview.html"],
-  own: ["Reports from candidates", ""]
+  own: ["Reports from candidates", ""],
+  /* read for the practice topics, not for one test */
+  tBainCase: ["Bain: case interviews", "https://bain.com/careers/hiring-process/case-interview"],
+  tBainSova: ["StrategyCase: Bain's Sova test", "https://strategycase.com/bain-sova-test/"],
+  tBainTg: ["Prepmatter: Bain's TestGorilla test", "https://prepmatter.com/blog/bain-testgorilla"],
+  tBainCb: ["CaseBasix: Bain aptitude test", "https://www.casebasix.com/pages/bain-aptitude-test-sova-ultimate-guide"],
+  tCapp: ["StrategyCase: Cappfinity assessments", "https://strategycase.com/cappfinity-assessment/"],
+  tPs: ["LifeScore: professional services assessments", "https://lifescoretest.com/assessments/guides/professional-services-assessments"],
+  tKpmg: ["Game Assessment Prep: KPMG Australia", "https://www.gameassessmentprep.com/criteria/kpmg-australia"],
+  tShl: ["AssessmentDay: SHL tests", "https://www.assessmentday.co.uk/shl.htm"],
+  tKf: ["Graduates First: Korn Ferry Talent Q", "https://www.graduatesfirst.com/aptitude-tests-publishers/korn-ferry-talent-q"],
+  tLq: ["LeetQuant: quant interview questions", "https://www.leetquant.tech/guides/quant-interview-questions"],
+  tTm: ["TraderMath: quant trading interviews", "https://www.tradermath.org/knowledge-base/the-ultimate-guide-to-quant-trading-interviews"],
+  tAk: ["QuantVault: Akuna online assessment", "https://quantvault.org/akuna-capital-online-assessment.html"],
+  tJs: ["Jane Street: trading interviews", "https://janestreet.com/trading-interviews"],
+  tOp: ["Optiver: campus recruiting questions", "https://optiver.com/working-at-optiver/career-hub/optiver-eu-campus-recruiting-qa/"],
+  tImc: ["ExtraBrain: IMC HackerRank questions", "https://extrabrain.app/interview-questions/imc-hackerrank-questions-extrabrain/"],
+  tSt: ["Mergers & Inquisitions: sales and trading questions", "https://mergersandinquisitions.com/sales-and-trading-interview-questions/"],
+  tIb: ["IGotAnOffer: investment banking technicals", "https://igotanoffer.com/blogs/finance/investment-banking-interview-technical-questions"],
+  tCam: ["Cambridge careers: banking and markets questions", "https://www.careers.cam.ac.uk/files/example_interview_questions_for_banking_and_financial_markets.pdf"],
+  tGs: ["Intervyo: Goldman Sachs HireVue", "https://www.useintervyo.com/firms/goldman-sachs/hirevue"],
+  tB4: ["Prosple: Big 4 grads on their interviews", "https://au.prosple.com/interviews/big-4-grads-share-the-interview-questions-they-were-asked"],
+  tAc: ["Sheffield careers: assessment centre activities", "https://sheffield.ac.uk/careers/support/apply/interviews/assessment-centre-activities"],
+  tHk: ["Hacking the Case Interview: case types", "https://www.hackingthecaseinterview.com/pages/case-interview-types"],
+  tDa: ["Aced: data analyst interview questions", "https://www.aced.io/blog/top-data-analyst-interview-questions"],
+  tRto: ["Road to Offer: case interviews in Australia", "https://www.roadtooffer.com/blog/consulting-case-interview-australia"]
 };
 
 window.TRACKS = [
@@ -113,11 +139,11 @@ window.TESTS = (function () {
   /* passages: whole ones, shown beside their questions */
   const passages = (list, n) => r => fresh(r, list, p => p.title).slice(0, n).flatMap(p => mixed(r, p.qs).map(q => Object.assign({ fx: Seen.key(p.title), k: q.opts ? "mc" : "tfc", type: q.opts ? "Reading for meaning" : "True, false or cannot say", ex: { kind: "text", title: p.title, text: p.text } }, q)));
   const sjt = n => r => { const seen = Store.get("talk").sjt || {}; return Gen.kit(r).shuffle(SJT).sort((a, b) => (seen[a.id] || "").localeCompare(seen[b.id] || "")).slice(0, n).map(s => Object.assign({ k: "sjt", type: "Work scenarios", q: s.s }, s)); };
-  const watson = r => {
-    const W = least(WG, "watson"), YN = { assumptions: ["Assumption made", "Assumption not made"], deduction: ["Conclusion follows", "Conclusion does not follow"], interpretation: ["Conclusion follows", "Conclusion does not follow"], arguments: ["Strong argument", "Weak argument"], inference: ["True", "Probably true", "Insufficient data", "Probably false", "False"] };
-    const how = { assumptions: "Is this assumption made in the statement?", arguments: "Is this argument strong or weak?", inference: "How likely is this, based only on the facts in the text?", deduction: "Does this follow for certain? Take the statements as true.", interpretation: "Does this follow beyond reasonable doubt?" }, nm = { assumptions: "Assumptions", arguments: "Arguments", inference: "Inference", deduction: "Deduction", interpretation: "Interpretation" };
-    return { pick: "watson:" + W.name, title: W.name, qs: ["assumptions", "arguments", "inference", "deduction", "interpretation"].flatMap(s => W[s].flatMap(p => p.qs.map(([t, a, why]) => ({ k: "mc", type: nm[s], q: t, lead: how[s], opts: YN[s], a, why, ex: { kind: "text", title: nm[s], text: p.text } })))) };
-  };
+  /* Watson Glaser: s is one part, W one full test */
+  const YN = { assumptions: ["Assumption made", "Assumption not made"], deduction: ["Conclusion follows", "Conclusion does not follow"], interpretation: ["Conclusion follows", "Conclusion does not follow"], arguments: ["Strong argument", "Weak argument"], inference: ["True", "Probably true", "Insufficient data", "Probably false", "False"] };
+  const HOWTO = { assumptions: "Is this assumption made in the statement?", arguments: "Is this argument strong or weak?", inference: "How likely is this, based only on the facts in the text?", deduction: "Does this follow for certain? Take the statements as true.", interpretation: "Does this follow beyond reasonable doubt?" }, PART = { assumptions: "Assumptions", arguments: "Arguments", inference: "Inference", deduction: "Deduction", interpretation: "Interpretation" };
+  const watsonQs = (W, s) => W[s].flatMap(p => p.qs.map(([t, a, why]) => ({ k: "mc", type: PART[s], q: t, lead: HOWTO[s], opts: YN[s], a, why, ex: { kind: "text", title: PART[s], text: p.text } })));
+  const watson = () => { const W = least(WG, "watson"); return { pick: "watson:" + W.name, title: W.name, qs: Object.keys(PART).flatMap(s => watsonQs(W, s)) }; };
   /* the case or full test he has had least often. OLD: tests with one set before December 2026 didn't write down which one it was */
   const OLD = { watson: ["Test 1", "watson"], redrock: ["Shorebirds at four beaches", "redrock"], aon: ["Kestrel Ferries", "aonverbal"] };
   const least = (list, key) => { const A = Store.get("attempts"), seen = A.seen || {}, was = OLD[key]; if (was && !Object.keys(seen).some(k => k.startsWith(key + ":")) && (A.list || []).some(e => e.test === was[1])) seen[key + ":" + was[0]] = 1; return list.map((c, i) => [c, seen[key + ":" + c.name] || 0, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2])[0][0]; };
@@ -127,6 +153,7 @@ window.TESTS = (function () {
   const sql = q => ({ k: "sql", type: q.t, q: q.q, id: q.id, db: q.db, sol: q.sol, sort: q.sort, hint: q.hint, level: q.level, why: "One way to write it:", fx: Seen.key(q.id) });
   const sqlSet = r => { const f = l => fresh(r, DATA.sql.filter(q => q.level === l), q => q.id); return [f("Warm-up")[0]].concat(f("Middle").slice(0, 2), f("Harder").slice(0, 2)).map(sql); };
   const talk = (n, only, o) => Array.from({ length: n }, (_, i) => Object.assign({ kind: "talk", name: `Video question ${i + 1}`, only: only && only[i % only.length] }, o));
+  window.Sets = { passages, watsonQs, sjt, quiz, sql, mixed, fresh, tag };      /* the practice pages use the same makers */
   const game = id => ({ kind: "game", name: Games.list[id].name, game: id });
   const T = [];
   const add = (id, track, name, like, facts, parts, more) => T.push(Object.assign({ id, track, name, like, facts, parts, firms: [], src: [], unsure: [] }, more));

@@ -2,14 +2,14 @@
 (function () {
   "use strict";
   const { $ } = UI, main = $("main"), R = Runner, P = Pages, H = Hire;
-  const RESULTS = ["results", "attempts", "weak", "days", "answers"], OLD = { "": "home", today: "home", practise: "tests", progress: "results", "t-hirevue": "video" };
+  const RESULTS = ["results", "attempts", "weak", "days", "answers"], OLD = { "": "home", today: "daily", practise: "practice", progress: "results", "t-hirevue": "video" };
   let route = "home";
 
   /* ---------- pages ---------- */
   const read = () => { const h = decodeURIComponent(location.hash.slice(1)); return OLD[h] !== undefined ? OLD[h] : h; };
   function page() {
     if (route === "session") return R.Session();
-    if (route === "home") return P.Home(); if (route === "sources") return P.Sources(); if (RESULTS.includes(route)) return P.Results(route);
+    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "practice") return Practice.All(); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "sources") return P.Sources(); if (RESULTS.includes(route)) return P.Results(route);
     if (route === "tests" || /^k-/.test(route)) return P.Tests(); if (route === "firms") return P.FirmList(); if (/^firm-/.test(route)) return P.Firm(route.slice(5));
     if (Learn.mine(route)) return Learn.Page(route); if (/^prep(-|$)/.test(route)) return Prep.Page(route); if (route === "review") return P.Review(); if (route === "video") return H.Page(); if (/^v-\d+$/.test(route)) return H.Result(+route.slice(2));
     if (route.startsWith("t-")) return P.Test(route.slice(2)); if (route.startsWith("a-")) return P.Attempt(route.slice(2));
@@ -47,14 +47,14 @@
   addEventListener("hashchange", () => { const to = read(); if (to !== route) open(to); });
   addEventListener("popstate", () => { const to = read(); if (to !== route) open(to); });
 
-  Prep.go = to => R.go(to); Prep.show = show; Prep.start = (a, v) => act[a](v);
+  Practice.show = show; Prep.go = to => R.go(to); Prep.show = show; Prep.start = (a, v) => act[a](v);
 
   /* ---------- clicks ---------- */
   const opts = () => Object.fromEntries([...main.querySelectorAll("[data-opt]")].map(s => [s.dataset.opt, s.value]));
   const firm = id => { const boxes = [...main.querySelectorAll("[data-step]")], leave = boxes.filter(b => !b.checked).map(b => b.dataset.step); if (boxes.length && leave.length === boxes.length) return; R.start(id, "real", { fresh: 1, leave }); };
   const act = {
     start(v) { const [mode, id] = v.split(":"), o = opts(); if (id === "speed") o.fresh = 1; if (o.level) { const p = Store.get("prefs"); p.level = o.level; Store.set("prefs", p); } R.start(id, mode, o); },
-    again(v) { const [mode, id] = v.split(":"), e = (Store.get("attempts").list || []).find(a => route === "a-" + a.id), d = e && Store.get(e.slot), len = id === "speed" && e ? { len: Math.round(e.secs), level: ((d.parts || [])[0] || {}).level } : {}; R.start(id, mode, Object.assign({ fresh: 1 }, len)); },
+    again(v) { const [mode, id] = v.split(":"), e = (Store.get("attempts").list || []).find(a => route === "a-" + a.id), d = e && Store.get(e.slot), len = /^mix-/.test(id) && e && e.opt ? Practice.again(id.slice(4), e.opt) : id === "speed" && e ? { len: Math.round(e.secs), level: ((d.parts || [])[0] || {}).level } : {}; R.start(id, mode, Object.assign({ fresh: 1 }, len)); },
     block: v => R.startBlock(v), blockagain: v => R.startBlock(v, 1), weak: () => R.start("weak", "practice", { fresh: 1 }), "only-topic": v => R.start("weak", "practice", { fresh: 1, only: v.split(",") }),
     review: () => R.start("review", "practice", {}), retryall: () => R.start("retry", "practice", { fresh: 1 }), retry: v => R.start("retry", "practice", { fresh: 1, from: +v }), retryflag: v => R.start("retry", "practice", { fresh: 1, from: +v, flag: 1 }),
     speed: v => R.start("speed", "practice", { fresh: 1, len: v }), firm: v => (R.parked["real:" + v] ? R.resume("real:" + v) : firm(v)), firmnew: v => firm(v), hire: v => { H.pick(v); R.go("video"); },
@@ -65,20 +65,20 @@
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
-    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
+    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
     const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); const to = a.hash.slice(1); if (location.hash !== a.hash) history.pushState(null, "", a.hash); open(OLD[to] !== undefined ? OLD[to] : to); return; }
     const td = e.target.closest("td[data-ref]"); if (td && route === "session") R.cellClick(td, e.shiftKey);
     if (e.target === $("help")) $("help").close();
   });
   document.addEventListener("input", e => {
     const t = e.target; if (route === "session" && R.input(t)) return; if ((route === "video" || /^v-/.test(route)) && H.input(t)) return;
-    if (Prep.input(t)) return;
+    if (Prep.input(t) || Practice.input(t)) return;
     if (t.id === "find") { P.seen.find = t.value; $("found").innerHTML = P.found(); }
     if (t.id === "which") { P.seen.chart = t.value; show(); }
   });
 
   /* ---------- keys ---------- */
-  const KEYS = { h: "home", p: "prep", l: "learn", t: "tests", f: "firms", v: "video", w: "review", r: "results" };
+  const KEYS = { h: "home", d: "daily", p: "practice", n: "prep", l: "learn", t: "tests", f: "firms", v: "video", w: "review", r: "results" };
   document.addEventListener("keydown", e => {
     const t = e.target, typing = /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && !/checkbox|radio|range/.test(t.type)), k = e.key;
     if ($("help").open) { if (k === "?") { e.preventDefault(); $("help").close(); } return; }

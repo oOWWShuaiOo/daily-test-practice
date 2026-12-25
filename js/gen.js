@@ -92,10 +92,11 @@
 
   /* ---------- mental maths ---------- */
   const OPS = { add: "Adding", sub: "Subtracting", mul: "Multiplying", div: "Dividing", dec: "Decimals", pct: "Percentages", frc: "Fractions" };
-  function sprintQ(rng, level) {
+  /* only: one kind of sum, for practice by topic */
+  function sprintQ(rng, level, only) {
     const { int, pick } = kit(rng);
-    if (level === "hard") {
-      const op = pick(["dec", "dec", "pct", "frc", "mul", "div", "add", "sub"]);
+    if (level === "hard" || /^(dec|pct|frc)$/.test(only)) {
+      const op = only || pick(["dec", "dec", "pct", "frc", "mul", "div", "add", "sub"]);
       if (op === "dec") {
         const a = int(11, 99), b = int(11, 99);
         if (rng() < 0.5) return { op, q: `${dec(a / 10)} + ${dec(b / 10)}`, a: clean((a + b) / 10) };
@@ -108,9 +109,9 @@
       if (op === "div") { const a = int(6, 19), b = int(11, 60); return { op, q: `${a * b} ÷ ${a}`, a: b }; }
       const a = int(120, 980), b = int(120, 980);
       if (op === "add") return { op, q: `${a} + ${b}`, a: a + b };
-      return a === b ? sprintQ(rng, level) : { op, q: `${Math.max(a, b)} − ${Math.min(a, b)}`, a: Math.abs(a - b) };
+      return a === b ? sprintQ(rng, level, only) : { op, q: `${Math.max(a, b)} − ${Math.min(a, b)}`, a: Math.abs(a - b) };
     }
-    const op = pick(["add", "sub", "mul", "div"]);
+    const op = only || pick(["add", "sub", "mul", "div"]);
     if (op === "add") { const a = int(2, 100), b = int(2, 100); return { op, q: `${a} + ${b}`, a: a + b }; }
     if (op === "sub") { const a = int(2, 100), b = int(2, 100); return { op, q: `${a + b} − ${a}`, a: b }; }
     const x = int(2, 12), y = int(2, 100);

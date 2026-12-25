@@ -12,19 +12,22 @@ window.UI = (function () {
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const fromIso = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (s, n) => { const d = fromIso(s); d.setDate(d.getDate() + n); return iso(d); };
-  const today = () => iso(new Date());
+  /* a day runs from 4 am to 4 am, so practice after midnight still belongs to the evening before */
+  const LATE = 4, dayOf = t => iso(new Date(t - LATE * 36e5)), today = () => dayOf(Date.now()), late = () => new Date().getHours() < LATE;
   const longDate = s => { const d = fromIso(s); return `${DAY[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}`; };
   const shortDate = s => { const d = fromIso(s); return `${DAY[d.getDay()].slice(0, 3)} ${d.getDate()} ${MONTH[d.getMonth()].slice(0, 3)}`; };
-  const when = t => { const d = iso(new Date(t)), n = today(); return d === n ? "Today" : d === addDays(n, -1) ? "Yesterday" : shortDate(d); };
+  const when = t => { const d = dayOf(t), n = today(); return d === n ? "Today" : d === addDays(n, -1) ? "Yesterday" : shortDate(d); };
   /* the same in the middle of a sentence: "today", but still "Sun 20 Dec" */
   const whenIn = t => when(t).replace(/^(Today|Yesterday)$/, d => d.toLowerCase());
 
   /* ---------- icons: one stroke style, always next to a word or with a label ---------- */
   const PATH = {
+    daily: "M5.500 19.500a2.500 1.800 0 105 0 2.500 1.800 0 10-5 0M12 15a2.800 1.900 0 105.600 0A2.800 1.900 0 1012 15M6.500 10.500a2.300 1.600 0 104.600 0 2.300 1.600 0 10-4.600 0M13.500 6a2 1.400 0 104 0 2 1.400 0 10-4 0", practice: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 16.500a4.500 4.500 0 100-9 4.500 4.500 0 000 9zM12 12h.01", audit: "M14.500 20H5V4h14v7M8.500 8.500h7M8.500 12.500h3M20.500 20.500l-2.300-2.300M16 19a3 3 0 100-6 3 3 0 000 6z", pie: "M12 3.500V12l6.500 5.500M12 20.500a8.500 8.500 0 100-17 8.500 8.500 0 000 17z", mixed: "M4 7h3.500c5 0 4 10 9 10H20M4 17h3.500c5 0 4-10 9-10H20M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500", minus: "M6 12h12", plus: "M12 6v12M6 12h12",
     flag: "M5 21V4m0 1h12l-2.5 4L17 13H5", check: "M5 12.5l4.5 4.5L19 7.5", cross: "M6.5 6.5l11 11m0-11l-11 11", left: "M14.5 6l-6 6 6 6", right: "M9.5 6l6 6-6 6", up: "M6 14.5l6-6 6 6", prep: "M4 6h16v14H4zM4 10.500h16M8.500 3.500v5M15.500 3.500v5M8.500 15.300l2.300 2.200 4.700-4.500",
     clock: "M12 7.5V12l3 2M12 21a9 9 0 100-18 9 9 0 000 18z", side: "M4 5.5h16v13H4zM9.5 5.5v13", search: "M20 20l-4.2-4.2M10.8 17.6a6.8 6.8 0 100-13.6 6.8 6.8 0 000 13.6z", keys: "M4 7h16v10H4zM7.5 10.5h.01M11 10.5h.01M14.5 10.5h.01M8.5 13.8h7",
     bolt: "M13 3L5.5 13.5H12L11 21l7.5-10.5H12z", home: "M4 11l8-7 8 7v9h-5.5v-5.5h-5V20H4z", tests: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", firms: "M4 20V7l7-3v16M11 9h9v11M4 20h17M7 10h1M7 13.5h1M14.5 12.5h2M14.5 16h2", video: "M4 7h11v10H4zM15 11l5-3v8l-5-3", review: "M20 12a8 8 0 10-2.6 5.9M20 5v5h-5", results: "M5 20V11M12 20V4M19 20v-6",
     stones: "M6.500 20h11a2.300 2.300 0 000-4.600h-11a2.300 2.300 0 000 4.600zM8 15.400h7.500a2.200 2.200 0 000-4.400H8a2.200 2.200 0 000 4.400zM9.800 11h4a2 2 0 000-4.200h-4a2 2 0 000 4.200z", star: "M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.7z", mic: "M12 14.5a3 3 0 003-3V7a3 3 0 00-6 0v4.5a3 3 0 003 3zM6 11.5a6 6 0 0012 0M12 17.5V20", save: "M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14", down: "M6 9.500l6 6 6-6", bin: "M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13",
+    excel: "M4 5h16v14H4zM4 9.7h16M4 14.3h16M9.5 5v14",
     trading: "M4 16l5-5 3.5 3.5L20 7M15 7h5v5", banking: "M4 9.5L12 5l8 4.5M5 20h14M7 10v7M12 10v7M17 10v7", pe: "M12 4l8 4.2-8 4.2-8-4.2zM4 12.2l8 4.2 8-4.2M4 16l8 4.2 8-4.2", analytics: "M4 5h16v14H4zM4 10h16M10 10v9", aptitude: "M7.5 4.5l4 7h-8zM14 5h6v6h-6zM8 20a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM14.5 14l5 5m0-5l-5 5", consulting: "M4 5h16v11h-9l-4 3.5V16H4z", drills: "M12 20a7 7 0 100-14 7 7 0 000 14zM12 9.5V13l2 1.5M10 3h4", maths: "M4 8h6M7 5v6M14 8h6M4.500 14.500l5 5m0-5l-5 5M14 15.500h6M14 19h6", num: "M5 20v-7M10 20V6M15 20v-9M20 20V4", prob: "M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01", seq: "M4 17h4v-4h4V9h4V5h4", code: "M8.500 7L4 12l4.500 5M15.500 7l4.500 5-4.500 5M13.500 5l-3 14", talk: "M12 14.5a3 3 0 003-3V7a3 3 0 00-6 0v4.5a3 3 0 003 3zM6 11.5a6 6 0 0012 0M12 17.5V20", sjt: "M4 5h16v11h-9l-4 3.500V16H4zM8 10.500l2 2 4-4", case: "M4 8h16v11H4zM9 8V5h6v3M4 13h16", learn: "M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V19", quote: "M4 5h16v11h-9l-4 3.500V16H4zM8 9h8M8 12h5",
     games: "M7 8h10a4 4 0 014 4v1.5a3 3 0 01-5.4 1.8L15 14.5H9l-.6.8A3 3 0 013 13.500V12a4 4 0 014-4zM8 10.500v2.500M6.700 11.700h2.600M16 11.500h.01"
   };
@@ -36,6 +39,7 @@ window.UI = (function () {
   const DRAW = {
     table: e => table(e.cols, e.rows, e.title),
     text: e => `<figure class="ex read">${cap(e.title)}${paras(e.text)}</figure>`,
+    code: e => `<figure class="ex">${e.title ? cap(e.title) : ""}<pre>${esc(e.text)}</pre></figure>`,
     kpi: e => `<figure class="ex">${cap(e.title)}<dl class="kpis">${e.items.map(([l, v, c]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd>${c ? `<span>${esc(c)}</span>` : ""}</div>`).join("")}</dl></figure>`,
     bars(e) {
       const max = Math.max(...e.rows.flatMap(r => [r[1], r[2]]));
@@ -75,5 +79,5 @@ window.UI = (function () {
   const pop = el => { if (el && el.animate && !still()) el.animate([{ transform: "translateY(6px)", opacity: 0.3 }, { transform: "none", opacity: 1 }], { duration: 120, easing: "ease-out" }); };
   function countUp(el) { const to = parseFloat(el.dataset.n), fix = +el.dataset.fix || 0; if (still() || !(to > 0)) return; const t0 = performance.now(), put = v => { el.firstChild.nodeValue = v.toFixed(fix); }; const f = () => { if (!el.isConnected) return; const k = Math.min(1, (performance.now() - t0) / 550), e = 1 - (1 - k) ** 3; put(to * e); if (k < 1) requestAnimationFrame(f); }; put(0); requestAnimationFrame(f); setTimeout(() => el.isConnected && put(to), 700); }
   const ring = (done, of, label) => `<span class="ring" role="img" aria-label="${label}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="100" style="stroke-dashoffset:${100 - (of ? done / of * 100 : 0)}"/></svg><b>${done}/${of}</b></span>`;
-  return { $, esc, paras, clockText, spell, DAY, iso, fromIso, addDays, today, longDate, shortDate, when, whenIn, icon, table, exhibit, exhibits, spark, trend, still, pop, countUp, ring };
+  return { $, esc, paras, clockText, spell, DAY, iso, fromIso, addDays, today, dayOf, late, longDate, shortDate, when, whenIn, icon, table, exhibit, exhibits, spark, trend, still, pop, countUp, ring };
 })();
