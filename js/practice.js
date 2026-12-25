@@ -112,7 +112,7 @@ window.Practice = (function () {
   function All() {
     return `${Pages.crumbs([["Practice by topic"]])}${Pebble.band("practice", "Practice by topic", "Pick a topic, choose the parts you want, and say how many questions.", "happy")}
     <div class="filter"><p class="two-in"><label class="find">${icon("search")}<input id="pfind" type="search" placeholder="Find a part, like Bayes or bonds" aria-label="Find a part to practise" value="${esc(look)}"></label></p></div>
-    <ul class="quicks wide"><li class="k-games"><a class="btn" href="#p-mix">${icon("mixed")}<span><b>A mix of topics</b><small>Pick the topics, get a bit of each</small></span></a></li><li class="k-analytics"><button data-act="weak">${icon("star")}<span><b>Your weak spots</b><small>10 questions of the kinds you miss most</small></span></button></li><li class="k-banking"><a class="btn" href="#tests">${icon("tests")}<span><b>Whole tests</b><small>Copies of real ones, with the real clock</small></span></a></li></ul>
+    <ul class="quicks wide"><li class="k-games"><a class="btn" href="#p-mix">${icon("mixed")}<span><b>A mix of topics</b><small>Pick the topics, get a bit of each</small></span></a></li><li class="k-analytics"><button data-act="weak">${icon("star")}<span><b>Your weak spots</b><small>10 questions of the kinds you miss most</small></span></button></li><li class="k-banking"><a class="btn" href="#tests">${icon("tests")}<span><b>Whole tests</b><small>Modelled on the real format and timing</small></span></a></li></ul>
     <div id="pfound">${found()}</div>`;
   }
   const time = s => { const m = Math.max(1, Math.round(s / 60)); return m < 90 ? plural(m, "minute") : `${Math.round(m / 30) / 2} hours`; };

@@ -204,7 +204,7 @@ Reply with JSON only, in this shape:
   function Setup() {
     const p = preset(form.firm), s = set(), v = index(), c = !!cam, own = form.n || form.prep || form.secs || form.again >= 0, groups = [...new Set(VIDEO.presets.map(x => x.group))];
     const carry = S && !S.trial ? `<section class="card carry"><h2>Unfinished interview</h2><ul><li><div><b>${esc(S.firm)}</b><small>Question ${Math.min(S.i + 1, S.qs.length)} of ${S.qs.length}. ${esc(S.role)}.</small></div><button class="go" data-act="vcarry">Carry on</button>${S.id ? `<button data-act="vend">End it here</button>` : ""}<button class="quiet" data-act="vdrop">Throw away</button></li></ul></section>` : "";
-    return `${Pebble.band("video", "Video interview", "Recorded questions with a countdown and no pausing, like HireVue. After each answer, Claude marks it the way a recruiter would.", "happy", "phones")}${carry}
+    return `${Pebble.band("video", "Video interview", "Recorded questions with a countdown and no pausing, like HireVue. " + (Runner.caps.sample ? "After each answer, Claude marks it the way a recruiter would." : "Play your answers back and mark them yourself."), "happy", "phones")}${carry}
     <div class="vsetup"><section class="card"><h2>Pick the interview</h2>
       <div class="vpick"><label class="sel-box">Firm<select data-v="firm">${groups.map(g => `<optgroup label="${g}">${VIDEO.presets.filter(x => x.group === g).map(x => `<option value="${x.id}" ${x.id === form.firm ? "selected" : ""}>${x.name}</option>`).join("")}</optgroup>`).join("")}</select></label>
       ${other() ? `<label class="sel-box">Firm's name<input data-v="name" value="${esc(form.name)}" autocomplete="off" maxlength="60"></label>` : ""}

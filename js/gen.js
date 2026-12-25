@@ -492,7 +492,7 @@
       const v = r.int(0, 3);
       if (v === 0) {
         const N = r.int(4, 12), k = r.int(1, 4), t = 2 ** k;
-        return pq("bayes", `A bag has ${N} coins. One has heads on both sides and the rest are fair. You pick one at random, flip it ${plural(k, "time")} and see heads every time. What is the chance you picked the double-headed coin?`, t, t + N - 1,
+        return pq("bayes", `A bag has ${N} coins. One has heads on both sides and the rest are fair. You pick one at random, flip it ${k === 1 ? "once and see heads" : `${k} times and see heads every time`}. What is the chance you picked the double-headed coin?`, t, t + N - 1,
           [`Do it ${N * t} times, so each coin is picked ${t} times.`, `Double-headed coin: all ${t} give ${k === 1 ? "heads" : "all heads"}. Each fair coin: 1 of its ${t}, so ${N - 1} in total.`, `${t} out of ${t + N - 1} = ${fracDec(t, t + N - 1)}.`]);
       }
       if (v === 1) {

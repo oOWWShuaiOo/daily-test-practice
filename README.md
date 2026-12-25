@@ -2,6 +2,8 @@
 
 A web app for practising the online tests and interviews used by trading firms, banks, consultancies and the Big 4. A pebble called Pebble keeps you company, and every day you practise adds a stone to your stack.
 
+**[Open the app](https://oowwshuaioo.github.io/daily-test-practice/)**. It runs in your browser, with nothing to install.
+
 ![The home page](pictures/home.png)
 
 ## What it does

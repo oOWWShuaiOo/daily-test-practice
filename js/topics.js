@@ -15,7 +15,7 @@ window.TOPICS = K => {
       sub("third", "Built from the last three", "The harder version", "seq", ["Built from the last three"], 60, hardSeq(["Built from the last three"])),
       seq("mixed", "Two lists mixed", "Read every second number"), seq("powers", "Squares and cubes", "Near 1, 4, 9 or 1, 8, 27"), seq("primes", "Prime steps", "Gaps of 2, 3, 5, 7, 11"), seq("parts", "Fractions", "Tops and bottoms move apart")
     ], { calc: false, learn: ["seq"], tests: ["b-seq", "numberlogic", "imcseq"] }),
-    topic("prob", M, "trading", "prob", "Probability and betting", "The questions Optiver, SIG, IMC and Jane Street ask most.", [
+    topic("prob", M, "trading", "prob", "Probability and betting", "The kinds of question trading firms ask most.", [
       chance("atleast", "1 minus the chance of none"), chance("noreplace", "Cards, balls and committees"), chance("counting", "Orders, groups and repeats"), chance("bayes", "What you saw, and what caused it"),
       chance("bets", "What a bet is worth to you"), chance("reroll", "When to stop, when to try again"), chance("extremes", "The biggest or smallest of a few dice"), chance("waits", "How many tries until it happens"),
       chance("linear", "Add up averages, even when things are linked"), chance("race", "Ignore the rolls that settle nothing"), chance("turns", "Two players, first to hit wins"), chance("states", "Two heads in a row, and patterns"), chance("ruin", "Start with some money, win it all or lose it"),
