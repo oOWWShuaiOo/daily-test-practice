@@ -1,0 +1,25 @@
+{
+  "slug": "problem-1898-top-two-meeting-in-the-final",
+  "collection": "Set C",
+  "name": "Top Two Meeting in the Final",
+  "topic": "Probability",
+  "difficulty": "Medium",
+  "tags": [
+    "combinatorics",
+    "discrete probability",
+    "symmetry"
+  ],
+  "askedIn": [
+    "Headlands Technologies",
+    "Belvedere Trading",
+    "GTS"
+  ],
+  "question": "A single-elimination tournament has $2^n$ players, each with a distinct skill rating. The better player always wins every match, and the winner advances to the next round.\n\nWhat is the probability that the two highest-rated players meet each other in the final?\n\nSolve this in general for $n$, and then evaluate for $n = 10$ (i.e., 1024 players).",
+  "hints": [
+    "Think about the structure of the bracket. What determines whether two players can possibly meet in the final?",
+    "The bracket splits into two halves of size $2^{n-1}$. The two finalists must come from opposite halves.",
+    "Fix the best player in one half. Out of the remaining $2^n - 1$ slots, how many are in the opposite half?"
+  ],
+  "solution": "**How to Think About It:** A single-elimination bracket splits into two halves. The overall winner comes from one half, the runner-up from the other. For the top two players to meet in the final, they must land in opposite halves of the bracket. If they end up in the same half, the best player eliminates the second-best before the final. So the whole problem reduces to: what is the probability that two specific players are placed in opposite halves of a random bracket?\n\n**Quick Estimate:** There are $2^n$ slots. Fix the best player in one half. The second-best player is equally likely to be in any of the remaining $2^n - 1$ slots, and exactly $2^{n-1}$ of those are in the opposite half. For $n = 10$, that is $512 / 1023 \\approx 0.5005$. Intuitively this is barely above $1/2$ -- almost a coin flip -- because with 1024 players the two halves are nearly equal in size relative to the total.\n\n**Approach:** Use a direct counting argument on bracket placement.\n\n**Formal Solution:**\n\nLabel the two highest-rated players as $P_1$ (best) and $P_2$ (second best). Because the better player always wins, $P_1$ will win every match on their side of the bracket, and $P_2$ will win every match on theirs -- provided they are in opposite halves.\n\nThe bracket has two halves, each with $2^{n-1}$ slots. Fix $P_1$ in one half (by symmetry, this does not affect the probability). There are $2^n - 1$ remaining slots for $P_2$, of which $2^{n-1}$ are in the opposite half.\n\n$$P(\\text{top two meet in final}) = \\frac{2^{n-1}}{2^n - 1}$$\n\nFor $n = 10$:\n\n$$P = \\frac{2^9}{2^{10} - 1} = \\frac{512}{1023} \\approx 0.5005$$\n\n**Answer:** The probability is $\\dfrac{2^{n-1}}{2^n - 1}$. For $n = 10$, this equals $\\dfrac{512}{1023} \\approx 0.5005$.",
+  "verified": null
+}

@@ -1,0 +1,13 @@
+{
+  "slug": "triangle-garden",
+  "collection": "Set A",
+  "name": "Triangle Garden",
+  "topic": "Brainteaser",
+  "difficulty": "2",
+  "tags": [],
+  "askedIn": [],
+  "question": "A neighbor told you he was offered a triangular piece of ground for a garden. Its sides were \n55 yards, 62 yards, and 117 yards. The price was $10$ per square yard. What will its cost be?",
+  "hints": [],
+  "solution": "To form a valid triangle, the sum of the lengths of any two sides must always be strictly greater than the length of the remaining side (known as the triangle inequality theorem). When we test the given measurements:  $$ 55+62=117. $$\n\nBecause the two shorter sides add up to exactly the length of the longest side, they would lie perfectly flat on top of it. Instead of forming a three-dimensional triangle with a measurable surface area, these dimensions simply create a straight line segment.\n\nSince a straight line has an area of 0 square yards, multiplying it by the price of \\$10 per square yard results in a total cost of $0.",
+  "verified": null
+}

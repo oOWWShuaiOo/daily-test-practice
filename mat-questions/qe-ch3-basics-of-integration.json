@@ -1,0 +1,18 @@
+{
+  "slug": "ch3-basics-of-integration",
+  "collection": "Set E",
+  "name": "Basics of Integration",
+  "topic": "Calculus & Linear Algebra",
+  "difficulty": "Medium",
+  "tags": [
+    "integration",
+    "by parts"
+  ],
+  "askedIn": [],
+  "question": "What are the main integration techniques, and when do you use each? Illustrate with $\\int x e^{x}\\,dx$.",
+  "hints": [
+    "Substitution undoes the chain rule; integration by parts undoes the product rule."
+  ],
+  "solution": "Two workhorse techniques:\n\n**Substitution** (reverses the chain rule): spot an inner function $u = g(x)$ whose derivative also appears, and rewrite $\\int f(g(x))g'(x)\\,dx = \\int f(u)\\,du$. Use it when the integrand is a composite times the inner derivative.\n\n**Integration by parts** (reverses the product rule): $\\int u\\,dv = uv - \\int v\\,du$. Use it for products like (polynomial)×(exp/log/trig). Pick $u$ to be the part that *simplifies* when differentiated.\n\n**Example $\\int x e^x\\,dx$:** let $u = x$ (simplifies to 1) and $dv = e^x dx$ (so $v = e^x$):\n$$\\int x e^x\\,dx = x e^x - \\int e^x\\,dx = x e^x - e^x + C = e^x(x-1) + C.$$\n\n(A handy mnemonic for choosing $u$ in by-parts: **LIATE** — Logarithmic, Inverse-trig, Algebraic, Trig, Exponential — earlier in the list makes the better $u$.)",
+  "verified": null
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "ch5-dynamic-dice-game",
+  "collection": "Set E",
+  "name": "Dynamic Dice Game",
+  "topic": "Stochastic Process & Calculus",
+  "difficulty": "Hard",
+  "tags": [
+    "dynamic programming",
+    "optimal stopping"
+  ],
+  "askedIn": [],
+  "question": "A casino lets you roll a die repeatedly: after each roll you've accumulated \\$(face value of 1→\\$1, 2→\\$2, …, 5→\\$5); but if you ever roll a **6**, you lose everything and stop. After each roll you decide to keep the money or roll again. How much would you pay to play (risk-neutral)?",
+  "hints": [
+    "If you have \\$$n$, compare the expected value of one more roll against keeping \\$$n$. There's a threshold."
+  ],
+  "solution": "From an accumulated \\$$n$, rolling again has expected payoff\n$$\\tfrac{1}{6}(n+1) + \\tfrac{1}{6}(n+2) + \\cdots + \\tfrac{1}{6}(n+5) + \\tfrac{1}{6}(0) = \\tfrac{5}{6}n + 2.5.$$\nYou should roll again while this exceeds $n$, i.e. while $\\tfrac{5}{6}n + 2.5 > n \\Rightarrow n < 15$. So **stop once you reach \\$15 or more**. Define $E[f(n)]$ as the value given the stopping rule; for $n \\le 14$, $E[f(n)] = \\tfrac{1}{6}\\sum_{i=1}^{5} E[f(n+i)]$. Solving backward from the boundary gives $E[f(0)] \\approx 6.15$.\n\n**Pay at most \\$6.15.**",
+  "verified": null
+}

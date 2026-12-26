@@ -1,0 +1,19 @@
+{
+  "slug": "ch6-value-at-risk",
+  "collection": "Set E",
+  "name": "Value at Risk",
+  "topic": "Finance",
+  "difficulty": "Medium",
+  "tags": [
+    "risk",
+    "VaR",
+    "tail risk"
+  ],
+  "askedIn": [],
+  "question": "What is Value at Risk (VaR), and what are its main shortcomings?",
+  "hints": [
+    "VaR is a percentile of the loss distribution. Think about what it ignores beyond that percentile, and whether it rewards diversification."
+  ],
+  "solution": "**Definition:** VaR at confidence $1-\\alpha$ over a horizon is the loss level you won't exceed with probability $1-\\alpha$ — formally the (negative) $\\alpha$-percentile of the profit/loss distribution. *E.g.* a 1-day 95% VaR of \\$1M means: on 95% of days losses stay under \\$1M.\n\n**Shortcomings:**\n1. **It ignores the tail beyond the percentile.** VaR says nothing about *how bad* the worst $\\alpha$% losses are — two portfolios with the same VaR can have wildly different catastrophic tails. (This is why **Conditional VaR / Expected Shortfall** — the average loss beyond VaR — is preferred.)\n2. **It's not sub-additive** (not 'coherent'). Diversification should never *increase* risk, yet you can construct portfolios where $\\text{VaR}(A+B) > \\text{VaR}(A) + \\text{VaR}(B)$ — e.g. combining positions whose losses are individually rare but jointly concentrated (like selling separate credit-default protection). A risk measure that can penalize diversification is theoretically broken.\n3. **It's percentile-based**, so for fat-tailed or derivative-heavy books it can badly understate true risk.\n\nA 'coherent' risk measure must be monotone, sub-additive, positively homogeneous, and translation-invariant; VaR fails sub-additivity, Expected Shortfall doesn't.",
+  "verified": null
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "ch2-coin-piles",
+  "collection": "Set E",
+  "name": "Coin Piles",
+  "topic": "Brain Teasers",
+  "difficulty": "Medium",
+  "tags": [
+    "symmetry",
+    "invariant"
+  ],
+  "askedIn": [],
+  "question": "Blindfolded in a room, you're told there are 1000 coins on the floor: 980 are tails-up and 20 are heads-up. You can't feel which side is up, but you can move coins and flip any you choose. Separate the coins into two piles, each with the **same number of heads**.",
+  "hints": [
+    "Pick any 20 coins for one pile, then flip all of them."
+  ],
+  "solution": "**The puzzle's twist:** you can't feel which way a coin faces, so you can't *aim*. The escape is to find a move that forces the two piles equal **no matter what** you happened to grab. Flipping is that move.\n\nThere are 20 heads total. **Scoop any 20 coins into pile A**; the other 980 form pile B.\n\nSay pile A happens to contain $m$ heads (you have no idea what $m$ is). Then it also has $20 - m$ tails, and pile B holds the **remaining** $20 - m$ heads.\n\nNow **flip every coin in pile A**:\n- its $m$ heads become tails,\n- its $20 - m$ tails become **heads**.\n\nSo pile A now shows $20 - m$ heads — which is *exactly* the number of heads in pile B. **The two piles match**, and it worked for every possible $m$, even though you never knew a single coin's orientation.",
+  "verified": null
+}

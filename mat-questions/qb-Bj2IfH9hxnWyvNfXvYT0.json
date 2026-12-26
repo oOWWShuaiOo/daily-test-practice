@@ -1,0 +1,15 @@
+{
+  "slug": "Bj2IfH9hxnWyvNfXvYT0",
+  "collection": "Set B",
+  "name": "Count Regions III",
+  "topic": "Combinatorics",
+  "difficulty": "10",
+  "tags": [],
+  "askedIn": [
+    "Jane Street"
+  ],
+  "question": "Determine the maximum number of regions into which 3-dimensional space can be divided using $n$ planes. \n\nEnter the answer for n = 10.",
+  "hints": [],
+  "solution": "176.00000",
+  "verified": null
+}

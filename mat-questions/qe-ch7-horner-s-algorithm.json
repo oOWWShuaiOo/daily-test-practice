@@ -1,0 +1,18 @@
+{
+  "slug": "ch7-horner-s-algorithm",
+  "collection": "Set E",
+  "name": "Horner's Algorithm",
+  "topic": "Algorithms & Numerical Methods",
+  "difficulty": "Easy",
+  "tags": [
+    "polynomials",
+    "efficiency"
+  ],
+  "askedIn": [],
+  "question": "Evaluate a polynomial $a_n x^n + a_{n-1}x^{n-1} + \\cdots + a_1 x + a_0$ efficiently. How many multiplications?",
+  "hints": [
+    "Factor out $x$ repeatedly from the inside out."
+  ],
+  "solution": "Computing each power $x^k$ separately wastes multiplications. **Horner's method** rewrites the polynomial by repeatedly factoring out $x$:\n$$a_0 + x\\big(a_1 + x\\big(a_2 + \\cdots + x(a_{n-1} + x\\,a_n)\\big)\\big).$$\nEvaluate from the innermost parenthesis outward:\n```\nresult = a[n];\nfor (k = n-1; k >= 0; --k)\n    result = result * x + a[k];\n```\nThis uses only **$n$ multiplications and $n$ additions** — optimal, versus the naive $O(n^2)$ multiplications from recomputing powers.",
+  "verified": null
+}

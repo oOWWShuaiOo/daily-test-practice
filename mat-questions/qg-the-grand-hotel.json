@@ -1,0 +1,13 @@
+{
+  "slug": "the-grand-hotel",
+  "collection": "Set G",
+  "name": "The Grand Hotel",
+  "topic": "Brainteaser",
+  "difficulty": "3",
+  "tags": [],
+  "askedIn": [],
+  "question": "Suppose you own a hotel with 1 floor and a countably infinite number of rooms, all occupied.\n\n(a) A group of 7 friends arrives together. How do you accommodate them?\n\n(b) Infinitely many trains arrive, each carrying infinitely many passengers. How do you accommodate everyone?\n\n(c) Infinitely many train companies arrive, each sending infinitely many trains, and each train carries infinitely many passengers. How do you accommodate everyone?",
+  "hints": [],
+  "solution": "# Hilbert's Hotel\n\n**Key fact (Cantor):** $\\mathbb{N}$, $\\mathbb{N}^2$, and $\\mathbb{N}^3$ all have the same cardinality $\\aleph_0$; explicit bijections exist, e.g. the Cantor pairing function\n$$\\pi(i,j)=\\tfrac{(i+j-2)(i+j-1)}{2}+i,\\qquad \\pi:\\mathbb{N}\\times\\mathbb{N}\\to\\mathbb{N}.$$\n\n## (a) Seven friends\n\nAnnounce: *\"Guest in room $n$, please move to room $n+7$.\"* The map $n\\mapsto n+7$ is injective, so no clashes occur, and rooms $1,\\dots,7$ become vacant. Assign the seven friends to rooms $1$–$7$.\n\n## (b) Infinitely many trains, infinitely many passengers each\n\n**Step 1:** Each current guest in room $n$ moves to room $2n$. This occupies exactly the even rooms injectively.\n\n**Step 2:** Label trains $i=1,2,\\dots$ and passengers $j=1,2,\\dots$. Send passenger $j$ of train $i$ to room\n$$2\\,\\pi(i,j)-1.$$\nSince $\\pi$ is a bijection $\\mathbb{N}^2\\to\\mathbb{N}$, the map $(i,j)\\mapsto 2\\pi(i,j)-1$ is an injection of all passengers into the odd rooms. Even and odd rooms are disjoint, so no conflicts arise.\n\n## (c) Infinitely many companies, trains, passengers\n\n**Step 1:** As before, current guest $n\\mapsto$ room $2n$.\n\n**Step 2:** Each new passenger is a triple $(c,t,p)$: company $c$, train $t$, passenger $p$. Define a bijection $\\rho:\\mathbb{N}^3\\to\\mathbb{N}$ by composing the pairing function:\n$$\\rho(c,t,p)=\\pi\\big(\\pi(c,t),\\,p\\big).$$\nSend that passenger to room\n$$2\\,\\rho(c,t,p)-1.$$\nBecause $\\rho$ is a bijection, this assigns every passenger a unique odd room, injectively and disjointly from the even rooms holding the original guests.\n\n*(Equivalent alternative: guest $n\\mapsto 2^n$, pair $(i,j)\\mapsto 3^i5^j$, triple $(c,t,p)\\mapsto 3^c5^t7^p$ — distinct by unique prime factorization.)*",
+  "verified": false
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "ch6-vega",
+  "collection": "Set E",
+  "name": "Vega",
+  "topic": "Finance",
+  "difficulty": "Medium",
+  "tags": [
+    "Greeks",
+    "vega",
+    "volatility"
+  ],
+  "askedIn": [],
+  "question": "What is vega, and where is it largest? Why is it not a 'true' Greek of the Black-Scholes model?",
+  "hints": [
+    "Vega is sensitivity to volatility — but Black-Scholes assumes volatility is constant."
+  ],
+  "solution": "**Definition:** Vega $= \\dfrac{\\partial V}{\\partial\\sigma}$ — how much the price moves per unit change in volatility. It's **positive** for both calls and puts (more vol ⇒ more optionality value), and is the same for a call and put of matching strike/maturity.\n\n**Where it peaks:** vega is largest for **at-the-money options with long maturity**. ATM-and-far-dated options have the most 'uncertainty to be resolved,' so their value is the most sensitive to how volatile the stock is. Deep ITM/OTM or near-expiry options have little vega.\n\n**The subtlety:** Black-Scholes *assumes* $\\sigma$ is **constant**, so strictly speaking the model has no business having a sensitivity to it — vega measures sensitivity to a parameter the model treats as fixed. That internal inconsistency is why real-world volatility (the *smile*) can't be captured by a single $\\sigma$, and why traders quote prices in *implied* vol and manage vega despite it being 'outside' the model.",
+  "verified": null
+}

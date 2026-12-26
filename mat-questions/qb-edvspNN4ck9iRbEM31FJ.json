@@ -1,0 +1,15 @@
+{
+  "slug": "edvspNN4ck9iRbEM31FJ",
+  "collection": "Set B",
+  "name": "Letter-envelope Pairing",
+  "topic": "Probability",
+  "difficulty": "8",
+  "tags": [],
+  "askedIn": [
+    "Jane Street"
+  ],
+  "question": "We have 10 pairs of gloves, with each left glove randomly paired with a right glove. The gloves are numbered from 1 to 10. What is the probability that the gloves are paired such that, for every pair, the absolute difference between the numbers of the left and right gloves is at most 1?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.00002",
+  "verified": null
+}

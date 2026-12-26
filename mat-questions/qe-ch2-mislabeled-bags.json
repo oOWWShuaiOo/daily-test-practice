@@ -1,0 +1,18 @@
+{
+  "slug": "ch2-mislabeled-bags",
+  "collection": "Set E",
+  "name": "Mislabeled Bags",
+  "topic": "Brain Teasers",
+  "difficulty": "Easy",
+  "tags": [
+    "logic",
+    "deduction"
+  ],
+  "askedIn": [],
+  "question": "Three bags of fruit: one has apples, one has oranges, one is mixed. Each bag is labeled (apple / orange / mix) but **all three labels are wrong**. By drawing fruit from bags, what's the minimum number of fruits you must inspect to correctly label all bags?",
+  "hints": [
+    "Use the fact that ALL labels are wrong. Pick from the bag labeled 'mix'."
+  ],
+  "solution": "**One fruit.** Draw a single fruit from the bag **labeled 'mix'**. Since all labels are wrong, this bag is **not** mixed — it's pure apple or pure orange.\n\n- If you draw an **apple**, this bag is the apple bag.\n- Now the bag labeled 'apple' can't be apple (wrong label) and can't be the apple bag (already found) — so it's the **mix** bag, and the last bag is **orange**.\n\nOne draw fully determines all three.",
+  "verified": null
+}

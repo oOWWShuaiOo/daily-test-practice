@@ -1,0 +1,18 @@
+{
+  "slug": "ch4-dice-game",
+  "collection": "Set E",
+  "name": "Dice Game",
+  "topic": "Probability Theory",
+  "difficulty": "Medium",
+  "tags": [
+    "law of total expectation",
+    "recursion"
+  ],
+  "askedIn": [],
+  "question": "You roll a die and are paid its face value. If the roll is 4, 5, or 6 you may roll again — keeping what you've earned and adding the new roll. You stop once you roll 1, 2, or 3. What is the expected total payoff?",
+  "hints": [
+    "Let $E$ be the expected payoff and condition on the first roll. You keep the 4/5/6 payment AND get to play the same game again."
+  ],
+  "solution": "Let $E$ be the expected payoff. Condition on the first roll $Y$ (law of total expectation):\n\n- With prob $1/2$, $Y \\in \\{1,2,3\\}$ and the game stops. Expected payment $= 2$.\n- With prob $1/2$, $Y \\in \\{4,5,6\\}$: you collect that face value (average $5$) **and** roll again, which restarts an identical game worth $E$. So this branch is worth $5 + E$.\n\nTherefore\n$$E = \\tfrac{1}{2}(2) + \\tfrac{1}{2}(5 + E) = 1 + 2.5 + 0.5E \\Rightarrow 0.5E = 3.5 \\Rightarrow E = 7.$$",
+  "verified": null
+}

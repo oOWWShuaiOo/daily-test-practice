@@ -1,0 +1,13 @@
+{
+  "slug": "puzzle-1008",
+  "collection": "Set D",
+  "name": "Bullets of Fate",
+  "topic": "Probability",
+  "difficulty": "Deadly",
+  "tags": [],
+  "askedIn": [],
+  "question": "In a room stand NNN armed and angry people. At each chime of a clock, everyone simultaneously spins around and shoots a random other person. The persons who get shot, fall dead and the survivors spin and shoot again at the next chime. Eventually, either everyone is dead or there is a single survivor.\n\nAs NNN grows, what is the limiting probability that there will be a survivor?\n\nWarning: I could not solve it. The solution only shows what I tried.\n\nHint",
+  "hints": [],
+  "solution": "Solution\n\nI have tried the following scripts\n\nSimulation Script\n\nBrute Forcing Script\n\nSimulation with Dynamic Programming\n\nFollowing is the pattern.\n\nIt appears to be moving towards 0.5 but I do not have any proof or any intuitive logic as to why.\n\nAlso, not sure why these waves appeared, and why the wavelength is expanding.",
+  "verified": null
+}

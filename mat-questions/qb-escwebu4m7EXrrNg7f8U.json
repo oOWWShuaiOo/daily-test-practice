@@ -1,0 +1,15 @@
+{
+  "slug": "escwebu4m7EXrrNg7f8U",
+  "collection": "Set B",
+  "name": "Game On Divisors III",
+  "topic": "Brainteasers",
+  "difficulty": "5",
+  "tags": [],
+  "askedIn": [
+    "Susquehanna International Group"
+  ],
+  "question": "Alice and Bob play with a pile of 2025 stones. On a turn a player may remove any positive number of stones that is a factor of the current number of stones in the pile. The player who takes the last stone loses. Alice goes first. Who has a winning strategy under optimal play? \n\nEnter 1 for Alice and 2 for Bob.",
+  "hints": [],
+  "solution": "2",
+  "verified": null
+}

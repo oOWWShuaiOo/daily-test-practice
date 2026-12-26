@@ -1,0 +1,13 @@
+{
+  "slug": "1000-stones",
+  "collection": "Set A",
+  "name": "1000 Stones",
+  "topic": "Brainteaser",
+  "difficulty": "3",
+  "tags": [],
+  "askedIn": [],
+  "question": "There are 1000 stones on a table. Two players take turns taking off either 1, 2, or 3 stones per turn. The player to take the last stone off is the winner. Does the first or second player have the advantage in this game?",
+  "hints": [],
+  "solution": "Let's take a look at winning conditions and then extrapolate that to 1000 stones. If there are 1, 2, or 3 stones on the table and it is your turn, you can win the game by removing all of the remaining stones. Thus, we can say 1, 2, and 3 are \"winning numbers\". By the same logic, 4 is a \"losing number\" since you will be giving your opponent a winning number regardless of what decision you make. Continuing this, we can see that all multiples of 4 are losing numbers so the player to go second can always guarantee a win by putting the opponent at a multiple of 4.",
+  "verified": null
+}

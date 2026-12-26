@@ -1,0 +1,23 @@
+{
+  "slug": "problem-2077-expected-absolute-value-of-a-normal-random-variable",
+  "collection": "Set C",
+  "name": "Expected Absolute Value of a Normal Random Variable",
+  "topic": "Expectation",
+  "difficulty": "Medium",
+  "tags": [
+    "expected value",
+    "normal distribution"
+  ],
+  "askedIn": [
+    "Bank of America",
+    "DRW"
+  ],
+  "question": "Let $X \\sim N(0, \\sigma^2)$. Compute $E[|X|]$ in terms of $\\sigma$, then evaluate at $\\sigma^2 = 2\\pi$.",
+  "hints": [
+    "Write $X = \\sigma Z$ where $Z \\sim N(0,1)$. This lets you factor out $\\sigma$ and work with the standard normal instead.",
+    "Apply LOTUS: $E[|Z|] = \\int_{-\\infty}^{\\infty} |x| \\phi(x)\\, dx$. The integrand is even, so fold the integral onto $[0, \\infty)$ and multiply by $2$.",
+    "After folding, evaluate $\\frac{2}{\\sqrt{2\\pi}} \\int_0^{\\infty} x e^{-x^2/2}\\, dx$ using the substitution $u = x^2/2$, so $du = x\\, dx$."
+  ],
+  "solution": "**How to Think About It:** The absolute value kills the sign of $X$ and folds the distribution onto the positive real line. Since $X$ is symmetric around $0$, $E[|X|] = 2 \\cdot E[X \\cdot \\mathbf{1}_{X > 0}]$. The quickest path is to factor out $\\sigma$ using the scaling property of Gaussians, reduce to the standard normal case, then evaluate the resulting integral via a $u$-substitution.\n\n**Quick Estimate:** A rough bound: $E[|X|] \\leq \\sqrt{E[X^2]} = \\sigma$ by Jensen's inequality (since $|\\cdot|$ is concave on the positive reals... actually convex, so Jensen goes the other way -- but $\\sqrt{E[X^2]} = \\sigma$ gives the right order). For $\\sigma^2 = 2\\pi$, we get $\\sigma = \\sqrt{2\\pi} \\approx 2.51$, so the answer should be somewhat less than $2.51$. A rough mental model: the mean of the half-normal is about $80\\%$ of $\\sigma$, so roughly $0.8 \\times 2.51 \\approx 2$. Spoiler: the exact answer is $2$.\n\n**Approach:** Factor using $X = \\sigma Z$ where $Z \\sim N(0,1)$, then apply LOTUS to compute $E[|Z|]$.\n\n**Formal Solution:**\n\nSince $X = \\sigma Z$ with $Z \\sim N(0,1)$:\n\n$$E[|X|] = E[|\\sigma Z|] = \\sigma \\, E[|Z|]$$\n\nApply LOTUS with the standard normal density $\\phi(x) = \\frac{1}{\\sqrt{2\\pi}} e^{-x^2/2}$:\n\n$$E[|Z|] = \\int_{-\\infty}^{\\infty} |x| \\cdot \\frac{1}{\\sqrt{2\\pi}} e^{-x^2/2}\\, dx$$\n\nBoth $|x|$ and $\\phi(x)$ are even functions, so the integrand is even. Fold the integral onto $[0, \\infty)$:\n\n$$E[|Z|] = \\frac{2}{\\sqrt{2\\pi}} \\int_0^{\\infty} x \\, e^{-x^2/2}\\, dx$$\n\nSubstitute $u = x^2/2$, so $du = x\\, dx$:\n\n$$E[|Z|] = \\frac{2}{\\sqrt{2\\pi}} \\int_0^{\\infty} e^{-u}\\, du = \\frac{2}{\\sqrt{2\\pi}} \\cdot 1 = \\sqrt{\\frac{2}{\\pi}}$$\n\nTherefore:\n\n$$E[|X|] = \\sigma \\sqrt{\\frac{2}{\\pi}}$$\n\n**Answer:** $E[|X|] = \\sigma \\sqrt{\\dfrac{2}{\\pi}}$. For $\\sigma^2 = 2\\pi$, we have $\\sigma = \\sqrt{2\\pi}$, so:\n\n$$E[|X|] = \\sqrt{2\\pi} \\cdot \\sqrt{\\frac{2}{\\pi}} = \\sqrt{4} = 2$$",
+  "verified": null
+}

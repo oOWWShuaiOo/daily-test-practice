@@ -1,0 +1,18 @@
+{
+  "slug": "ch3-first-order-linear-differential-equations",
+  "collection": "Set E",
+  "name": "First-Order Linear Differential Equations",
+  "topic": "Calculus & Linear Algebra",
+  "difficulty": "Medium",
+  "tags": [
+    "ODE",
+    "integrating factor"
+  ],
+  "askedIn": [],
+  "question": "Solve a first-order linear ODE $\\frac{dy}{dx} + P(x)y = Q(x)$.",
+  "hints": [
+    "Multiply by an integrating factor $\\mu(x) = e^{\\int P\\,dx}$ so the left side becomes a perfect derivative."
+  ],
+  "solution": "A first-order linear ODE has the form $\\frac{dy}{dx} + P(x)y = Q(x)$. The trick is the **integrating factor** $\\mu(x) = e^{\\int P(x)\\,dx}$. Multiply through by $\\mu$ and the left side becomes exactly the derivative of a product:\n$$\\mu\\frac{dy}{dx} + \\mu P y = \\frac{d}{dx}\\big(\\mu y\\big) = \\mu Q.$$\nNow integrate both sides:\n$$\\mu(x)\\,y = \\int \\mu(x) Q(x)\\,dx + C \\;\\Rightarrow\\; y = \\frac{1}{\\mu(x)}\\left(\\int \\mu Q\\,dx + C\\right).$$\n\nThe whole method exists to engineer the left-hand side into a single $\\frac{d}{dx}(\\mu y)$ so you can just integrate.",
+  "verified": null
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "ch3-partial-derivatives-multiple-integrals",
+  "collection": "Set E",
+  "name": "Partial Derivatives & Multiple Integrals",
+  "topic": "Calculus & Linear Algebra",
+  "difficulty": "Hard",
+  "tags": [
+    "multiple integrals",
+    "polar coordinates",
+    "Gaussian"
+  ],
+  "askedIn": [],
+  "question": "Evaluate the Gaussian integral $\\int_{-\\infty}^{\\infty} e^{-x^2/2}\\,dx$.",
+  "hints": [
+    "Square it to get a double integral, then switch to polar coordinates."
+  ],
+  "solution": "There's no elementary antiderivative for $e^{-x^2/2}$, so use the classic **square-and-polar** trick. Call the integral $I$ and look at $I^2$ as a double integral over the plane:\n$$I^2 = \\left(\\int_{-\\infty}^{\\infty} e^{-x^2/2}dx\\right)\\left(\\int_{-\\infty}^{\\infty} e^{-y^2/2}dy\\right) = \\iint_{\\mathbb{R}^2} e^{-(x^2+y^2)/2}\\,dx\\,dy.$$\n\nNow switch to **polar coordinates** ($x = r\\cos\\theta$, $y = r\\sin\\theta$, $dx\\,dy = r\\,dr\\,d\\theta$), which makes $x^2 + y^2 = r^2$:\n$$I^2 = \\int_0^{2\\pi}\\int_0^\\infty e^{-r^2/2}\\,r\\,dr\\,d\\theta.$$\nThe inner integral is now elementary (substitute $u = r^2/2$): $\\int_0^\\infty e^{-r^2/2}r\\,dr = 1$. So $I^2 = \\int_0^{2\\pi} 1\\,d\\theta = 2\\pi$, giving\n$$I = \\sqrt{2\\pi}.$$\n\nThis is exactly why the standard normal density carries the $\\frac{1}{\\sqrt{2\\pi}}$ normalizing constant — so it integrates to 1.",
+  "verified": null
+}

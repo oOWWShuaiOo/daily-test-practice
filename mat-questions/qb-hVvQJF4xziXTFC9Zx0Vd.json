@@ -1,0 +1,15 @@
+{
+  "slug": "hVvQJF4xziXTFC9Zx0Vd",
+  "collection": "Set B",
+  "name": "Exponent Perfect Square",
+  "topic": "Brainteasers",
+  "difficulty": "3",
+  "tags": [],
+  "askedIn": [
+    "Graviton"
+  ],
+  "question": "How many integers $p$ between $100$ and $400$, inclusive, satisfy the condition that $p^p$ is a perfect square?",
+  "hints": [],
+  "solution": "156",
+  "verified": null
+}

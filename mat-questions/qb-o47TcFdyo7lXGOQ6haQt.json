@@ -1,0 +1,15 @@
+{
+  "slug": "o47TcFdyo7lXGOQ6haQt",
+  "collection": "Set B",
+  "name": "Marble Swap II",
+  "topic": "Probability",
+  "difficulty": "4",
+  "tags": [],
+  "askedIn": [
+    "Citadel"
+  ],
+  "question": "You have 3 marbles: red, blue, and red, placed in that order. In each move, you randomly select two distinct marbles and swap them. After 10 moves, what is the probability that the marbles are back in their original order (red, blue, red)?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.33333",
+  "verified": null
+}

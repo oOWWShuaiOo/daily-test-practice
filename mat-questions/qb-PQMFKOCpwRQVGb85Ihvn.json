@@ -1,0 +1,15 @@
+{
+  "slug": "PQMFKOCpwRQVGb85Ihvn",
+  "collection": "Set B",
+  "name": "Count Regions I",
+  "topic": "Combinatorics",
+  "difficulty": "5",
+  "tags": [],
+  "askedIn": [
+    "Jane Street"
+  ],
+  "question": "Determine the maximum number of regions into which a plane can be divided using $n$ straight lines. For example, a single line divides the plane into $2$ regions.\n\nEnter the answer for $n = 10$.",
+  "hints": [],
+  "solution": "56",
+  "verified": null
+}

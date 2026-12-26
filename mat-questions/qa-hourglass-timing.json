@@ -1,0 +1,13 @@
+{
+  "slug": "hourglass-timing",
+  "collection": "Set A",
+  "name": "Hourglass Timing",
+  "topic": "Brainteaser",
+  "difficulty": "2",
+  "tags": [],
+  "askedIn": [],
+  "question": "Given a 4-minute and 7-minute hourglass, how would you measure exactly 9 minutes?",
+  "hints": [],
+  "solution": "| Step    | Elapsed Time | 4 Min Timer | 7 Min Timer |\n| -------- | ------- | ------- | ------- |\n| 1  | 0 min | FLIP | FLIP |\n| 2  | 4 min | FLIP | 3 min remaining |\n| 3  | 7 min | 1 min remaining | FLIP |\n| 4  | 8 min | &#x2611; | FLIP (1 min timer) |\n| 5  | 9 min | &#x2611; | &#x2611; |\n",
+  "verified": null
+}

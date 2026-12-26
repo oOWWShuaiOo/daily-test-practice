@@ -1,0 +1,13 @@
+{
+  "slug": "sequential-six",
+  "collection": "Set A",
+  "name": "Sequential Six",
+  "topic": "Probability",
+  "difficulty": "3",
+  "tags": [],
+  "askedIn": [],
+  "question": "On average, how many times must a 6-sided die be rolled until a 6 turns up twice in a row?",
+  "hints": [],
+  "solution": "We can solve this using a recurrence relation on, $E$, the expected number of rolls. When we start rolling, we expect, on average 6 rolls until a 6 shows up. Once that happens, there is a 1/6 chance that we will roll once more, and a 5/6 chance that we will be, effectively, starting all over again, and so have as many additional expected rolls as when we started. As a result, we can say:\n\n$$\nE = 6 + \\frac{1}{6} \\times 1 + \\frac{5}{6}(E+1)\n$$\n\nSolving this, we find that $\\boxed{E=42}$",
+  "verified": null
+}

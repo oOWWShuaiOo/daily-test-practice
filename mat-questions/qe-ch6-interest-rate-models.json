@@ -1,0 +1,18 @@
+{
+  "slug": "ch6-interest-rate-models",
+  "collection": "Set E",
+  "name": "Interest Rate Models",
+  "topic": "Finance",
+  "difficulty": "Hard",
+  "tags": [
+    "interest rates",
+    "term structure"
+  ],
+  "askedIn": [],
+  "question": "Describe the main families of interest-rate models and how they differ.",
+  "hints": [
+    "Split by what they model (the short rate vs. the whole curve) and by whether they fit today's curve exactly (arbitrage-free vs. equilibrium)."
+  ],
+  "solution": "Two cross-cutting classifications:\n\n**(1) What do they model?**\n- **Short-rate models** describe the instantaneous rate $r(t)$ as a stochastic process — e.g. **Vasicek**, **Cox-Ingersoll-Ross (CIR)**, **Ho-Lee**, **Hull-White**. Simple and tractable.\n- **Forward-rate (curve) models** describe the dynamics of the *entire* yield curve — e.g. **Heath-Jarrow-Morton (HJM)**. Richer but heavier.\n\n**(2) Do they fit today's market?**\n- **Equilibrium models** derive rates from economic assumptions and need **not** match the current term structure (Vasicek, CIR).\n- **Arbitrage-free models** take today's observed curve as input and reproduce it exactly (Ho-Lee, Hull-White) — essential for consistent derivative pricing.\n\n**Two key short-rate examples:**\n- **Vasicek:** $dr = a(b - r)\\,dt + \\sigma\\,dW$ — **mean-reverting** to long-run level $b$ (a desirable feature), but with constant $\\sigma$ it allows **negative rates** (historically seen as a flaw).\n- **CIR:** $dr = a(b - r)\\,dt + \\sigma\\sqrt{r}\\,dW$ — the $\\sqrt{r}$ term shrinks volatility as rates approach zero, keeping rates **non-negative** while preserving mean reversion.",
+  "verified": null
+}

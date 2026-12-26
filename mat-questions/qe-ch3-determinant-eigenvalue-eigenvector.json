@@ -1,0 +1,18 @@
+{
+  "slug": "ch3-determinant-eigenvalue-eigenvector",
+  "collection": "Set E",
+  "name": "Determinant, Eigenvalue & Eigenvector",
+  "topic": "Calculus & Linear Algebra",
+  "difficulty": "Hard",
+  "tags": [
+    "linear algebra",
+    "eigenvalues"
+  ],
+  "askedIn": [],
+  "question": "Define eigenvalues/eigenvectors and explain how to find them. What do the determinant and trace tell you about them?",
+  "hints": [
+    "$Av = \\lambda v$. Eigenvalues solve $\\det(A - \\lambda I) = 0$."
+  ],
+  "solution": "An **eigenvector** $v$ of $A$ is a nonzero vector that $A$ merely **scales**, not rotates: $Av = \\lambda v$, with **eigenvalue** $\\lambda$ the scaling factor.\n\n**Finding them:** rewrite as $(A - \\lambda I)v = 0$. For a nonzero $v$ to exist, $A - \\lambda I$ must be singular, so\n$$\\det(A - \\lambda I) = 0 \\quad(\\text{the characteristic equation}).$$\nSolve this polynomial for the $\\lambda$'s, then for each $\\lambda$ solve $(A-\\lambda I)v = 0$ for its eigenvector(s).\n\n**Two beautiful shortcuts** linking eigenvalues to easy-to-read quantities:\n- $\\det(A) = \\prod_i \\lambda_i$ — the determinant is the **product** of eigenvalues (so $A$ is invertible ⇔ no zero eigenvalue).\n- $\\text{trace}(A) = \\sum_i \\lambda_i$ — the trace (sum of diagonal) is the **sum** of eigenvalues.\n\nThese power PCA (eigenvectors of the covariance matrix are the principal directions; eigenvalues are the variances along them).",
+  "verified": null
+}

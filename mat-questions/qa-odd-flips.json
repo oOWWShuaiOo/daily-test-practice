@@ -1,0 +1,13 @@
+{
+  "slug": "odd-flips",
+  "collection": "Set A",
+  "name": "Odd Flips",
+  "topic": "Probability",
+  "difficulty": "3",
+  "tags": [],
+  "askedIn": [],
+  "question": "Suppose you flip a fair coin 1,000 times. What is the probability you observe an odd number of heads?",
+  "hints": [],
+  "solution": "The simplest way to think of this problem is to realize everything is contingent on the final flip. If you have an odd number of heads after 999 flips, you will need a tails. If you have an even number of heads after 999 flips, you will need a heads. Regardless of what you have, the desired side will occur with $p = \\boxed{\\frac12}$",
+  "verified": null
+}

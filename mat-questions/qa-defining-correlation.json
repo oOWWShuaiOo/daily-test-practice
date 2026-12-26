@@ -1,0 +1,13 @@
+{
+  "slug": "defining-correlation",
+  "collection": "Set A",
+  "name": "Defining Correlation",
+  "topic": "Statistics",
+  "difficulty": "2",
+  "tags": [],
+  "askedIn": [],
+  "question": "The correlation between $X$ and $Y$ is 0.56. What is the correlation between $8X$ and $Y+7$?\"",
+  "hints": [],
+  "solution": "The correlation between $X$ and $Y$ is defined as the ratio of their covariance to the product of their standard deviations, none of which are affected by multiplication or addition of constants. The correlation is thus still $0.56$.",
+  "verified": null
+}

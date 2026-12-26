@@ -1,0 +1,13 @@
+{
+  "slug": "ascending-dice-rolls",
+  "collection": "Set A",
+  "name": "Ascending Dice Rolls",
+  "topic": "Probability",
+  "difficulty": "2",
+  "tags": [],
+  "askedIn": [],
+  "question": "You throw three fair dice consecutively. What is the probability that you obtain three numbers in strictly increasing order?",
+  "hints": [],
+  "solution": "To solve this problem, we can use conditional probability. Recall that $P(A \\cap B) = P(A) \\times P(B \\mid A)$. Let us define the following events:\n\n$A$ - the event that we roll three different numbers\n\n$B$ - the event that we roll 3 strictly increasing numbers\n\nOur goal is to find:\n\n$P(\\textrm{Three unique numbers rolled in strictly increasing order}) = P(A \\cap B)$\n\n$P(A \\cap B) = P(A) \\times P( B \\mid A )$\n\n The first term is simply $\\frac{6}{6} \\times \\frac{5}{6} \\times \\frac{4}{6}$ from drawing without replacement. The second term is $\\frac{1}{3!} = \\frac{1}{6}$, since there is only one way of permuting three distinct numbers to be strictly increasing. Therefore our answer is $\\frac{6}{6} \\times \\frac{5}{6} \\times \\frac{4}{6} \\times \\frac{1}{6} = \\frac{5}{54}$",
+  "verified": null
+}

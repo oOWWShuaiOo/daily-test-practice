@@ -1,0 +1,18 @@
+{
+  "slug": "ch4-all-girl-world",
+  "collection": "Set E",
+  "name": "All-Girl World?",
+  "topic": "Probability Theory",
+  "difficulty": "Medium",
+  "tags": [
+    "expectation",
+    "intuition"
+  ],
+  "askedIn": [],
+  "question": "In a society every couple keeps having children until they get a girl, then stops. Genders are independent with $P(\\text{girl}) = 1/2$. Will this society end up with more girls than boys?",
+  "hints": [
+    "Gender at birth doesn't depend on the stopping rule. What fraction of all births are girls?"
+  ],
+  "solution": "**No — the ratio stays exactly 50/50.** It's tempting to think 'everyone stops at a girl, so girls must be more common,' but that intuition is wrong.\n\nThe reason: a stopping rule decides *when a family stops having kids*, but it can't touch the coin flip that decides each individual birth. Every single birth, in every family, is independently a girl or boy with probability $\\tfrac12$ — the rule never gets to peek at or bias that flip. So pooling *all* births across society, exactly half are girls.\n\nWhat the preference *does* change is the **distribution of family sizes** (lots of one-child 'girl' families, fewer long 'boy-boy-…-girl' families), but it leaves the overall **sex ratio untouched** at 50/50.",
+  "verified": null
+}

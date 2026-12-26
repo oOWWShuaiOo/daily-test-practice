@@ -1,0 +1,15 @@
+{
+  "slug": "9o5CSpeSfjSHP6Gz9lXm",
+  "collection": "Set B",
+  "name": "3 Dice Minimum",
+  "topic": "Probability",
+  "difficulty": "7",
+  "tags": [],
+  "askedIn": [
+    "Jane Street"
+  ],
+  "question": "What is the expected value of the smallest number rolled when three fair 100-sided dice are rolled?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "25.50250",
+  "verified": null
+}

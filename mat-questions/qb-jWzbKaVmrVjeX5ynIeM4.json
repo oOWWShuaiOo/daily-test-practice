@@ -1,0 +1,15 @@
+{
+  "slug": "jWzbKaVmrVjeX5ynIeM4",
+  "collection": "Set B",
+  "name": "At Least Six I",
+  "topic": "Probability",
+  "difficulty": "4",
+  "tags": [],
+  "askedIn": [
+    "Citadel"
+  ],
+  "question": "You roll a fair six-sided die repeatedly, keeping a running total of the rolls. Let $T$ be the number of rolls needed for this running total to reach or exceed 6. What is the expected value $E[T]$?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "2.16139",
+  "verified": null
+}

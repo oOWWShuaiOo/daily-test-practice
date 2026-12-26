@@ -1,0 +1,17 @@
+{
+  "slug": "y8KWlZw34p0fbBQjDGDp",
+  "collection": "Set B",
+  "name": "Dice Game VII",
+  "topic": "Probability",
+  "difficulty": "6",
+  "tags": [],
+  "askedIn": [
+    "DRW",
+    "Hudson River Trading",
+    "Optiver"
+  ],
+  "question": "You roll a fair six-sided die once and record that number. Then you continue rolling the same die until you obtain a result different from the first roll. Your payout is the sum of all the numbers rolled, including the first roll and the final roll that differs. What is the expected value of your payout?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "7.70000",
+  "verified": null
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "ch4-dice-order",
+  "collection": "Set E",
+  "name": "Dice Order",
+  "topic": "Probability Theory",
+  "difficulty": "Easy",
+  "tags": [
+    "conditional probability",
+    "permutations"
+  ],
+  "askedIn": [],
+  "question": "Roll three dice one by one. What is the probability the three values are in **strictly increasing** order?",
+  "hints": [
+    "Condition on the three numbers being different."
+  ],
+  "solution": "**Split it into two independent pieces:** (1) the three values must be *distinct*, and (2) given they're distinct, they must come out in increasing order.\n\n**Distinct:** the 2nd roll must avoid the 1st ($\\tfrac56$) and the 3rd must avoid both ($\\tfrac46$):\n$$P(\\text{all different}) = 1 \\cdot \\tfrac{5}{6}\\cdot\\tfrac{4}{6} = \\tfrac{20}{36}.$$\n\n**Increasing given distinct:** any three distinct numbers have $3! = 6$ equally likely orderings, and exactly **one** is strictly increasing → probability $\\tfrac16$.\n\nMultiply:\n$$P = \\frac{20}{36}\\times\\frac{1}{6} = \\frac{20}{216} = \\frac{5}{54}.$$",
+  "verified": null
+}

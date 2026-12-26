@@ -1,0 +1,13 @@
+{
+  "slug": "date-projection",
+  "collection": "Set G",
+  "name": "Date Projection",
+  "topic": "Brainteaser",
+  "difficulty": "3",
+  "tags": [],
+  "askedIn": [],
+  "question": "Let $1, 2, \\ldots, 7$ be the days of the week (Sunday, Monday, ..., Saturday). What day of the week will it be 1000 days after Friday (as an integer)?",
+  "hints": [],
+  "solution": "Days of the week repeat with period 7, so only the elapsed time modulo 7 matters.\n\nFirst compute $1000 \\bmod 7$. Since $1001 = 143 \\times 7$, we have $1000 \\equiv -1 \\equiv 6 \\pmod{7}$.\n\nFriday corresponds to day $6$. Adding $1000$ days gives\n$$6 + 1000 = 1006,$$\nand reducing modulo 7:\n$$1006 = 143 \\times 7 + 5 \\equiv 5 \\pmod{7}.$$\n\nEquivalently, moving $1000 \\equiv 6$ days forward from day $6$ gives $6 + 6 = 12 \\equiv 5 \\pmod{7}$.\n\nDay $5$ corresponds to Thursday. Therefore, 1000 days after Friday is Thursday, which is day $5$.",
+  "verified": true
+}

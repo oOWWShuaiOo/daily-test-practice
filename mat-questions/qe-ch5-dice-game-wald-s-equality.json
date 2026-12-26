@@ -1,0 +1,18 @@
+{
+  "slug": "ch5-dice-game-wald-s-equality",
+  "collection": "Set E",
+  "name": "Dice Game (Wald's Equality)",
+  "topic": "Stochastic Process & Calculus",
+  "difficulty": "Medium",
+  "tags": [
+    "Wald's equality",
+    "stopping time"
+  ],
+  "askedIn": [],
+  "question": "You roll a die and are paid the face value; if you roll 4, 5, or 6 you may roll again (keeping winnings); you stop on 1, 2, or 3. What is the expected total payoff? (Solve via stopping rules.)",
+  "hints": [
+    "The number of rolls $N$ is geometric with stopping probability 1/2; apply Wald's equality."
+  ],
+  "solution": "Each roll has expected value $E[X] = 3.5$. The game stops on $\\{1,2,3\\}$, probability $1/2$ each roll, so the number of rolls $N$ is geometric with $E[N] = 1/p = 2$. By **Wald's equality**:\n$$E[\\text{payoff}] = E[X]\\,E[N] = 3.5 \\times 2 = 7.$$",
+  "verified": null
+}

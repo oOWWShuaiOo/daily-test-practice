@@ -1,0 +1,17 @@
+{
+  "slug": "ch2-matching-socks",
+  "collection": "Set E",
+  "name": "Matching Socks",
+  "topic": "Brain Teasers",
+  "difficulty": "Easy",
+  "tags": [
+    "pigeonhole"
+  ],
+  "askedIn": [],
+  "question": "A drawer has 2 red, 20 yellow and 31 blue socks. In the dark, what's the minimum number of socks you must grab to **guarantee** a matching pair (same color)?",
+  "hints": [
+    "There are only 3 colors (3 holes)."
+  ],
+  "solution": "There are 3 colors = 3 'holes'. By the pigeonhole principle, grabbing **4** socks guarantees that two share a color. (Three socks could be one of each color; the fourth must repeat one.)",
+  "verified": null
+}

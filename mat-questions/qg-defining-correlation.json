@@ -1,0 +1,13 @@
+{
+  "slug": "defining-correlation",
+  "collection": "Set G",
+  "name": "Defining Correlation",
+  "topic": "Statistics",
+  "difficulty": "2",
+  "tags": [],
+  "askedIn": [],
+  "question": "The correlation between $X$ and $Y$ is $-0.64$. What is the correlation between $7X$ and $Y+3$?",
+  "hints": [],
+  "solution": "Correlation measures the strength of the *linear* relationship between two variables, so it is unchanged when either variable is rescaled by a positive constant or shifted by a constant. Formally, for constants $a, b, c, d$ with $a>0$ and $c>0$:\n\n$$\\rho(aX+b,\\; cY+d) = \\rho(X,Y).$$\n\nWhy this holds: shifting a variable by $b$ or $d$ does not change its variance or its covariance with the other variable. Scaling $X$ by $a$ multiplies the covariance by $a$ but also multiplies the standard deviation of the first variable by $a$, so these effects cancel in the ratio defining correlation:\n\n$$\\rho = \\frac{\\operatorname{Cov}(X,Y)}{\\sigma_X \\sigma_Y}.$$\n\nApplying this to our problem: $7X$ is a positive rescaling of $X$ (with $a = 7 > 0$), and $Y+3$ is a pure shift of $Y$. Neither operation changes the correlation, so:\n\n$$\\rho(7X,\\; Y+3) = \\rho(X,Y) = -0.64.$$\n\nThe negative sign is preserved because all transformations involved preserve the direction of the linear relationship (only flipping the sign of *both* variables' scalings, i.e., a negative product $a \\cdot c$, would flip it).",
+  "verified": true
+}

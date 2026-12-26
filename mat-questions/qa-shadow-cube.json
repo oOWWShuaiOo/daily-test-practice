@@ -1,0 +1,13 @@
+{
+  "slug": "shadow-cube",
+  "collection": "Set A",
+  "name": "Shadow Cube",
+  "topic": "Brainteaser",
+  "difficulty": "3",
+  "tags": [],
+  "askedIn": [],
+  "question": "You shine a light on a six-sided cube to see how many sides the shadow of the cube will have. What is the maximum number of sides possible using any orientation of the cube?",
+  "hints": [],
+  "solution": "The shadow of a cube is the projection of its 3D shape onto a 2D surface. By rotating the cube, you can make the shadow outline have up to 6 sides.\n\nTo see why, consider looking directly at a corner of the cube. The three faces meeting at that corner are visible, and their edges project to form a hexagonal outline. No orientation can produce more than 6 sides because the cube has only 6 faces, and each face can contribute at most one edge to the shadow's outline.\n\nTherefore, the maximum number of sides is 6.",
+  "verified": null
+}

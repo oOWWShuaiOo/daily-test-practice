@@ -1,0 +1,19 @@
+{
+  "slug": "ch4-hopping-rabbit",
+  "collection": "Set E",
+  "name": "Hopping Rabbit",
+  "topic": "Probability Theory",
+  "difficulty": "Easy",
+  "tags": [
+    "recursion",
+    "Fibonacci",
+    "induction"
+  ],
+  "askedIn": [],
+  "question": "A rabbit climbs a staircase of $n$ stairs, hopping 1 or 2 stairs at a time. How many distinct ways are there to reach the top?",
+  "hints": [
+    "Before the final hop, the rabbit is on stair $n-1$ or $n-2$."
+  ],
+  "solution": "Let $f(n)$ be the number of ways. Base cases $f(1)=1$, $f(2)=2$. For $n>2$, the last hop is either a 1-stair hop (from stair $n-1$) or a 2-stair hop (from stair $n-2$):\n$$f(n) = f(n-1) + f(n-2).$$\nThis is the **Fibonacci** recurrence (with $f(1)=1, f(2)=2$), so $f(n)$ is the $(n+1)$-th Fibonacci number.",
+  "verified": null
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "nfD5Mq9YdCoUhyePXGXb",
+  "collection": "Set B",
+  "name": "Standing Table I",
+  "topic": "Probability",
+  "difficulty": "7",
+  "tags": [],
+  "askedIn": [
+    "Akuna Capital",
+    "Citadel",
+    "Five Rings",
+    "Jane Street"
+  ],
+  "question": "Three points are chosen independently and uniformly at random on the circumference of a circular table. Legs are attached at those five points. What is the probability that the table stands?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.25000",
+  "verified": null
+}

@@ -1,0 +1,16 @@
+{
+  "slug": "MLTiU6nMqczf3E7x9b7G",
+  "collection": "Set B",
+  "name": "Standing Table II",
+  "topic": "Probability",
+  "difficulty": "8",
+  "tags": [],
+  "askedIn": [
+    "Citadel",
+    "Jane Street"
+  ],
+  "question": "Five points are chosen independently and uniformly at random on the circumference of a circular table. Legs are attached at those five points. What is the probability that the table stands?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.68750",
+  "verified": null
+}

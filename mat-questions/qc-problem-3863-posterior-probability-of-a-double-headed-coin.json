@@ -1,0 +1,24 @@
+{
+  "slug": "problem-3863-posterior-probability-of-a-double-headed-coin",
+  "collection": "Set C",
+  "name": "Posterior Probability of a Double-Headed Coin",
+  "topic": "Probability",
+  "difficulty": "Easy",
+  "tags": [
+    "bayes theorem",
+    "conditional probability",
+    "discrete probability"
+  ],
+  "askedIn": [
+    "Old Mission Capital",
+    "Belvedere Trading"
+  ],
+  "question": "A jar contains 12 coins: 10 are fair (equal chance of heads or tails), and 2 are double-headed (always land heads). You pick a coin uniformly at random from the jar and flip it 5 times. All 5 flips come up heads.\n\nWhat is the posterior probability that the coin you picked is double-headed?",
+  "hints": [
+    "You have two hypotheses (fair vs. double-headed) and an observation (5 heads). What theorem lets you update your belief about which coin you picked?",
+    "Compute the likelihood of 5 heads under each hypothesis. One gives probability 1, the other gives $(1/2)^5 = 1/32$. The likelihood ratio is 32 to 1.",
+    "Apply Bayes' theorem: the posterior is $P(D \\mid H_5) = \\frac{P(H_5 \\mid D) \\cdot P(D)}{P(H_5 \\mid D) \\cdot P(D) + P(H_5 \\mid D^c) \\cdot P(D^c)}$. Plug in the priors $2/12$ and $10/12$ and the likelihoods."
+  ],
+  "solution": "**How to Think About It:** This is a textbook Bayes' theorem problem. You observed something (5 heads in a row) that is much more likely under one hypothesis (double-headed coin) than the other (fair coin). Before you compute anything, build intuition: a fair coin produces 5 heads with probability $1/32 \\approx 3\\%$, while a double-headed coin does it with certainty. So 5 heads is strong evidence for the double-headed hypothesis, but the prior odds are 10-to-2 against it. The posterior should swing heavily toward double-headed, but not all the way.\n\n**Quick Estimate:** Prior odds of double-headed vs. fair: $2:10 = 1:5$. Likelihood ratio: $1 / (1/32) = 32$. Posterior odds: $32 \\times 1/5 = 32/5 \\approx 6.4$ to 1 in favor of double-headed. So the posterior probability is roughly $6.4 / 7.4 \\approx 0.865$, or about 86-87%. That is a quick number you can give in an interview before writing anything down.\n\n**Approach:** Apply Bayes' theorem directly. Define $D$ as the event that the chosen coin is double-headed, and $H_5$ as the event of observing 5 heads.\n\n**Formal Solution:**\n\nThe prior probabilities are:\n\n$$P(D) = \\frac{2}{12} = \\frac{1}{6}, \\quad P(D^c) = \\frac{10}{12} = \\frac{5}{6}$$\n\nThe likelihoods are:\n\n$$P(H_5 \\mid D) = 1, \\quad P(H_5 \\mid D^c) = \\left(\\frac{1}{2}\\right)^5 = \\frac{1}{32}$$\n\nThe total probability of observing 5 heads is:\n\n$$P(H_5) = P(H_5 \\mid D) \\cdot P(D) + P(H_5 \\mid D^c) \\cdot P(D^c) = 1 \\cdot \\frac{1}{6} + \\frac{1}{32} \\cdot \\frac{5}{6} = \\frac{1}{6} + \\frac{5}{192}$$\n\nFinding a common denominator:\n\n$$P(H_5) = \\frac{32}{192} + \\frac{5}{192} = \\frac{37}{192}$$\n\nApplying Bayes' theorem:\n\n$$P(D \\mid H_5) = \\frac{P(H_5 \\mid D) \\cdot P(D)}{P(H_5)} = \\frac{1 \\cdot \\frac{1}{6}}{\\frac{37}{192}} = \\frac{\\frac{1}{6}}{\\frac{37}{192}} = \\frac{192}{6 \\times 37} = \\frac{32}{37}$$\n\n**Answer:** The posterior probability that the chosen coin is double-headed is $\\frac{32}{37} \\approx 0.8649$, or about 86.5%.",
+  "verified": null
+}

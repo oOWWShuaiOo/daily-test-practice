@@ -1,0 +1,16 @@
+{
+  "slug": "0RMlz7xCnMaOFyVAuWnz",
+  "collection": "Set B",
+  "name": "Moving The Piece I",
+  "topic": "Brainteasers",
+  "difficulty": "7",
+  "tags": [],
+  "askedIn": [
+    "Citadel",
+    "Optiver"
+  ],
+  "question": "Given a grid with 183 rows and 181 columns, Alice and Bob take turns moving a piece to an adjacent square (diagonally connected squares are also considered adjacent). Once a square is visited, it cannot be visited again. The piece starts on the top-left square, which cannot be revisited either. The loser is the player that does not have a legal move to make. If Alice goes first, which player has a winning strategy? \n\nEnter 1 for Alice and 2 for Bob.",
+  "hints": [],
+  "solution": "2",
+  "verified": null
+}

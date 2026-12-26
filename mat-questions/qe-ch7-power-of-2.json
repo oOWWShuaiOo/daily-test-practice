@@ -1,0 +1,17 @@
+{
+  "slug": "ch7-power-of-2",
+  "collection": "Set E",
+  "name": "Power of 2?",
+  "topic": "Algorithms & Numerical Methods",
+  "difficulty": "Easy",
+  "tags": [
+    "bit manipulation"
+  ],
+  "askedIn": [],
+  "question": "Determine whether a positive integer $x$ is a power of 2, in one operation.",
+  "hints": [
+    "A power of 2 has exactly one bit set. What does subtracting 1 do to that bit pattern?"
+  ],
+  "solution": "A power of 2 in binary has **exactly one bit set** (e.g. $8 = 1000_2$). Subtracting 1 flips that bit off and turns all the lower bits on ($8-1 = 0111_2$). So $x$ and $x-1$ share **no** set bits, and\n$$x \\,\\&\\, (x-1) = 0 \\iff x \\text{ is a power of 2}.$$\n```\nbool isPowerOfTwo(x) { return x > 0 && (x & (x-1)) == 0; }\n```\nOne bitwise-AND does it. (For any other number, $x$ has $\\ge 2$ set bits and at least one survives the AND.)",
+  "verified": null
+}

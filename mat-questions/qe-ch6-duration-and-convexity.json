@@ -1,0 +1,19 @@
+{
+  "slug": "ch6-duration-and-convexity",
+  "collection": "Set E",
+  "name": "Duration and Convexity",
+  "topic": "Finance",
+  "difficulty": "Medium",
+  "tags": [
+    "fixed income",
+    "duration",
+    "convexity"
+  ],
+  "askedIn": [],
+  "question": "Define duration and convexity of a bond and explain how they approximate the price change for a yield move.",
+  "hints": [
+    "They're the first- and second-order sensitivities of price to yield — a Taylor expansion of $P(y)$."
+  ],
+  "solution": "Think of bond price $P$ as a function of yield $y$ and Taylor-expand around the current yield:\n$$\\frac{\\Delta P}{P} \\approx -D\\,\\Delta y + \\tfrac12 C\\,(\\Delta y)^2.$$\n\n- **Duration** $D = -\\dfrac{1}{P}\\dfrac{dP}{dy}$ — the **first-order** sensitivity. It's (roughly) the weighted-average time to receive the bond's cash flows, and it tells you the *percentage* price drop per unit rise in yield. Longer-maturity / lower-coupon bonds have higher duration (more rate-sensitive).\n- **Convexity** $C = \\dfrac{1}{P}\\dfrac{d^2P}{dy^2}$ — the **second-order** correction. The price–yield curve bends (it's convex), so duration alone *overstates* the loss when yields rise and *understates* the gain when yields fall. Convexity captures that curvature.\n\n**Using them:** for small $\\Delta y$, duration alone ($\\Delta P/P \\approx -D\\,\\Delta y$) is a good linear estimate; for larger moves, add the convexity term for accuracy. Convexity is *desirable* to a bondholder — it means you lose a little less and gain a little more than duration predicts.",
+  "verified": null
+}

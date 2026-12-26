@@ -1,0 +1,17 @@
+{
+  "slug": "ACCZZsJnsV0zpa8JFgWg",
+  "collection": "Set B",
+  "name": "Normal Inequality IV",
+  "topic": "Probability",
+  "difficulty": "3",
+  "tags": [],
+  "askedIn": [
+    "Akuna Capital",
+    "Five Rings",
+    "Hudson River Trading"
+  ],
+  "question": "Let $X$ and $Y$ be independent random variables, each following a standard normal distribution. Determine the probability $P(Y > 4X)$.\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.50000",
+  "verified": null
+}

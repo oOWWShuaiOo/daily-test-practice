@@ -1,0 +1,25 @@
+{
+  "slug": "problem-538-hth-vs-htt-pattern-race",
+  "collection": "Set C",
+  "name": "HTH vs HTT Pattern Race",
+  "topic": "Probability",
+  "difficulty": "Medium",
+  "tags": [
+    "conditional probability",
+    "first passage time",
+    "markov chains",
+    "symmetry",
+    "independence"
+  ],
+  "askedIn": [
+    "Citadel"
+  ],
+  "question": "Alice and Bob are watching a single stream of fair coin flips. Alice wins as soon as the pattern $\\text{HTH}$ appears. Bob wins as soon as $\\text{HTT}$ appears. Whichever pattern shows up first in the sequence determines the winner.\n\nWhat is the probability that Alice wins?",
+  "hints": [
+    "Both HTH and HTT start with the same two-letter prefix. What does that tell you about the moment the race is decided?",
+    "Set up a Markov chain with states based on the longest suffix matching a prefix of either target pattern. There are only three non-terminal states: $S$, $H$, and $HT$.",
+    "From state $HT$, the very next flip decides the winner -- $H$ for Alice, $T$ for Bob -- each with probability $1/2$. Now check whether the chain reaches $HT$ with any bias."
+  ],
+  "solution": "**How to Think About It:** Both patterns start with $\\text{HT}$, so the race is really about what happens after we see $\\text{HT}$. If the next flip is $H$, Alice wins ($\\text{HTH}$). If it is $T$, Bob wins ($\\text{HTT}$). That immediately suggests the answer might be $1/2$. But you need to be careful -- maybe the way the sequence reaches state $\\text{HT}$ is biased somehow? The right way to check is to set up a Markov chain on the longest suffix of the current sequence that matches a prefix of either target pattern.\n\n**Quick Estimate:** Once you realize both patterns share the prefix $\\text{HT}$, and the deciding flip is a single fair coin, you should guess $1/2$ right away. The only thing left to verify is that there is no bias in how often you reach state $\\text{HT}$ conditional on who eventually wins -- and since $\\text{HT}$ is an absorbing bottleneck that both patterns must pass through, there is no such bias.\n\n**Approach:** Build a Markov chain on the relevant suffixes and solve for the probability of Alice winning from the start state.\n\n**Formal Solution:**\n\nDefine states by the longest suffix of the sequence seen so far that is a prefix of either $\\text{HTH}$ or $\\text{HTT}$:\n\n- $S$ (start): no useful suffix\n- $H$: last flip was $H$\n- $HT$: last two flips were $H, T$\n- $\\text{HTH}$: Alice wins (absorbing)\n- $\\text{HTT}$: Bob wins (absorbing)\n\nTransitions (each branch has probability $1/2$):\n\n| State | Flip $H$ | Flip $T$ |\n|-------|----------|----------|\n| $S$   | $H$      | $S$      |\n| $H$   | $H$      | $HT$     |\n| $HT$  | Alice wins | Bob wins |\n\nNote the key transitions:\n- From $S$, a $T$ does not advance either pattern, so we stay at $S$.\n- From $H$, another $H$ keeps us in state $H$ (we still have a trailing $H$).\n- From $HT$, the next flip is decisive.\n\nLet $p_S$, $p_H$, $p_{HT}$ be the probability Alice wins from each state.\n\nFrom $HT$:\n$$p_{HT} = \\frac{1}{2}(1) + \\frac{1}{2}(0) = \\frac{1}{2}$$\n\nFrom $H$:\n$$p_H = \\frac{1}{2} p_H + \\frac{1}{2} p_{HT} = \\frac{1}{2} p_H + \\frac{1}{4}$$\n\nSolving: $p_H = \\frac{1}{2}$.\n\nFrom $S$:\n$$p_S = \\frac{1}{2} p_H + \\frac{1}{2} p_S = \\frac{1}{4} + \\frac{1}{2} p_S$$\n\nSolving: $p_S = \\frac{1}{2}$.\n\n**Answer:** The probability that Alice wins is $\\dfrac{1}{2}$. The two patterns are equally likely to appear first because they share the prefix $\\text{HT}$, and the deciding flip from state $\\text{HT}$ is a fair coin.",
+  "verified": null
+}

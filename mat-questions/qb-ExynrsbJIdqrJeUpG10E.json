@@ -1,0 +1,15 @@
+{
+  "slug": "ExynrsbJIdqrJeUpG10E",
+  "collection": "Set B",
+  "name": "Fill In The Blanks",
+  "topic": "Probability",
+  "difficulty": "4",
+  "tags": [],
+  "askedIn": [
+    "DRW"
+  ],
+  "question": "Consider the sequence $1 \\_ 2 \\_ 3 \\_ 4 \\_ 5 \\_ 6 \\_ 7 \\_ 8 \\_ 9$, where each blank can be filled with either a $+$ or a $-$ with equal probability ($\\frac{1}{2}$). What is the probability that the final result, after performing all the operations, equals $0$?\n\n",
+  "hints": [],
+  "solution": "0",
+  "verified": null
+}

@@ -1,0 +1,15 @@
+{
+  "slug": "YEnNX7eZV5DaXNmSPz4P",
+  "collection": "Set B",
+  "name": "Hard Grid Arrangement",
+  "topic": "Combinatorics",
+  "difficulty": "8",
+  "tags": [],
+  "askedIn": [
+    "Akuna Capital"
+  ],
+  "question": "Consider an $n \\times n$ grid where each cell can be filled with either 0 or 1. How many such arrangements are there such that the sum of the cells in every $2 \\times 2$ sub-grid is equal to 2? Express your answer as a closed-form formula in terms of $n$.\n\nEnter the answer for n = 10.",
+  "hints": [],
+  "solution": "2046",
+  "verified": null
+}

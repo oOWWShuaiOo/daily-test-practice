@@ -1,0 +1,18 @@
+{
+  "slug": "ch2-calendar-cubes",
+  "collection": "Set E",
+  "name": "Calendar Cubes",
+  "topic": "Brain Teasers",
+  "difficulty": "Medium",
+  "tags": [
+    "combinatorics",
+    "lateral thinking"
+  ],
+  "askedIn": [],
+  "question": "You have two cubes (dice). You place a single digit on each of the 6 faces of each cube so that, by arranging the two cubes side by side, you can show every day of the month from 01 to 31. You may flip cubes. What digits go on each cube?",
+  "hints": [
+    "You need to display 11 and 22, so both cubes need a 1 and a 2. You have only 12 faces for 10 digits — be clever."
+  ],
+  "solution": "To show 11 and 22, **both** cubes must carry a **1** and a **2**. To show single-digit days as 0X, both cubes must also carry a **0**.\n\nThat uses 3 faces on each cube (0, 1, 2), leaving 3 faces per cube (6 total) for the digits 3, 4, 5, 6, 7, 8, 9 — that's 7 digits for 6 faces. The trick: **a 6 can be flipped to serve as a 9!** So you only need to place 3,4,5,6,7,8 and reuse 6 as 9.\n\n- **Cube 1:** 0, 1, 2, 3, 4, 5\n- **Cube 2:** 0, 1, 2, 6, 7, 8 (with 6 also used as 9)",
+  "verified": null
+}

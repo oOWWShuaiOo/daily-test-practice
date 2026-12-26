@@ -1,0 +1,19 @@
+{
+  "slug": "ch2-quant-salary",
+  "collection": "Set E",
+  "name": "Quant Salary",
+  "topic": "Brain Teasers",
+  "difficulty": "Easy",
+  "tags": [
+    "protocol",
+    "privacy",
+    "lateral"
+  ],
+  "askedIn": [],
+  "question": "Eight quants want to compute their **average** salary without anyone revealing their own salary to the others. How?",
+  "hints": [
+    "Pass a running total around the circle, but mask the very first number."
+  ],
+  "solution": "The first quant picks a large **random number R** (secret), adds his salary, and passes the sum to the second quant. Each subsequent quant adds their own salary and passes it on. After the eighth quant adds their salary, the total comes back to the first quant, who **subtracts R** and divides by 8 to get the average — and announces it.\n\nNo one sees any individual salary: every number passed is masked by R (and others' salaries) until the very end. This is a real, used technique for **secure aggregation** (e.g., sharing anonymized fund-position data).",
+  "verified": null
+}

@@ -1,0 +1,15 @@
+{
+  "slug": "AYNN1PcYgMs55tgUulO4",
+  "collection": "Set B",
+  "name": "Frog Return",
+  "topic": "Probability",
+  "difficulty": "4",
+  "tags": [],
+  "askedIn": [
+    "IMC Trading"
+  ],
+  "question": "A grasshopper jumps along a line. Its first jump is $1 \\text{ cm}$, the second is $2 \\text{ cm}$, and so on. Each jump can be to the right or to the left. What is the probability that the grasshopper returns to its starting position on the 25th jump?",
+  "hints": [],
+  "solution": "0",
+  "verified": null
+}

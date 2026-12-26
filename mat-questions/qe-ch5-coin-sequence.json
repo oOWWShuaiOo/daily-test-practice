@@ -1,0 +1,19 @@
+{
+  "slug": "ch5-coin-sequence",
+  "collection": "Set E",
+  "name": "Coin Sequence",
+  "topic": "Stochastic Process & Calculus",
+  "difficulty": "Hard",
+  "tags": [
+    "martingale",
+    "expected value",
+    "induction"
+  ],
+  "askedIn": [],
+  "question": "For a fair coin, what is the expected number of tosses to get $n$ heads **in a row**?",
+  "hints": [
+    "Find the pattern from $n=1,2,3$ (2, 6, 14), or use a 'gambler' martingale argument over stopping times."
+  ],
+  "solution": "Let $E[f(n)]$ be the expected tosses for $n$ heads in a row. From the Markov chain: $E[f(1)]=2$, $E[f(2)]=6$, $E[f(3)]=14$. Each extra head requires reaching $(n)$ heads (cost $E[f(n)]$) then one more toss that, half the time, fails and restarts the last segment:\n$$E[f(n+1)] = E[f(n)] + \\tfrac{1}{2}\\cdot 1 + \\tfrac{1}{2}\\big(1 + E[f(n+1)]\\big) \\Rightarrow E[f(n+1)] = 2E[f(n)] + 2.$$\nSolving gives the closed form\n$$E[f(n)] = 2^{n+1} - 2.$$\n\n**Martingale view:** imagine a gambler entering at each toss betting \\$1 that the next $n$ are all heads (doubling on each win). When the streak completes, the total wealth left in the game equals $2^n + 2^{n-1} + \\cdots + 2 = 2^{n+1}-2$, which must equal the expected number of tosses (a fair game).",
+  "verified": null
+}

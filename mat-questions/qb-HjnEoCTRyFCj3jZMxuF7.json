@@ -1,0 +1,15 @@
+{
+  "slug": "HjnEoCTRyFCj3jZMxuF7",
+  "collection": "Set B",
+  "name": "Game Of Discarding Cards",
+  "topic": "Probability",
+  "difficulty": "3",
+  "tags": [],
+  "askedIn": [
+    "Jane Street"
+  ],
+  "question": "A casino offers a card game using a standard 52-card deck. Players turn over two cards at a time: if both cards are black, they go to the dealer's pile; if both are red, they go to the player's pile; if one card is red and the other is black, both are discarded. This process is repeated for 26 pairs until all cards are exhausted. If the player ends up with more cards than the dealer, they win $10; otherwise, including ties, they receive nothing. What is the fair value of this game?",
+  "hints": [],
+  "solution": "0",
+  "verified": null
+}

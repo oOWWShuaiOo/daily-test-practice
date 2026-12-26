@@ -1,0 +1,15 @@
+{
+  "slug": "uMrsZFmuMpZiLY6Kay3M",
+  "collection": "Set B",
+  "name": "Monster Escape I",
+  "topic": "Probability",
+  "difficulty": "7",
+  "tags": [],
+  "askedIn": [
+    "Hudson River Trading"
+  ],
+  "question": "Mario starts at the bottom-left corner of a $100\\times100$ grid, and a monster starts at the bottom-right corner. Every second, both Mario and the monster simultaneously move to one of the four neighboring squares (up, down, left, or right - diagonal moves are not allowed). If, at any point, they occupy the same square, Mario is caught and dies. What is the probability that Mario survives for $1000$ seconds without ever landing on the same square as the monster?",
+  "hints": [],
+  "solution": "1",
+  "verified": null
+}

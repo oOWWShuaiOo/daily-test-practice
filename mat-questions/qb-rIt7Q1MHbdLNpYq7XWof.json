@@ -1,0 +1,17 @@
+{
+  "slug": "rIt7Q1MHbdLNpYq7XWof",
+  "collection": "Set B",
+  "name": "Chords Intersection I",
+  "topic": "Probability",
+  "difficulty": "5",
+  "tags": [],
+  "askedIn": [
+    "Five Rings",
+    "Hudson River Trading",
+    "Jump Trading"
+  ],
+  "question": "If 10 chords are drawn on a circle with their endpoints chosen uniformly at random along the circumference, what is the expected number of intersections?",
+  "hints": [],
+  "solution": "15",
+  "verified": null
+}

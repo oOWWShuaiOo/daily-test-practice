@@ -1,0 +1,13 @@
+{
+  "slug": "german-tanks",
+  "collection": "Set G",
+  "name": "German Tanks",
+  "topic": "Statistics",
+  "difficulty": "5",
+  "tags": [],
+  "askedIn": [],
+  "question": "Suppose that German tanks are assigned distinct serial numbers $1,2,\\dots,N$. You observe $5$ tanks with serial numbers $25, 63, 84, 112,$ and $150$. Under a frequentist approach, what is the best guess for $N$?",
+  "hints": [],
+  "solution": "Model the observed serials as a sample of size $k=5$ drawn uniformly without replacement from $\\{1,\\dots,N\\}$. Let $M$ be the largest serial observed, here $M=150$.\n\nThe number of ways to choose $5$ serials from $\\{1,\\dots,N\\}$ is $\\binom{N}{5}$, and the probability that the maximum equals a particular value $m$ is $\\binom{m-1}{4}/\\binom{N}{5}$. Summing over $m$, the expected value of the maximum is\n\n$$E[M] = \\sum_{m=5}^{N} m\\,\\frac{\\binom{m-1}{4}}{\\binom{N}{5}} = \\frac{k}{k+1}(N+1), \\quad k=5,$$\n\nusing the hockey-stick identity $\\sum_m m\\binom{m-1}{4} = 5\\binom{N+1}{6}$.\n\nA frequentist \"best guess\" is the estimator that is unbiased for $N$, i.e., whose expected value equals $N$. Inverting the relation gives\n\n$$\\hat{N} = \\frac{k+1}{k}M - 1.$$\n\nPlugging in $k=5$ and $M=150$:\n\n$$\\hat{N} = \\frac{6}{5}\\cdot 150 - 1 = 180 - 1 = 179.$$\n\nSo the point estimate for the total number of tanks is $179$. (For comparison, the maximum-likelihood estimate would be $\\hat{N}=M=150$, but the standard frequentist best guess uses the unbiased estimator above.)",
+  "verified": true
+}

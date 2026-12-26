@@ -1,0 +1,18 @@
+{
+  "slug": "ch7-search-algorithm",
+  "collection": "Set E",
+  "name": "Search Algorithm",
+  "topic": "Algorithms & Numerical Methods",
+  "difficulty": "Easy",
+  "tags": [
+    "binary search",
+    "divide and conquer"
+  ],
+  "askedIn": [],
+  "question": "Find a target value in a **sorted** array efficiently.",
+  "hints": [
+    "Halve the search range each comparison."
+  ],
+  "solution": "**Binary search.** Keep a candidate range $[lo, hi]$; compare the target to the middle element and discard half the range each step:\n```\nlo = 0; hi = n-1;\nwhile (lo <= hi) {\n    mid = lo + (hi - lo) / 2;      // avoids overflow vs (lo+hi)/2\n    if (a[mid] == target) return mid;\n    else if (a[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n}\nreturn NOT_FOUND;\n```\nEach step halves the candidates, so it runs in **$O(\\log n)$**. Two classic pitfalls: compute `mid` as `lo + (hi-lo)/2` to avoid integer overflow, and be careful with the loop boundary (`<=` vs `<`) to not miss the last element.",
+  "verified": null
+}

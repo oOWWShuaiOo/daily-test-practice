@@ -1,0 +1,15 @@
+{
+  "slug": "qJeDfIasw5TvL30cMut4",
+  "collection": "Set B",
+  "name": "Jumping Frog IV",
+  "topic": "Combinatorics",
+  "difficulty": "4",
+  "tags": [],
+  "askedIn": [
+    "Optiver"
+  ],
+  "question": "A frog begins at point 0. The frog is allowed to jump an odd number of points with each move. How many unique ways can the frog reach point 10 from the starting position?",
+  "hints": [],
+  "solution": "55",
+  "verified": null
+}

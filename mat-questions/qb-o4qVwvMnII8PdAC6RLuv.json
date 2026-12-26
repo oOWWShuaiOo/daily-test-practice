@@ -1,0 +1,15 @@
+{
+  "slug": "o4qVwvMnII8PdAC6RLuv",
+  "collection": "Set B",
+  "name": "Monster Escape II",
+  "topic": "Probability",
+  "difficulty": "5",
+  "tags": [],
+  "askedIn": [
+    "Optiver"
+  ],
+  "question": "Mario starts at $(0,0)$ and a monster starts at $(4,4)$. Every second, Mario moves either up or right with equal probability, but if he reaches the border of the $4\\times4$ grid, he moves in the only direction that keeps him within the border. Similarly, the monster moves down or left, with the same border constraint. What is the probability that Mario and the monster meet before reaching the opposite corners?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.27344",
+  "verified": null
+}

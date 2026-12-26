@@ -1,0 +1,20 @@
+{
+  "slug": "problem-2140-lucky-lottery-probability",
+  "collection": "Set C",
+  "name": "Lucky Lottery Probability",
+  "topic": "Probability",
+  "difficulty": "Easy",
+  "tags": [
+    "combinatorics",
+    "discrete probability"
+  ],
+  "askedIn": [],
+  "question": "A lottery draws 6 balls at random (without replacement) from an urn containing 70 balls labeled 1 through 70. Your ticket also has 6 distinct numbers, chosen uniformly at random from 1 to 70.\n\nYou win if at least 5 of your 6 numbers match the 6 drawn balls (order does not matter).\n\n1. Find the probability $p$ of winning.\n2. Report $p \\times 10^6$, rounded to the nearest hundredth.",
+  "hints": [
+    "The number of matching numbers $N$ follows a Hypergeometric distribution -- identify the three parameters: total population (70), number of 'successes' in the population (6 balls that match your ticket), and number of draws (6).",
+    "The win probability is $P(N=5) + P(N=6)$. Use the Hypergeometric PMF: $P(N=k) = \\binom{6}{k}\\binom{64}{6-k} / \\binom{70}{6}$.",
+    "Compute $\\binom{70}{6} = 131,\\!115,\\!985$. The numerator is $\\binom{6}{5}\\binom{64}{1} + \\binom{6}{6}\\binom{64}{0} = 384 + 1 = 385$. Divide and multiply by $10^6$."
+  ],
+  "solution": "**How to Think About It:** This is a sampling-without-replacement problem. You have 70 balls, 6 of which match your ticket ('successes') and 64 of which do not ('failures'). The lottery draws 6 balls. The number of matches $N$ follows a Hypergeometric distribution -- the natural model whenever you sample without replacement from two groups.\n\n**Quick Estimate:** The number of ways to pick 6 from 70 is $\\binom{70}{6} \\approx 131$ million. The '5 match' outcome requires choosing 5 from your 6 winning numbers and 1 from the 64 non-winners: $\\binom{6}{5}\\binom{64}{1} = 6 \\times 64 = 384$ ways. The '6 match' outcome has $\\binom{6}{6}\\binom{64}{0} = 1$ way. Combined: 385 ways out of roughly 131 million -- a probability around $3 \\times 10^{-6}$. So $p \\times 10^6 \\approx 3$.\n\n**Formal Solution:**\n\nLet $N$ = number of ticket numbers that match the drawn balls. Since we draw without replacement from a population of 6 'matching' and 64 'non-matching' balls:\n\n$$N \\sim \\text{Hypergeometric}(\\text{population}=70,\\; \\text{successes}=6,\\; \\text{draws}=6)$$\n\nThe PMF is:\n$$P(N = k) = \\frac{\\binom{6}{k}\\binom{64}{6-k}}{\\binom{70}{6}}$$\n\n**Win condition:** $N \\geq 5$, i.e., $N = 5$ or $N = 6$.\n\n$$P(N = 5) = \\frac{\\binom{6}{5}\\binom{64}{1}}{\\binom{70}{6}} = \\frac{6 \\times 64}{\\binom{70}{6}} = \\frac{384}{\\binom{70}{6}}$$\n\n$$P(N = 6) = \\frac{\\binom{6}{6}\\binom{64}{0}}{\\binom{70}{6}} = \\frac{1}{\\binom{70}{6}}$$\n\nNow compute $\\binom{70}{6}$:\n$$\\binom{70}{6} = \\frac{70 \\times 69 \\times 68 \\times 67 \\times 66 \\times 65}{720} = 131,\\!115,\\!985$$\n\nSo:\n$$p = P(N \\geq 5) = \\frac{385}{131,\\!115,\\!985} \\approx 2.9363 \\times 10^{-6}$$\n\n$$p \\times 10^6 \\approx 2.94$$\n\n**Answer:** $p \\times 10^6 \\approx \\mathbf{2.94}$.",
+  "verified": null
+}

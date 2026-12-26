@@ -1,0 +1,13 @@
+{
+  "slug": "QKKFg6JdOUP701x05Drm",
+  "collection": "Set B",
+  "name": "Chords Forming Quadrilateral",
+  "topic": "Probability",
+  "difficulty": "3",
+  "tags": [],
+  "askedIn": [],
+  "question": "Given 8 points on a circle, you draw all possible chords that connect each pair of these points. Then, 4 chords are randomly selected. What is the probability that these 4 chords form a convex quadrilateral?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.00342",
+  "verified": null
+}

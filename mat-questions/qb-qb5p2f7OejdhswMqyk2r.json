@@ -1,0 +1,15 @@
+{
+  "slug": "qb5p2f7OejdhswMqyk2r",
+  "collection": "Set B",
+  "name": "Same Arc I",
+  "topic": "Probability",
+  "difficulty": "8",
+  "tags": [],
+  "askedIn": [
+    "Citadel"
+  ],
+  "question": "N points are selected independently and uniformly at random on the circumference of a circle. What is the probability that all N points lie within some semicircular arc of the circle, given that N > 2?\n\nEnter the answer for N = 10 rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.01953",
+  "verified": null
+}

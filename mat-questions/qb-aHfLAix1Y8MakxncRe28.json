@@ -1,0 +1,15 @@
+{
+  "slug": "aHfLAix1Y8MakxncRe28",
+  "collection": "Set B",
+  "name": "1 Leftward Jump",
+  "topic": "Probability",
+  "difficulty": "6",
+  "tags": [],
+  "askedIn": [
+    "Jane Street"
+  ],
+  "question": "A frog began its journey on the first stone in a sequence of seven stones, numbered 1 through 7 from left to right. With each move, the frog hopped to a stone it hadn't already landed on. What is the probability that after touching all the stones, the frog made precisely one jump to the left during its hops?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.07917",
+  "verified": null
+}

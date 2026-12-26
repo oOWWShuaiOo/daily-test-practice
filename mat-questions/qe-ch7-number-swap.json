@@ -1,0 +1,18 @@
+{
+  "slug": "ch7-number-swap",
+  "collection": "Set E",
+  "name": "Number Swap",
+  "topic": "Algorithms & Numerical Methods",
+  "difficulty": "Easy",
+  "tags": [
+    "bit manipulation",
+    "in-place"
+  ],
+  "askedIn": [],
+  "question": "Swap two integers $i$ and $j$ **without** using a temporary variable.",
+  "hints": [
+    "Either use arithmetic (sum then subtract), or XOR three times."
+  ],
+  "solution": "**Arithmetic version** — stash the sum in one slot, then peel it apart:\n```\ni = i + j;   // i now holds the sum\nj = i - j;   // j becomes the old i\ni = i - j;   // i becomes the old j\n```\n(Caveat: the intermediate sum can **overflow** for large ints.)\n\n**XOR version** — overflow-safe, using $x \\oplus x = 0$ and $x \\oplus 0 = x$:\n```\ni = i ^ j;\nj = i ^ j;   // = (i^j)^j = original i\ni = i ^ j;   // = (i^j)^(original i) = original j\n```\nEach line folds one value into the other and back out, so no temp slot is needed. (Don't apply XOR-swap to the *same* memory location — it would zero it out.)",
+  "verified": null
+}

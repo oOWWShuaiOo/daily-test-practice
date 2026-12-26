@@ -1,0 +1,19 @@
+{
+  "slug": "ch6-gamma",
+  "collection": "Set E",
+  "name": "Gamma",
+  "topic": "Finance",
+  "difficulty": "Medium",
+  "tags": [
+    "Greeks",
+    "gamma",
+    "convexity"
+  ],
+  "askedIn": [],
+  "question": "What is gamma, what does it measure, and when is it largest?",
+  "hints": [
+    "Gamma is the rate of change of delta. Think about where a delta-hedge needs the most frequent rebalancing."
+  ],
+  "solution": "**Definition:** $\\Gamma = \\dfrac{\\partial^2 V}{\\partial S^2} = \\dfrac{\\partial \\Delta}{\\partial S}$ — how fast delta itself changes as the stock moves. It's the option's **convexity**.\n\n**Why it matters:** a delta-hedge is only instantaneously correct; gamma tells you how quickly that hedge goes stale. High gamma ⇒ delta swings fast ⇒ you must **rebalance often** (and that constant rebalancing is exactly what you pay for via theta — see Theta).\n\n**Where it peaks:** gamma is largest for **at-the-money options near expiration**. There, the payoff kink at $S = K$ is sharply 'rounded' by only a tiny bit of remaining time value, so delta flips from near 0 to near 1 over a small price range — a very high second derivative. Deep ITM or OTM options have delta pinned near 1 or 0, so gamma ≈ 0.\n\nGamma is the same for a call and a put of identical strike/maturity (from put-call parity, since the stock and bond are linear in $S$).",
+  "verified": null
+}

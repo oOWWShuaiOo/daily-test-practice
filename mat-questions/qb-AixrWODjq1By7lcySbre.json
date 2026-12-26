@@ -1,0 +1,15 @@
+{
+  "slug": "AixrWODjq1By7lcySbre",
+  "collection": "Set B",
+  "name": "Chess Tournament III",
+  "topic": "Probability",
+  "difficulty": "5",
+  "tags": [],
+  "askedIn": [
+    "Citadel"
+  ],
+  "question": "Alice and Bob are competing in a chess tournament featuring 32 participants. Each round of the tournament involves randomly pairing the remaining players. In each match, either player has an equal chance of winning, with the loser being eliminated. What is the probability that Alice and Bob will face each other during the course of the tournament?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.06250",
+  "verified": null
+}

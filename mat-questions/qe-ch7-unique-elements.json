@@ -1,0 +1,18 @@
+{
+  "slug": "ch7-unique-elements",
+  "collection": "Set E",
+  "name": "Unique Elements",
+  "topic": "Algorithms & Numerical Methods",
+  "difficulty": "Easy",
+  "tags": [
+    "arrays",
+    "one pass"
+  ],
+  "askedIn": [],
+  "question": "Given a **sorted** array, extract the distinct values in one pass.",
+  "hints": [
+    "In a sorted array, an element is new exactly when it differs from the previous one."
+  ],
+  "solution": "Sorting buys you a one-pass solution: equal values are adjacent, so an element is **new** precisely when it differs from the one before it. Walk through once, copying an element to the output only when $a_k \\ne a_{k-1}$:\n```\nresult = [a[0]];\nfor (k = 1; k < n; ++k)\n    if (a[k] != a[k-1]) result.push(a[k]);\n```\nThis is $O(n)$ time and (if done in-place) $O(1)$ extra space. If the array weren't sorted you'd either sort first ($O(n\\log n)$) or use a hash set ($O(n)$ time, $O(n)$ space).",
+  "verified": null
+}

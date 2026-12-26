@@ -1,0 +1,13 @@
+{
+  "slug": "go2O0Tb4MGhBlbkEcsXZ",
+  "collection": "Set B",
+  "name": "Expected Area",
+  "topic": "Probability",
+  "difficulty": "1",
+  "tags": [],
+  "askedIn": [],
+  "question": "Two integers $X$ and $Y$ are chosen independently and uniformly from the set $\\{1, 2, 3, 4, 5\\}$. Note that since the selection is independent, $X$ and $Y$ may be equal. These values serve as the coordinates of a right triangle with vertices at $(0, 0)$, $(X, 0)$, and $(0, Y)$. What is the expected area of this triangle?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "4.50000",
+  "verified": null
+}

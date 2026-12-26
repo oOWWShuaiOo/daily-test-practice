@@ -1,0 +1,15 @@
+{
+  "slug": "pnb5ahpuG7yp1ZTeyaz3",
+  "collection": "Set B",
+  "name": "Constrained Subsets II",
+  "topic": "Combinatorics",
+  "difficulty": "6",
+  "tags": [],
+  "askedIn": [
+    "Jane Street"
+  ],
+  "question": "How many subsets of the set $\\{1, 2, 3, 4, \\dots, 30\\}$ have the property that the sum of the elements of the subset is greater than $232$?\n\n",
+  "hints": [],
+  "solution": "536870912",
+  "verified": null
+}

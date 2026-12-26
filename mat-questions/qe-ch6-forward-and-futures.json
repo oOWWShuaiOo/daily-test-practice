@@ -1,0 +1,19 @@
+{
+  "slug": "ch6-forward-and-futures",
+  "collection": "Set E",
+  "name": "Forward and Futures",
+  "topic": "Finance",
+  "difficulty": "Medium",
+  "tags": [
+    "forwards",
+    "futures",
+    "mark-to-market"
+  ],
+  "askedIn": [],
+  "question": "What's the difference between a futures and a forward contract, and when do their prices differ?",
+  "hints": [
+    "Both lock a price for future delivery, but futures are marked-to-market daily. When does that daily settlement matter?"
+  ],
+  "solution": "**Same idea, different plumbing.** Both lock in a price today for delivery later. Differences:\n- **Forwards** are OTC, customizable, and settle **once at maturity** (a single cash flow at the end).\n- **Futures** are exchange-traded, standardized, and **marked-to-market daily** — gains/losses settle into your margin account every day.\n\n**When do prices differ?** If interest rates are **deterministic**, futures and forwards have the **same** theoretical price, $F = Se^{(r + u - y)\\tau}$ (with storage cost $u$, yield $y$). The gap appears only when **rates are stochastic and correlated with the underlying**:\n- If the futures price is **positively correlated** with rates: gains tend to land when rates are high (so you reinvest them at a high rate) and losses when rates are low (cheap to finance). That daily-settlement timing benefit makes the **futures price slightly higher** than the forward.\n- Negative correlation reverses it, making the forward worth more.\n\nSo the mark-to-market feature is only valuable (or costly) to the extent settlement timing correlates with financing rates.",
+  "verified": null
+}

@@ -1,0 +1,13 @@
+{
+  "slug": "sample-duplication",
+  "collection": "Set G",
+  "name": "Sample Duplication",
+  "topic": "Statistics",
+  "difficulty": "2",
+  "tags": [],
+  "askedIn": [],
+  "question": "You are in a research lab in a tropical rainforest studying the relationship between humidity and the growth of Cacao trees. Assume you have 80 data points and find a correlation coefficient of 0.60. You decide to duplicate your 80 data points (adding an exact copy of each point) and re-calculate the correlation coefficient. How much did the correlation increase?",
+  "hints": [],
+  "solution": "Duplicating every data point leaves the Pearson correlation unchanged. Write\n\n$$r = \\frac{\\sum_i (x_i - \\bar{x})(y_i - \\bar{y})}{\\sqrt{\\sum_i (x_i - \\bar{x})^2}\\,\\sqrt{\\sum_i (y_i - \\bar{y})^2}}.$$\n\nWhen each of the 80 points appears twice, the sample means $\\bar{x}$ and $\\bar{y}$ are unchanged, since the sum of each variable simply doubles while $n$ doubles as well. Meanwhile the centered cross-products and squared deviations each appear twice, so the numerator and both sums in the denominator are all multiplied by 2. The two factors of 2 in the denominator cancel the factor of 2 in the numerator:\n\n$$r' = \\frac{2\\sum_i (x_i - \\bar{x})(y_i - \\bar{y})}{\\sqrt{2\\sum_i (x_i - \\bar{x})^2}\\,\\sqrt{2\\sum_i (y_i - \\bar{y})^2}} = r = 0.60.$$\n\nSo the new correlation is still $0.60$, and the increase is $0.60 - 0.60 = 0$. Duplicating data inflates the sample size (and would shrink standard errors) but cannot change the correlation itself.",
+  "verified": true
+}

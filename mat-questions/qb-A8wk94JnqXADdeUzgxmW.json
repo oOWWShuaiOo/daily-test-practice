@@ -1,0 +1,13 @@
+{
+  "slug": "A8wk94JnqXADdeUzgxmW",
+  "collection": "Set B",
+  "name": "Game Of Evaluation",
+  "topic": "Brainteasers",
+  "difficulty": "6",
+  "tags": [],
+  "askedIn": [],
+  "question": "The numbers 1 through 100 are written in a row. Alice and Bob take turns alternately. On each turn, a player fills an empty space between two consecutive numbers with either a +, -, or x symbol. Once all spaces are filled, the resulting expression is evaluated according to the standard order of operations (i.e., multiplications are evaluated before additions and subtractions). If the final value of the expression is odd, Alice wins, otherwise, Bob wins. If Alice goes first, who has a winning strategy? \n\nEnter 1 for Alice and 2 for Bob.",
+  "hints": [],
+  "solution": "1",
+  "verified": null
+}

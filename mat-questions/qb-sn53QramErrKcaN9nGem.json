@@ -1,0 +1,15 @@
+{
+  "slug": "sn53QramErrKcaN9nGem",
+  "collection": "Set B",
+  "name": "Five Light Bulbs",
+  "topic": "Probability",
+  "difficulty": "4",
+  "tags": [],
+  "askedIn": [
+    "Jane Street"
+  ],
+  "question": "Five light bulbs are initially all off. Every second, one bulb is chosen uniformly at random and flipped (if it's on it turns off; if it's off it turns on). What is the expected time until all five bulbs are off again?",
+  "hints": [],
+  "solution": "32",
+  "verified": null
+}

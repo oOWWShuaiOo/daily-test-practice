@@ -1,0 +1,18 @@
+{
+  "slug": "ch7-moving-average",
+  "collection": "Set E",
+  "name": "Moving Average",
+  "topic": "Algorithms & Numerical Methods",
+  "difficulty": "Easy",
+  "tags": [
+    "arrays",
+    "sliding window"
+  ],
+  "askedIn": [],
+  "question": "Compute the moving average of a stream over a window of size $w$ efficiently (don't re-sum the whole window each step).",
+  "hints": [
+    "When the window slides, only one element enters and one leaves."
+  ],
+  "solution": "Keep a **running sum** of the current window. Each time the window slides by one, you don't re-add $w$ numbers — you just **add the entering element and subtract the leaving one**:\n```\nsum += x[i] - x[i-w];   // i >= w\naverage = sum / w;\n```\nThat's $O(1)$ work per step and $O(n)$ overall, versus the naive $O(nw)$ of summing the window from scratch each time. (Numerically, for very long streams, occasionally recompute the sum to avoid floating-point drift.)",
+  "verified": null
+}

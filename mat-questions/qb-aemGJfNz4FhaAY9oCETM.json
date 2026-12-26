@@ -1,0 +1,13 @@
+{
+  "slug": "aemGJfNz4FhaAY9oCETM",
+  "collection": "Set B",
+  "name": "Increasing Dice Rolls III",
+  "topic": "Probability",
+  "difficulty": "1",
+  "tags": [],
+  "askedIn": [],
+  "question": "A fair six-sided die is rolled twice, and the two outcomes are recorded in order. What is the probability that the number obtained on the second roll is strictly larger than the number obtained on the first roll?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.41667",
+  "verified": null
+}

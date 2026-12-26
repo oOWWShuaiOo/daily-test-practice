@@ -1,0 +1,16 @@
+{
+  "slug": "4BK31wmvCMk6mmkqeJgr",
+  "collection": "Set B",
+  "name": "Even Marbles Everywhere I",
+  "topic": "Probability",
+  "difficulty": "6",
+  "tags": [],
+  "askedIn": [
+    "Citadel",
+    "Two Sigma"
+  ],
+  "question": "Each square on an $8 \\times 8$ grid is randomly filled with a black or white marble. What is the probability that the number of white marbles in EVERY row and EVERY column is even?\n\nEnter your answer rounded to 5 decimal places.",
+  "hints": [],
+  "solution": "0.00003",
+  "verified": null
+}

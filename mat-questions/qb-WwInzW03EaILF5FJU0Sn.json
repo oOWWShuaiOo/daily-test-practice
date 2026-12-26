@@ -1,0 +1,15 @@
+{
+  "slug": "WwInzW03EaILF5FJU0Sn",
+  "collection": "Set B",
+  "name": "Ant On A Cube I",
+  "topic": "Probability",
+  "difficulty": "5",
+  "tags": [],
+  "askedIn": [
+    "Akuna Capital"
+  ],
+  "question": "An ant starts at one corner of a cube and can only move along the cube's edges. The ant is disoriented and chooses a random edge to follow each time. What is the expected number of edges the ant will traverse before reaching the vertex directly opposite its starting point?",
+  "hints": [],
+  "solution": "10",
+  "verified": null
+}

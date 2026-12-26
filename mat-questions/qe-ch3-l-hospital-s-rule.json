@@ -1,0 +1,18 @@
+{
+  "slug": "ch3-l-hospital-s-rule",
+  "collection": "Set E",
+  "name": "L'Hospital's Rule",
+  "topic": "Calculus & Linear Algebra",
+  "difficulty": "Medium",
+  "tags": [
+    "limits",
+    "L'Hospital"
+  ],
+  "askedIn": [],
+  "question": "How do you evaluate indeterminate limits like $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$? Evaluate $\\lim_{x\\to 0}\\frac{\\sin x}{x}$ and $\\lim_{x\\to\\infty} x^{1/x}$.",
+  "hints": [
+    "L'Hospital: for $0/0$ or $\\infty/\\infty$, differentiate top and bottom separately. For exponent forms, take logs first."
+  ],
+  "solution": "**L'Hospital's rule:** if $\\lim \\frac{f}{g}$ is of the form $\\frac00$ or $\\frac{\\infty}{\\infty}$, then $\\lim\\frac{f}{g} = \\lim\\frac{f'}{g'}$ (when the latter exists) — differentiate numerator and denominator *separately* (not the quotient rule).\n\n**Example 1:** $\\lim_{x\\to0}\\frac{\\sin x}{x}$ is $\\frac00$. Differentiate top and bottom: $\\lim_{x\\to0}\\frac{\\cos x}{1} = 1$.\n\n**Example 2:** $\\lim_{x\\to\\infty} x^{1/x}$ is the indeterminate form $\\infty^0$. Take logs first: let $L = \\lim \\tfrac{\\ln x}{x}$, which is $\\frac{\\infty}{\\infty}$. L'Hospital gives $\\lim \\frac{1/x}{1} = 0$. Since $\\ln(\\text{answer}) = 0$, the limit is $e^0 = 1$.\n\n**Caution:** only apply it to genuine $\\frac00$ / $\\frac{\\infty}{\\infty}$ forms; for $0\\cdot\\infty$, $\\infty-\\infty$, or $1^\\infty$, first algebraically rearrange (or take logs) into a quotient.",
+  "verified": null
+}

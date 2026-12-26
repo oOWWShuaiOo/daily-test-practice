@@ -1,0 +1,23 @@
+{
+  "slug": "problem-1894-matching-colors-from-two-jars",
+  "collection": "Set C",
+  "name": "Matching Colors from Two Jars",
+  "topic": "Probability",
+  "difficulty": "Easy",
+  "tags": [
+    "discrete probability",
+    "independence",
+    "joint distribution"
+  ],
+  "askedIn": [
+    "Susquehanna International Group"
+  ],
+  "question": "Bob has two jars of marbles:\n\n- **Jar A:** $4$ blue and $6$ red marbles ($10$ total)\n- **Jar B:** $5$ blue and $3$ red marbles ($8$ total)\n\nBob draws one marble uniformly at random from each jar. What is the probability that the two marbles are the same color?",
+  "hints": [
+    "The two draws are independent since they come from different jars -- matching means either both red or both blue.",
+    "Compute each case separately: $P(\\text{both red}) = P(\\text{red from A}) \\times P(\\text{red from B})$, and similarly for blue.",
+    "The probabilities are $P(\\text{both red}) = (6/10)(3/8)$ and $P(\\text{both blue}) = (4/10)(5/8)$. Add them up."
+  ],
+  "solution": "**How to Think About It:** The two draws are independent (one from each jar), so we just need to add the probability of matching on red and the probability of matching on blue. This is a quick computation -- no tricks, just careful bookkeeping.\n\n**Quick Estimate:** Jar A is $60\\%$ red, Jar B is $37.5\\%$ red. The probability of both red is roughly $0.6 \\times 0.375 = 0.225$. Jar A is $40\\%$ blue, Jar B is $62.5\\%$ blue, so both blue is roughly $0.4 \\times 0.625 = 0.25$. Total match probability is about $0.475$, so just under $50\\%$.\n\n**Formal Solution:**\n\nThe draws are independent, so:\n\n$$P(\\text{match}) = P(\\text{both red}) + P(\\text{both blue})$$\n\n**Both red:**\n\n$$P(\\text{red from A}) \\cdot P(\\text{red from B}) = \\frac{6}{10} \\cdot \\frac{3}{8} = \\frac{18}{80} = \\frac{9}{40}$$\n\n**Both blue:**\n\n$$P(\\text{blue from A}) \\cdot P(\\text{blue from B}) = \\frac{4}{10} \\cdot \\frac{5}{8} = \\frac{20}{80} = \\frac{10}{40}$$\n\n**Total:**\n\n$$P(\\text{match}) = \\frac{9}{40} + \\frac{10}{40} = \\frac{19}{40} = 0.475$$\n\n**Answer:** $\\dfrac{19}{40} = 0.475$, or $47.5\\%$.",
+  "verified": null
+}
