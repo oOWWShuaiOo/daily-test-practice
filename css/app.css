@@ -825,7 +825,8 @@ dialog dd { color: var(--soft); }
 @media (max-width: 560px) {
   h1 { font-size: 25px; }
   .site { height: 54px; padding: 0 14px; }
-  .streak { padding: 0 4px; }
+  .streak { padding: 0 4px; flex: none; }
+  .streak b span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   main { padding: 14px 14px 40px; gap: 16px; }
   .foot { padding-inline: 14px; }
 }

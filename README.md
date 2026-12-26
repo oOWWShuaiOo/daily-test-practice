@@ -1,6 +1,6 @@
 # Daily test practice
 
-A web app for practising the online tests and interviews used by trading firms, banks, consultancies and the Big 4. A pebble called Pebble keeps you company, and every day you practise adds a stone to your stack.
+A web app for practising the online tests and interviews used by trading firms, banks, consultancies and the Big 4. A pebble called Pebble keeps you company, and everything you finish adds a stone to your tower, which climbs from the grass up to space.
 
 **[Open the app](https://oowwshuaioo.github.io/daily-test-practice/)**. It runs in your browser, with nothing to install.
 
@@ -15,6 +15,9 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Learn.** 32 short lessons with worked examples, 14 example answers with a weak and a strong version side by side, and a formula sheet.
 - **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. Videos stay in your browser.
 - **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
+- **Your tower.** One stone for everything you finish, coloured by what it was. It starts on the grass and passes the treetops, snowy peaks, clouds, open sky, the edge of space, space, the moon and the planets on the way to the stars.
+
+![The same tower on the grass, in the clouds, in space and among the stars](pictures/tower.png)
 
 | Practice by topic | Choosing the parts |
 | --- | --- |
@@ -51,7 +54,8 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
 | `js/hire.js`, `js/hire-bank.js` | The video interview |
 | `js/store.js`, `js/study.js` | Saving, streaks and the review list |
-| `js/pages.js`, `js/app.js`, `js/side.js`, `js/ui.js`, `js/pebble.js`, `js/keys.js` | Pages, menus, Pebble and its river, and the buttons for moving along code and numbers |
+| `js/pages.js`, `js/app.js`, `js/side.js`, `js/ui.js`, `js/keys.js` | Pages, menus, and the buttons for moving along code and numbers |
+| `js/pebble.js`, `js/tower.js`, `js/sky.js` | Pebble, the tower of stones, and the places it climbs through |
 | `pyodide/`, `sqljs/` | Python and SQLite, running inside the browser |
 | `tests/` | Scripts that check the questions and answers |
 

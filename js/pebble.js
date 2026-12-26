@@ -1,5 +1,5 @@
 /* Pebble, who keeps you company: one drawing with a few moods, the river it lives by and the views along it, the far bank at the end of
-   each day's crossing, the stacks of stones that count your streak, and the confetti. */
+   each day's crossing, the stones the tower is built from, and the confetti. */
 window.Pebble = (function () {
   "use strict";
   let n = 0;
@@ -23,9 +23,10 @@ window.Pebble = (function () {
     crown: `<g transform="translate(2 40)"><path d="M82 34l-6-26 18 12 16-19 16 19 18-12-6 26q-28-9-56 0z" fill="#f7cf5e"/><path d="M82 34q28-9 56 0l1-7q-29-9-58 0z" fill="#dba62f"/><circle cx="110" cy="18" r="4.500" fill="#f09a84"/></g>`
   };
   const BODY = "M29 148c-3-42 31-76 80-78 51-2 83 32 81 76-2 39-35 57-83 57s-75-18-78-55z";
-  /* mood: open, happy, sleep, think, oops. o: prop, up (jumping out of the water), cls */
+  /* mood: open, happy, sleep, think, oops. o: prop, up (jumping out of the water), cls, on (the stones it's standing on, from tower.js) */
   function draw(mood, o) {
-    o = o || {}; const id = "pb" + (++n), up = o.up;
+    o = o || {}; const id = "pb" + (++n), on = o.on, up = o.up && !on;
+    if (on) return `<svg class="peb perched ${o.cls || ""} ${mood}" viewBox="0 0 220 ${Math.round(214 + on.h)}" aria-hidden="true"><g class="pile">${on.old}</g><g class="fall">${on.last}${inner(mood, { prop: o.prop })}</g></svg>`;
     return `<svg class="peb ${o.cls || ""} ${mood}" viewBox="0 0 220 214" aria-hidden="true"><defs><clipPath id="${id}"><path d="${BODY}"/></clipPath></defs>
       <ellipse cx="110" cy="205" rx="${up ? 52 : 76}" ry="7" class="sh"/>
       ${up ? `<g class="splash"><path d="M30 196q-14-12-12-34 16 10 22 30zM190 196q14-12 12-34-16 10-22 30zM58 202q-14-4-20-18 16 0 26 14zM162 202q14-4 20-18-16 0-26 14z"/><circle cx="14" cy="142" r="6"/><circle cx="206" cy="142" r="6"/><circle cx="32" cy="150" r="3.500"/><circle cx="190" cy="126" r="4"/></g>` : ""}
@@ -42,35 +43,17 @@ window.Pebble = (function () {
   const cloud = (x, y, s, c) => `<g class="cloud ${c}"><path transform="translate(${x} ${y}) scale(${s})" d="M14 40a14 14 0 010-28 20 20 0 0137-4 16 16 0 0125 10 11 11 0 01-2 22z"/></g>`;
   const reed = (x, y, h) => `<path d="M${x} ${y}q-3-${h * .6} 2-${h}M${x + 9} ${y}q1-${h * .5} 9-${h * .78}M${x - 8} ${y}q-3-${h * .4}-11-${h * .62}"/>`, tip = (x, y, h) => `<rect x="${x - 2}" y="${y - h - 12}" width="8" height="22" rx="4"/>`;
   const wave = (x, y, w) => `<path d="M${x} ${y}q${w / 8}-6 ${w / 4} 0t${w / 4} 0 ${w / 4} 0 ${w / 4} 0"/>`;
-  const scene = () => `<svg class="river" viewBox="0 0 900 340" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-      <circle class="sun" cx="800" cy="96" r="34"/><g class="stars"><circle cx="90" cy="110" r="2.500"/><circle cx="240" cy="92" r="2"/><circle cx="420" cy="100" r="2.500"/><circle cx="560" cy="86" r="2"/><circle cx="660" cy="104" r="2.500"/><circle cx="868" cy="130" r="2"/><circle cx="700" cy="76" r="2"/></g>
-      ${cloud(690, 82, .8, "a")}${cloud(10, 92, .9, "b")}
-      <path class="m1" d="M0 196c70-46 130-64 190-46s90 30 150-6 110-46 170-8 100 32 160-4 130-40 230 24v80H0z"/><path class="m2" d="M0 214c110-34 210-36 330-14s220 12 330-8 160-10 240 8v40H0z"/>
-      <g class="trees"><path d="M476 204l12-34 12 34zM498 206l15-46 15 46zM526 204l10-28 10 28zM842 202l12-36 12 36zM864 204l15-48 15 48z"/></g>
-      <path class="water" d="M0 220c200-12 420 8 900-6v126H0z"/><path class="deep" d="M0 268c220 22 420-14 900 10v62H0z"/>
-      <g class="ripples"><g class="a">${wave(70, 246, 80)}${wave(330, 238, 60)}${wave(570, 244, 70)}${wave(780, 236, 56)}</g><g class="b">${wave(190, 292, 90)}${wave(430, 284, 76)}${wave(20, 318, 80)}${wave(500, 318, 60)}</g></g>
-      <g class="steps"><ellipse cx="566" cy="272" rx="24" ry="8"/><ellipse cx="516" cy="256" rx="18" ry="6"/><ellipse cx="478" cy="243" rx="13" ry="4.500"/></g>
-      <path class="bank" d="M566 340c24-30 60-50 122-54s150-6 212 4v50z"/><path class="bank2" d="M590 340c40-22 90-30 160-30s110 2 150 8v22z"/>
-      <g class="bits"><ellipse cx="640" cy="318" rx="10" ry="6"/><ellipse cx="660" cy="326" rx="7" ry="4.500"/><ellipse cx="872" cy="314" rx="11" ry="7"/><ellipse cx="850" cy="326" rx="7" ry="4.500"/></g>
-      <g class="reeds">${reed(884, 300, 62)}${reed(614, 326, 40)}</g><g class="tips">${tip(884, 300, 62)}</g></svg>`;
 
   /* ---------- the far bank, at the end of the day's stepping stones ---------- */
   const inner = (mood, o) => draw(mood, o).replace(/<svg[^>]*>|<\/svg>/g, "").replace(/<ellipse[^>]*class="sh"\/>/, "");
   const shore = across => `<svg class="shore" viewBox="0 0 130 110" aria-hidden="true"><path class="wet" d="M4 88q28-14 61-14t61 14q-14 16-61 16T4 88z"/><path class="bank" d="M14 82q8-20 51-20t51 20q-10 14-51 14T14 82z"/><path class="grass" d="M22 74q16-12 43-12t43 12q-20-5-43-5t-43 5z"/>
       ${across ? `<g transform="translate(26 -2) scale(.36)">${inner("happy")}</g>` : ""}<g class="reeds"><path d="M104 74q-2-20 2-34M110 76q1-14 8-24M98 75q-3-12-8-18"/></g><g class="tips"><rect x="102" y="26" width="8" height="19" rx="4"/></g>${across ? "" : `<g class="flag"><path class="pole" d="M46 72V28"/><path class="cloth" d="M46 28q14-7 28 1-14 5-9 14-10-3-19 2z"/></g>`}</svg>`;
 
-  /* ---------- the streak: a stone a day, six to a stack ---------- */
-  const STONE = [["#93a1b1", "#75849a"], ["#cdbca8", "#b09d87"], ["#8fb6ab", "#709a8e"], ["#c9a795", "#ab8674"], ["#a9b9cf", "#8798b3"], ["#b7acc6", "#978aab"]], FULL = 6;
+  /* ---------- a stone, and a small stack of them ---------- */
+  const STONE = [["#93a1b1", "#75849a"], ["#cdbca8", "#b09d87"], ["#8fb6ab", "#709a8e"], ["#c9a795", "#ab8674"], ["#a9b9cf", "#8798b3"], ["#b7acc6", "#978aab"]];
   const one = (x, y, w, h, c, k) => `<g><path d="M${x - w} ${y}c0-${h * .8} ${w * .5}-${h} ${w}-${h}s${w} ${h * .28} ${w} ${h}-${w * .45} ${h * .8}-${w} ${h * .8}-${w}-${h * .1}-${w}-${h * .8}z" fill="${c[0]}"/><path d="M${x - w} ${y}c0 ${h * .7} ${w * .45} ${h * .8} ${w} ${h * .8}s${w}-${h * .1} ${w}-${h * .8}q-${w * .3} ${h * .46}-${w} ${h * .46}t-${w}-${h * .46}z" fill="${c[1]}"/>${k || ""}</g>`;
-  function stack(k, o) {
-    o = o || {}; let y = 122, s = ""; const W = [42, 37, 32, 27.5, 23, 19], X = [0, 3, -3, 2, -2, 1];
-    for (let i = 0; i < k + (o.ghost ? 1 : 0); i++) { const w = W[i], h = 13 - i * .5, x = 50 + X[i]; s += i < k ? one(x, y, w, h, STONE[(i + (o.turn || 0)) % 6], o.face && i === k - 1 ? `<g fill="${INK}"><circle cx="${x - 5.5}" cy="${y - 1.5}" r="1.900"/><circle cx="${x + 5.5}" cy="${y - 1.5}" r="1.900"/></g><path d="M${x - 2.5} ${y + 2}q2.500 2.500 5 0" fill="none" stroke="${INK}" stroke-width="1.500" stroke-linecap="round"/>` : "") : `<path class="ghost" d="M${x - w} ${y}c0-${h * .8} ${w * .5}-${h} ${w}-${h}s${w} ${h * .28} ${w} ${h}-${w * .45} ${h * .8}-${w} ${h * .8}-${w}-${h * .1}-${w}-${h * .8}z"/>`; y -= h * 1.66; }
-    return `<svg class="cairn" viewBox="0 0 100 134" aria-hidden="true">${s}</svg>`;
-  }
-  /* every stack so far. today: whether today's stone is down yet */
-  function stacks(days, today) {
-    const full = Math.floor(days / FULL), rest = days % FULL, l = []; for (let i = 0; i < full; i++) l.push(stack(FULL, { turn: i, face: today && !rest && i === full - 1 }));
-    if (rest || !today) l.push(stack(rest, { turn: full, ghost: !today, face: today })); return { list: l.slice(-5), more: Math.max(0, l.length - 5) };
+  function stack(k, turn) {
+    let y = 122, s = ""; const W = [42, 37, 32, 27.5, 23, 19], X = [0, 3, -3, 2, -2, 1]; for (let i = 0; i < k; i++) { const h = 13 - i * .5; s += one(50 + X[i], y, W[i], h, STONE[(i + turn) % 6]); y -= h * 1.66; } return s;
   }
 
   /* ---------- the same river from six places: the picture across the top of each main page ---------- */
@@ -85,7 +68,7 @@ window.Pebble = (function () {
     practice: `<circle class="sun" cx="470" cy="50" r="20"/>${cloud(700, 26, .6, "a")}<path class="m1" d="M330 156c60-46 140-66 220-44s120 18 180-10 120-28 170-4v70H330z"/><path class="m2" d="M270 158c110-32 230-36 330-16s190 2 300-18v42H270z"/><g class="trees">${pine(498, 144, 32)}${pine(518, 146, 42)}</g><path class="pole" d="M640 146V46"/><g class="board"><path class="b1" d="M622 52h50l12 9-12 9h-50z"/><path class="b2" d="M658 76h-50l-12 9 12 9h50z"/><path class="b3" d="M622 100h44l12 9-12 9h-44z"/></g>`,
     prep: `<circle class="sun" cx="560" cy="46" r="20"/>${cloud(660, 22, .65, "b")}<path class="m1" d="M340 154c70-50 150-64 220-36s120 6 180-26 110-20 160 0v70H340z"/><path class="m2" d="M280 158c110-34 220-38 320-18s190 0 300-24v50H280z"/><path class="road" d="M470 160c40-10 90-6 84-18s-60-6-46-16 70 0 84-14"/><path class="pole" d="M592 112V78"/><path class="cloth" d="M592 78q13-7 26 1-13 5-8 13-9-3-18 2z"/>`
   };
-  const cairn = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${stack(5, { turn: 1 }).replace(/<svg[^>]*>|<\/svg>/g, "")}</g>`;
+  const cairn = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${stack(5, 1)}</g>`;
   function view(place) {
     const steps = place === "tests" ? `<g class="steps"><ellipse cx="668" cy="190" rx="22" ry="7"/><ellipse cx="622" cy="179" rx="17" ry="5.500"/><ellipse cx="584" cy="170" rx="13" ry="4.200"/><ellipse cx="554" cy="163" rx="9" ry="3"/></g>` : place === "video" ? `<g class="glow">${[[560, 161, 62], [560, 172, 44], [560, 183, 28]].map(([x, y, w]) => `<rect x="${x - w / 2}" y="${y}" width="${w}" height="4.500" rx="2.200"/>`).join("")}</g>` : "";
     return `<svg class="river" viewBox="0 0 900 210" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g class="stars"><circle cx="420" cy="40" r="2"/><circle cx="505" cy="22" r="1.600"/><circle cx="590" cy="16" r="1.600"/><circle cx="720" cy="14" r="2"/><circle cx="846" cy="30" r="1.800"/></g>${VIEW[place]}
@@ -106,5 +89,5 @@ window.Pebble = (function () {
     document.body.appendChild(box); [...box.children].forEach(b => b.animate([{ transform: "translateY(-20px) rotate(0)" }, { transform: `translate(${Math.random() * 120 - 60}px, 105vh) rotate(${Math.random() * 900 - 450}deg)` }], { duration: 1500 + Math.random() * 1300, delay: Math.random() * 300, easing: "cubic-bezier(.3,.3,.6,1)", fill: "both" }));
     setTimeout(() => box.remove(), 3300);
   }
-  return { draw, head, scene, band, shore, stack, stacks, say, party };
+  return { draw, head, band, shore, one, STONE, say, party };
 })();

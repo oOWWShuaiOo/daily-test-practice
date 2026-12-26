@@ -1,4 +1,4 @@
-/* Colour for each kind of thing, Pebble and the river, the picture across the top of each page, the tiles, the day's stepping stones, the stacks, the coloured tiles, and the Learn pages. */
+/* Colour for each kind of thing, Pebble and the river, the picture across the top of each page, the tiles, the day's stepping stones, the coloured tiles, the Learn pages, and the tower. */
 
 /* ---------- one colour each ---------- */
 .k-trading, [href="#k-trading"], [href="#home"], [href="#daily"] { --k: #f6b352; --ke: #cd8522; --ki: #482b00; }
@@ -9,7 +9,8 @@
 .k-consulting, [href="#k-consulting"], [href="#practice"], [href="#p-mix"], .i-check, .i-check a { --k: #a1d073; --ke: #6f9f3f; --ki: #223d0a; }
 .k-drills, [href="#k-drills"], [href="#results"], [href="#learn"], .i-star, .i-star a, .i-bolt, .i-bolt a { --k: #f5d568; --ke: #cba632; --ki: #493800; }
 .k-games, [href="#k-games"], [href="#prep"], .i-bank, .i-bank a { --k: #f39d87; --ke: #cb6b52; --ki: #521a0c; }
-.i-stones, .i-stones a { --k: #b9c5d0; --ke: #8c9bab; --ki: #2b3a47; }
+[href="#tower"] { --k: #b9c5d0; --ke: #8c9bab; --ki: #2b3a47; }
+.i-flame, .i-flame a { --k: #f6b352; --ke: #cd8522; --ki: #482b00; }
 
 .k-trading, .k-banking, .k-pe, .k-analytics, .k-aptitude, .k-consulting, .k-drills, .k-games { --kt: color-mix(in srgb, var(--k) 20%, var(--card)); }
 
@@ -31,7 +32,7 @@
 .confetti i { position: absolute; top: 0; height: 11px; border-radius: 46% 54% 51% 49% / 53% 49% 51% 47%; }
 
 /* ---------- the river ---------- */
-.scene { position: relative; isolation: isolate; overflow: hidden; border-radius: 28px; min-height: 316px; display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 0 8px; align-items: center; padding: 28px 28px 24px; background: linear-gradient(light-dark(#cfe8f3, #0f1d29), light-dark(#f8f1e4, #274459) 66%); }
+.scene { position: relative; isolation: isolate; overflow: hidden; border-radius: 28px; min-height: 316px; display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 0 8px; align-items: center; padding: 28px 28px 24px; }
 .river { --m1: light-dark(#c3d5dd, #21394a); --m2: light-dark(#a9c8b4, #1f3c3e); --w1: light-dark(#93cfe6, #2a5a74); --w2: light-dark(#74bcd9, #214b63); --rip: light-dark(#d4eef8, #5b93ad); --sun: light-dark(#fbd98a, #f3efdc); }
 .river { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .river .stars { fill: light-dark(transparent, #e9f0f4); }
@@ -196,13 +197,6 @@
 .week li:nth-child(even) i { border-radius: var(--peb2); }
 .week .full i { background: var(--done); color: var(--done-ink); box-shadow: 0 3px 0 var(--done-edge); }
 .week .full .ic { stroke-width: 3.6; }
-
-/* ---------- the streak, as stacks of stones ---------- */
-.stacks { display: flex; align-items: flex-end; gap: 4px 6px; padding: 4px 6px 10px; border-bottom: 3px solid light-dark(#e2d2b3, #56605d); min-width: 0; contain: inline-size; }
-.stones { min-width: 0; }
-.cairn { width: 72px; flex: 0 1 72px; min-width: 0; display: block; overflow: visible; margin-bottom: -10px; }
-.cairn .ghost { fill: none; stroke: var(--second); stroke-width: 2; stroke-dasharray: 4 4; stroke-linecap: round; }
-.stones p { color: var(--soft); }
 
 /* ---------- coloured tiles ---------- */
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 14px; margin-top: 12px; }
@@ -458,3 +452,96 @@ button.banner b { font-weight: 800; }
 .ofday.full { background: #bfe3a0; color: #223d0a; display: inline-grid; place-items: center; }
 .ofday .ic { width: 15px; height: 15px; stroke-width: 3.4; }
 @media (max-width: 560px) { .own-n { margin-left: 0; } .gobar { padding: 11px 12px 13px 15px; } .gobar p { font-size: 14.5px; line-height: 1.35; flex-basis: 130px; } .gobar kbd, .gobar .go span { display: none; } .gobar .go { padding-inline: 26px; } }
+
+/* ---------- the tower: every stone so far, and the places it climbs through (sky.js, tower.js) ---------- */
+.air { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.air, .col-in, .pic { --c1: light-dark(#fff, #33506a); --c2: light-dark(#dcebf4, #28425a); }
+.air .c1, .col-in .c1, .pic .c1 { fill: var(--c1); } .air .c2, .col-in .c2, .pic .c2 { fill: var(--c2); }
+.air .sun, .col-in .sun { fill: light-dark(#fbd98a, #f3efdc); }
+.air .h1, .col-in .h1 { fill: light-dark(#bfe0b2, #24473f); } .air .h2, .col-in .h2 { fill: light-dark(#a4d08c, #2c5744); } .air .h3, .col-in .h3 { fill: light-dark(#8cc570, #37694a); }
+.bark { fill: light-dark(#b98a5e, #5c4a3c); }
+.t1 { fill: light-dark(#8cc570, #3a6d4c); } .t2 { fill: light-dark(#a9d88f, #4a8059); } .t3 { fill: light-dark(#f39d87, #b56f5e); }
+.p1 { fill: light-dark(#5fa777, #28543f); } .p2 { fill: light-dark(#4b9166, #1f4534); }
+.tuft { fill: none; stroke: light-dark(#5f9a45, #4f8a5c); stroke-width: 2.6; stroke-linecap: round; }
+.bird { fill: none; stroke: light-dark(#4d606d, #a9b9c5); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.air .m1, .col-in .m1 { fill: light-dark(#8fb0d0, #2f4c6b); } .air .m2, .col-in .m2 { fill: light-dark(#a9c6e0, #294560); }
+.air .snow, .col-in .snow { fill: light-dark(#fff, #d5e1ee); } .shade { fill: #1c3f6a; opacity: .12; }
+.star { fill: #fff; }
+.aur { animation: sway 14s ease-in-out infinite alternate; }
+@keyframes sway { to { transform: translateX(26px); } }
+.flame { transform-origin: 42px 100px; animation: burn .5s ease-in-out infinite alternate; }
+@keyframes burn { to { transform: scaleY(.82); } }
+
+/* a stone takes the colour of what it was for, greyed a little so that it still looks like stone */
+.st[class*="k-"] path:nth-child(1) { fill: color-mix(in srgb, var(--k) 74%, #c3cbd3); }
+.st[class*="k-"] path:nth-child(2) { fill: color-mix(in srgb, var(--ke) 70%, #98a4b1); }
+
+/* Pebble standing on the top few */
+.scene > .peb.perched { width: 196px; margin-bottom: -26px; }
+.peb.perched.base { margin-bottom: 6px !important; }
+.enter .perched.hop { animation: none; }
+.enter .perched.hop .bod { animation: hop .8s .25s var(--ease), breathe 3.8s 1.2s ease-in-out infinite; }
+.high { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 48px; margin: 14px -10px -10px; padding: 8px 12px; border-radius: 16px; background: var(--sunk); color: var(--soft); text-decoration: none; font-size: 15px; line-height: 1.35; }
+.high b { color: var(--text); font-weight: 900; }
+.high .ic { width: 22px; height: 22px; } .high > .ic:first-child { color: light-dark(#5b6b7a, #b9c5d0); }
+.high:hover { color: var(--text); background: var(--tint); }
+
+/* the card with a window on to it */
+.mytower { grid-template-columns: 168px minmax(0, 1fr); gap: 8px 22px; align-items: center; }
+.mytower > div { display: grid; gap: 6px; justify-items: start; }
+.mytower p { color: var(--soft); }
+.mytower .mode { color: var(--accent); font-weight: 800; }
+.mytower .row { margin-top: 6px; }
+.look { position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; align-items: end; height: 190px; border-radius: 20px; }
+.look .peb { width: 104px; margin-bottom: -10px; }
+.enter .drop .fall { animation: land .9s .35s cubic-bezier(.5, 0, .75, .4) both; }
+.enter .drop .pile { transform-origin: 50% 100%; animation: thud .35s 1.12s var(--ease); }
+@keyframes land { 0% { transform: translateY(-300px) rotate(-5deg); } 80% { transform: translateY(0); } 90% { transform: translateY(-9px); } 100% { transform: none; } }
+@keyframes thud { 30% { transform: scale(1.03, .93); } }
+
+/* the whole thing */
+.towers { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.climb { position: relative; isolation: isolate; overflow: hidden; border-radius: 28px; }
+.col-in { position: absolute; inset: 0 0 auto; }
+.col-in .wide { position: absolute; left: 0; width: 100%; display: block; }
+.col-in .bit { position: absolute; transform: translateX(-50%) scaleX(var(--turn, 1)); overflow: visible; }
+.col-in :is(.b-balloon, .b-astro, .b-ufo, .b-weather, .b-kite, .b-satellite) { animation: bob 6s ease-in-out infinite alternate; }
+.col-in :is(.b-cloud, .b-bigcloud, .b-plane, .b-bird) { animation: pass 18s ease-in-out infinite alternate; }
+@keyframes bob { to { translate: 0 -12px; } }
+@keyframes pass { to { translate: 22px 0; } }
+.stones-in { position: absolute; top: 0; left: calc(50% - 80px); width: 160px; overflow: visible; }
+.stones-in .st { cursor: pointer; transition: transform var(--fast); }
+.stones-in .st:hover, .stones-in .st.on { transform: translateX(7px); }
+.stones-in .st.on path:nth-child(1) { fill: #fff; }
+.rider { position: absolute; left: calc(50% + var(--x)); width: 104px; margin-left: -55px; pointer-events: none; }
+.rider .sh { display: none; }
+.up { position: absolute; left: 50%; border-left: 4px dotted rgb(255 255 255 / .75); margin-left: -2px; }
+.sign, .day, .what { position: absolute; background: var(--card); color: var(--text); box-shadow: 0 3px 0 rgb(0 0 0 / .16); }
+.sign { left: 14px; max-width: calc(50% - 66px); padding: 6px 13px 7px; border-radius: 14px; line-height: 1.25; font-size: 15px; }
+.sign b { display: block; font-weight: 900; } .sign small { color: var(--soft); font-size: 13px; font-weight: 700; }
+.sign.here { background: var(--go); color: var(--go-ink); } .sign.here small { color: inherit; }
+.sign.next { left: 50%; transform: translateX(-50%); max-width: 90%; text-align: center; border: 2px dashed var(--second); }
+.day { left: calc(50% + 64px); padding: 2px 10px 3px; border-radius: 99px; font-size: 13px; font-weight: 800; color: var(--soft); }
+.what { left: 50%; transform: translate(-50%, 100%); width: min(260px, calc(100% - 28px)); padding: 12px 16px 14px; border-radius: 16px; display: grid; gap: 4px; justify-items: center; text-align: center; font-size: 15px; line-height: 1.4; z-index: 2; }
+.what b { font-weight: 900; font-size: 16px; } .what span { color: var(--soft); }
+.below { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 14px 18px; display: grid; justify-items: center; background: linear-gradient(transparent, rgb(8 20 32 / .5)); }
+.way ol { display: grid; gap: 4px; }
+.way li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 50px; padding: 4px; border-radius: 16px; }
+.way li > i { position: relative; width: 50px; height: 42px; border-radius: var(--peb1); display: grid; place-items: center; box-shadow: inset 0 0 0 2px light-dark(rgb(20 50 80 / .14), rgb(255 255 255 / .16)); }
+.way li:nth-child(even) > i { border-radius: var(--peb2); }
+.way .pic { width: 32px; height: 30px; }
+.way .wait .pic { opacity: .75; }
+.way li > i .ic { position: absolute; right: -4px; bottom: -4px; width: 21px; height: 21px; padding: 3px; border: 2px solid var(--card); border-radius: 50%; background: var(--done); color: var(--done-ink); stroke-width: 4; }
+.way .face { width: 44px; height: 38px; margin-top: -8px; }
+.way b { display: block; font-weight: 800; line-height: 1.3; } .way small { display: block; color: var(--soft); line-height: 1.35; }
+.way .here { background: var(--tint); }
+.made { display: grid; gap: 8px; }
+.made li { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.made svg { width: 50px; height: 20px; display: block; } .made span { font-weight: 800; color: var(--soft); }
+@container main (max-width: 760px) { .towers { grid-template-columns: minmax(0, 1fr); } }
+@container main (max-width: 640px) {
+  .scene > .peb.perched { width: 138px; margin: -22px 26px -22px auto; }
+  .climb { border-radius: 24px; }
+  .mytower { grid-template-columns: 124px minmax(0, 1fr); gap: 8px 16px; } .look { height: 176px; } .look .peb { width: 88px; }
+  .sign { left: 10px; font-size: 14px; padding: 5px 10px 6px; }
+}
