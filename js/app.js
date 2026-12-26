@@ -28,7 +28,7 @@
   function menu(moved) {
     if (route === "session") return; const st = Study.streak(); Side.mark(route, moved);
     $("streak").hidden = !st.now; $("streakn").innerHTML = `${st.now}<span> day${st.now === 1 ? "" : "s"}</span>`; $("streak").classList.toggle("on", st.today);
-    const n = Tower.count(); $("tall").hidden = !n; $("talln").textContent = n;
+    const n = Tower.count(); Tower.calm(); $("tall").hidden = !n; $("talln").textContent = n;
   }
   function open(to) {
     if (route === "session" && to !== "session") R.park(); if (route === "video" && to !== "video") H.leave(); if (OLD[to] !== undefined) to = OLD[to];
@@ -69,7 +69,7 @@
     if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Tower.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
     const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); const to = a.hash.slice(1); if (location.hash !== a.hash) history.pushState(null, "", a.hash); open(OLD[to] !== undefined ? OLD[to] : to); return; }
     const td = e.target.closest("td[data-ref]"); if (td && route === "session") R.cellClick(td, e.shiftKey);
-    if (e.target === $("help")) $("help").close();
+    if (e.target === $("help") || e.target.id === "peek") e.target.close();
   });
   document.addEventListener("input", e => {
     const t = e.target; if (route === "session" && R.input(t)) return; if ((route === "video" || /^v-/.test(route)) && H.input(t)) return;
@@ -83,6 +83,7 @@
   document.addEventListener("keydown", e => {
     const t = e.target, typing = /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && !/checkbox|radio|range/.test(t.type)), k = e.key;
     if ($("help").open) { if (k === "?") { e.preventDefault(); $("help").close(); } return; }
+    if (Tower.key(k)) return;
     if ((e.metaKey || e.ctrlKey) && k === "Enter" && t.id === "sql") { e.preventDefault(); if (Sql.ready()) R.act.runsql(t.dataset.db); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (typing) { if (k === "Enter" && t.tagName === "INPUT" && route === "session" && R.enter(t, e)) e.preventDefault(); else if (k === "Escape") t.blur(); return; }

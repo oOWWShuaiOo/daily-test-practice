@@ -23,18 +23,19 @@ window.Pebble = (function () {
     crown: `<g transform="translate(2 40)"><path d="M82 34l-6-26 18 12 16-19 16 19 18-12-6 26q-28-9-56 0z" fill="#f7cf5e"/><path d="M82 34q28-9 56 0l1-7q-29-9-58 0z" fill="#dba62f"/><circle cx="110" cy="18" r="4.500" fill="#f09a84"/></g>`
   };
   const BODY = "M29 148c-3-42 31-76 80-78 51-2 83 32 81 76-2 39-35 57-83 57s-75-18-78-55z";
-  /* mood: open, happy, sleep, think, oops. o: prop, up (jumping out of the water), cls, on (the stones it's standing on, from tower.js) */
+  /* mood: open, happy, sleep, think, oops. o: prop, wear (an outfit from wear.js), up (jumping out of the water), cls, on (the stones it's
+     standing on, from tower.js) */
   function draw(mood, o) {
-    o = o || {}; const id = "pb" + (++n), on = o.on, up = o.up && !on;
-    if (on) return `<svg class="peb perched ${o.cls || ""} ${mood}" viewBox="0 0 220 ${Math.round(214 + on.h)}" aria-hidden="true"><g class="pile">${on.old}</g><g class="fall">${on.last}${inner(mood, { prop: o.prop })}</g></svg>`;
+    o = o || {}; const id = "pb" + (++n), on = o.on, up = o.up && !on, W = Wear[o.wear] || {};
+    if (on) return `<svg class="peb perched ${o.wear ? "in-" + o.wear : ""} ${o.cls || ""} ${mood}" viewBox="0 0 220 ${Math.round(214 + on.h)}" aria-hidden="true"><g class="pile">${on.old}</g><g class="fall">${on.last}${inner(mood, { prop: o.prop, wear: o.wear })}</g></svg>`;
     return `<svg class="peb ${o.cls || ""} ${mood}" viewBox="0 0 220 214" aria-hidden="true"><defs><clipPath id="${id}"><path d="${BODY}"/></clipPath></defs>
       <ellipse cx="110" cy="205" rx="${up ? 52 : 76}" ry="7" class="sh"/>
       ${up ? `<g class="splash"><path d="M30 196q-14-12-12-34 16 10 22 30zM190 196q14-12 12-34-16 10-22 30zM58 202q-14-4-20-18 16 0 26 14zM162 202q14-4 20-18-16 0-26 14z"/><circle cx="14" cy="142" r="6"/><circle cx="206" cy="142" r="6"/><circle cx="32" cy="150" r="3.500"/><circle cx="190" cy="126" r="4"/></g>` : ""}
-      <g class="bod"${up ? ` transform="translate(0 -16)"` : ""}><path d="${BODY}" fill="#aab6c3"/>
+      <g class="bod"${up ? ` transform="translate(0 -16)"` : ""}>${W.under || ""}<path d="${BODY}" fill="#aab6c3"/>
         <g clip-path="url(#${id})"><path d="M20 150c20 40 160 44 182-14v80H20z" fill="#8c99a9"/><path d="M130 56q28 64-10 156h17q36-88 10-156z" fill="#e2e8ee"/><path d="M157 62q26 62-4 146h7q30-80 4-146z" fill="#e2e8ee"/><path d="M29 148c-3-42 31-76 80-78 20-1 37 4 50 12-60-14-116 14-124 86q-5-9-6-20z" fill="#c3cdd7"/></g>
         <g fill="#7c8898"><circle cx="92" cy="88" r="3"/><circle cx="110" cy="98" r="2.200"/><circle cx="48" cy="172" r="3"/><circle cx="112" cy="188" r="3"/><circle cx="178" cy="126" r="3.200"/><circle cx="176" cy="164" r="2.400"/></g>
-        ${L("M52 106q14-17 34-22", 7, "#e6ecf1")}<ellipse cx="50" cy="153" rx="9" ry="6" fill="#ff9d9d" opacity=".72"/><ellipse cx="136" cy="153" rx="9" ry="6" fill="#ff9d9d" opacity=".72"/>
-        ${FACE[mood] || FACE.open}${o.prop ? PROP[o.prop] : ""}</g></svg>`;
+        ${W.body ? `<g clip-path="url(#${id})">${W.body}</g>` : ""}${L("M52 106q14-17 34-22", 7, "#e6ecf1")}<ellipse cx="50" cy="153" rx="9" ry="6" fill="#ff9d9d" opacity=".72"/><ellipse cx="136" cy="153" rx="9" ry="6" fill="#ff9d9d" opacity=".72"/>
+        ${FACE[mood] || FACE.open}${W.over || ""}${o.prop ? (o.wear && o.prop === "zzz" ? `<g transform="translate(66 -34)"${/edge|space|moon|planets|stars/.test(o.wear) ? ` color="#fff"` : ""}>${PROP.zzz}</g>` : PROP[o.prop]) : ""}</g></svg>`;
   }
   /* just the stone, close up, for the logo and small places */
   const head = (mood, cls) => draw(mood || "open", { cls: "face " + (cls || "") }).replace('viewBox="0 0 220 214"', 'viewBox="24 60 172 148"');

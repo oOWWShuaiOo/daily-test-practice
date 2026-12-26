@@ -15,9 +15,11 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Learn.** 32 short lessons with worked examples, 14 example answers with a weak and a strong version side by side, and a formula sheet.
 - **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. Videos stay in your browser.
 - **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
-- **Your tower.** One stone for everything you finish, coloured by what it was. It starts on the grass and passes the treetops, snowy peaks, clouds, open sky, the edge of space, space, the moon and the planets on the way to the stars.
+- **Your tower.** One stone for everything you finish, coloured by what it was. It starts on the grass and passes the treetops, snowy peaks, clouds, open sky, the edge of space, space, the moon and the planets on the way to the stars. Pebble changes outfit in each place, and the places move: the ski lift runs, balloons drift and stars twinkle. You can look round any place before you reach it, and turn the movement off.
 
 ![The same tower on the grass, in the clouds, in space and among the stars](pictures/tower.png)
+
+![Pebble's ten outfits, from a straw hat on the grass to a wizard's hat among the stars](pictures/outfits.png)
 
 | Practice by topic | Choosing the parts |
 | --- | --- |
@@ -55,7 +57,8 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/hire.js`, `js/hire-bank.js` | The video interview |
 | `js/store.js`, `js/study.js` | Saving, streaks and the review list |
 | `js/pages.js`, `js/app.js`, `js/side.js`, `js/ui.js`, `js/keys.js` | Pages, menus, and the buttons for moving along code and numbers |
-| `js/pebble.js`, `js/tower.js`, `js/sky.js` | Pebble, the tower of stones, and the places it climbs through |
+| `js/pebble.js`, `js/wear.js` | Pebble and the ten outfits |
+| `js/tower.js`, `js/sky.js`, `js/art.js` | The tower of stones, the places it climbs through, and the drawings in them |
 | `pyodide/`, `sqljs/` | Python and SQLite, running inside the browser |
 | `tests/` | Scripts that check the questions and answers |
 
