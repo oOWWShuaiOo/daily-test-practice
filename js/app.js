@@ -59,10 +59,10 @@
     block: v => R.startBlock(v), blockagain: v => R.startBlock(v, 1), weak: () => R.start("weak", "practice", { fresh: 1 }), "only-topic": v => R.start("weak", "practice", { fresh: 1, only: v.split(",") }),
     review: () => R.start("review", "practice", {}), retryall: () => R.start("retry", "practice", { fresh: 1 }), retry: v => R.start("retry", "practice", { fresh: 1, from: +v }), retryflag: v => R.start("retry", "practice", { fresh: 1, from: +v, flag: 1 }),
     speed: v => R.start("speed", "practice", { fresh: 1, len: v }), firm: v => (R.parked["real:" + v] ? R.resume("real:" + v) : firm(v)), firmnew: v => firm(v), hire: v => { H.pick(v); R.go("video"); },
-    chart(v) { P.seen.chart = v; show(); }, kind(v) { P.seen.kind = v; show(); }, allruns() { P.seen.all = 1; show(); }, problem: v => R.start("b-code", "practice", { id: v, fresh: 1 }),
+    chart(v) { P.seen.chart = v; show(); }, kind(v) { P.seen.kind = v; show(); }, allruns() { P.seen.all = 1; show(); }, problem: v => R.start("b-code", "practice", { id: v, fresh: 1 }), stepfrom(v) { const [up, id] = v.split(":"); R.start("b-code", "practice", { id, trail: [up], fresh: 1 }); }, unflag(v) { Steps.flag(v, false); show(); }, flagit(v) { Steps.flag(v); show(); },
     resume: v => R.resume(v), discard: v => R.discard(v), only(v) { P.setOnly(v); show(); }, clearfind() { P.seen.find = ""; location.hash === "#tests" ? open("tests") : (location.hash = "tests"); },
     talkone: v => R.start("b-talk", "practice", { fresh: 1, only: v }), learnt(v) { Learn.tick(v); show(); }, todayview(v) { P.seen.today = v; show(); },
-    menu: () => Side.toggle(), fold: v => Side.fold(v), help: () => $("help").showModal(), closehelp: () => $("help").close()
+    hear: () => Ears.again(), dictate: v => Ears.dictate(v), menu: () => Side.toggle(), fold: v => Side.fold(v), help: () => $("help").showModal(), closehelp: () => $("help").close()
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
@@ -94,7 +94,7 @@
       if (k === "Enter") { if (/^(BUTTON|A|SUMMARY)$/.test(t.tagName) && !/^(pick|slot|best|worst)$/.test(t.dataset.act || "")) return; return click(".nav .go") || click(".go"); }
       if (!set) return; const q = pt.qs[pt.i], low = k.toLowerCase();
       if (/^[1-9]$/.test(k)) { const b = main.querySelectorAll('.q [data-act="pick"]')[+k - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
-      if (low === "f") click('[data-act="flag"]'); else if (low === "s") click('[data-act="skip"]'); else if (low === "h") click('[data-act="hint"]');
+      if (low === "f") click('[data-act="flag"], .flagb'); else if (low === "s") click('[data-act="skip"]'); else if (low === "h") click('[data-act="hint"]');
       else if (k === "ArrowLeft" && t.type !== "range") R.jump(pt.i - 1); else if (k === "ArrowRight" && t.type !== "range" && (R.run.mode !== "real" || pt.back)) R.jump(pt.i + 1);
       return void q;
     }
@@ -110,7 +110,7 @@
     const h = read(), had = R.run; Side.draw(); $("flame").innerHTML = UI.icon("flame"); $("tallic").innerHTML = UI.icon("tower"); $("logo").innerHTML = Pebble.head("open"); if (h !== "session") { if (had) R.park(); open(h); } else { route = "session"; show(1); }
     Store.connect();
     const use = n => (window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
-    use("sample").then(s => { if (s) { R.caps.sample = s; document.body.classList.add("claude"); } }); use("dictation").then(d => { if (d) R.caps.dictation = { api: d }; }); use("downloads").then(d => { if (d) R.caps.downloads = d; });
+    use("sample").then(s => { if (s) { R.caps.sample = s; document.body.classList.add("claude"); } }); use("dictation").then(d => { R.caps.dictation = !!d; Ears.wire(d); if (route === "video" && !H.busy()) show(); }); use("downloads").then(d => { if (d) R.caps.downloads = d; });
     use("desktop").then(async d => { if (!d || !d.install) return; const b = $("install"); try { if (await d.install.state() === "available") { b.hidden = false; b.onclick = () => d.install.request().then(() => { b.hidden = true; }, () => {}); } } catch (e) { /* not offered here */ } });
   }
   let w = 0; new ResizeObserver(() => { if (Math.abs(main.clientWidth - w) > 4) { w = main.clientWidth; if (route !== "session") P.charts(); } }).observe(main);

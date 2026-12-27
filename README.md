@@ -8,12 +8,13 @@ A web app for practising the online tests and interviews used by trading firms, 
 
 ## What it does
 
-- **Practice by topic.** 21 topics split into 223 parts, from mental maths and options to audit, SQL and interview questions. Pick the parts you want, say how many questions, and choose hints or a clock.
+- **Practice by topic.** 21 topics split into 228 parts, from mental maths, options and brainteasers to audit, SQL and interview questions. Pick the parts you want, say how many questions, and choose hints or a clock.
 - **Daily practice.** Five short blocks a day, with a timed mock on Saturdays if you want one.
 - **Tests.** More than 60 timed or untimed tests: numerical, verbal, logical, Watson Glaser, mental maths, probability, number sequences, Python, SQL, Excel, online cases and work scenarios. Timed mode runs a real clock and shows the answers at the end. Practice mode gives hints and working as you go.
+- **Python, with help when you're stuck.** 45 problems that run in the browser. Flag one you can't do, or miss it twice, and it shows two or three easier ones that build up to it, with what each one teaches.
 - **Test planner.** Pick a firm or a kind of test, the due date, how deep to go and how long you have each day. The app plans every day up to the date and changes the plan as your results come in.
 - **Learn.** 32 short lessons with worked examples, 14 example answers with a weak and a strong version side by side, and a formula sheet.
-- **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. Videos stay in your browser.
+- **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. It checks that it can hear you before the clock starts, and if the window can't turn speech into words, your computer's own dictation can type them. Videos stay in your browser.
 - **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
 - **Your tower.** One stone for everything you finish, coloured by what it was. It starts on the grass and passes the treetops, snowy peaks, clouds, open sky, the edge of space, space, the moon and the planets on the way to the stars. Pebble changes outfit in each place, and the places move: the ski lift runs, balloons drift and stars twinkle. You can look round any place before you reach it, and turn the movement off.
 - **Hidden rocks.** Some stones have a rock inside, such as an emerald or a diamond, and once it's found Pebble can turn into it. Rocks and outfits you haven't found yet only show as shapes.
@@ -51,29 +52,33 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `index.html`, `css/` | The page and its look |
 | `js/gen.js`, `js/make.js` | Questions made fresh each time, with their answers worked out in code |
 | `js/bank*.js`, `js/more-*.js`, `js/problems.js` | Written questions, cases and Python problems |
+| `js/warmups.js` | Easier Python problems, and which ones lead up to each harder one |
 | `js/extra*.js` | Trading, reasoning, finance, business and data questions for Practice by topic |
 | `js/topics.js`, `js/practice.js` | The topics and their parts, and the page that puts a set together |
 | `js/tests.js`, `js/firms.js` | The list of tests, and which firm uses which |
 | `js/run.js`, `js/kinds.js`, `js/games.js` | The clock, each kind of question, and the games |
 | `js/prep.js`, `js/prep-bank.js` | The planner |
 | `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
-| `js/hire.js`, `js/hire-bank.js` | The video interview |
+| `js/hire.js`, `js/hire-bank.js`, `js/ears.js` | The video interview, and turning speech into words |
 | `js/store.js`, `js/study.js` | Saving, streaks and the review list |
 | `js/pages.js`, `js/app.js`, `js/side.js`, `js/ui.js`, `js/keys.js` | Pages, menus, and the buttons for moving along code and numbers |
 | `js/pebble.js`, `js/wear.js`, `js/rocks.js` | Pebble, the ten outfits, and the rocks it can turn into |
 | `js/tower.js`, `js/sky.js`, `js/art.js` | The tower of stones, the places it climbs through, and the drawings in them |
 | `pyodide/`, `sqljs/` | Python and SQLite, running inside the browser |
 | `tests/` | Scripts that check the questions and answers |
+| `mat-questions/` | A separate bank of interview problems from Michigan Algorithmic Traders. The app doesn't load it, and its own README says how it's laid out |
 
 ## Check the questions
 
-The scripts in `tests/` work the answers out a second way and compare. They need Node, and the last two also need Python 3.
+The scripts in `tests/` work the answers out a second way and compare. They need Node, and all but the first two also need Python 3. `puzzles.js` needs numpy as well.
 
 ```
 node tests/numerical.js
 node tests/probability.js
 node tests/python-problems.js
+node tests/warmups.js
 node tests/new-topics.js
+node tests/puzzles.js
 ```
 
 ## Good to know

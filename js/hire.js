@@ -12,7 +12,7 @@ window.Hire = (function () {
   const VERDICT = { yes: ["ok", "Likely top third"], maybe: ["mid", "Likely middle third"], no: ["no", "Likely bottom third"] };
   const tierOf = a => (a >= 3.5 ? "yes" : a >= 2.5 ? "maybe" : "no");
   const H = { show: () => {}, go: () => {} };
-  let S = null, cam = null, now = null, msg = "", sure = "";
+  let S = null, cam = null, now = null, msg = "", sure = "", trying = null;
   const form = { firm: "goldman-sachs", name: "", role: "", kind: "", n: 0, prep: 0, secs: 0, again: -1, tell: "each" };
 
   /* ---------- what's kept in this browser between reloads ---------- */
@@ -86,27 +86,26 @@ window.Hire = (function () {
   }
   function off() { if (!cam) return; cam.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); if (cam.ctx) cam.ctx.close().catch(() => {}); cam = null; }
   const loud = () => { if (!cam || !cam.an) return 0; cam.an.getFloatTimeDomainData(cam.buf); let s = 0; for (const v of cam.buf) s += v * v; return Math.sqrt(s / cam.buf.length); };
-  const busy = () => !!(S && now && ["prep", "rec", "saving"].includes(S.stage)), inside = () => !!(S && S.on);
+  const busy = () => !!(S && now && ["mic", "prep", "rec", "saving"].includes(S.stage)), inside = () => !!(S && S.on);
 
   /* ---------- one answer: think, speak, stop ---------- */
-  /* speech to text may only start straight from a click, so it starts with the question and ignores everything until recording */
-  function listen(me) {
-    const d = Runner.caps.dictation; if (!d) return;
-    if (!d.hire) { d.hire = 1; d.api.onPartial(({ text }) => { if (now && now.words && S.stage === "rec") now.part = text; }); d.api.onFinal(({ text }) => { if (now && now.words && (S.stage === "rec" || S.stage === "saving")) { now.text = `${now.text} ${text}`.trim(); now.part = ""; } }); }
-    me.words = true; Promise.resolve(d.api.start()).catch(() => { me.words = false; });
+  /* listening may only start straight from a click, so it starts here and ignores everything until recording. The clock waits until it can hear him */
+  function ask() {
+    const me = { t0: performance.now(), text: "", levels: [], frames: [], bits: [] }; now = me; S.take = (S.take || 0) + 1; S.stage = "mic"; if (S.deaf) return think();
+    me.ears = Ears.start({ go: ok => { if (ok && now === me && S.stage === "mic") think(); } }); H.show(1);
   }
-  function ask() { const me = { t0: performance.now(), text: "", part: "", levels: [], frames: [], bits: [] }; now = me; listen(me); S.stage = "prep"; S.take = (S.take || 0) + 1; H.show(1); }
+  function think() { if (!now || !S || S.stage !== "mic") return; now.t0 = performance.now(); S.stage = "prep"; H.show(1); }
   function record() {
     const me = now; if (!me || S.stage !== "prep") return; if (!cam) { S.stage = "ready"; now = null; return H.show(1); }
     const T = window.MediaRecorder, type = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(x => T.isTypeSupported(x)), o = { videoBitsPerSecond: 900000, audioBitsPerSecond: 96000 }; if (cam.video && type) o.mimeType = type;
-    me.rec = new T(cam.stream, o); me.rec.ondataavailable = e => { if (e.data.size) me.bits.push(e.data); }; me.rec.start(1000); me.text = ""; me.part = ""; me.t0 = performance.now(); me.next = 1.5; S.stage = "rec"; H.show(1);
+    me.rec = new T(cam.stream, o); me.rec.ondataavailable = e => { if (e.data.size) me.bits.push(e.data); }; me.rec.start(1000); if (me.ears) { me.ears.text = me.ears.part = ""; me.ears.t0 = performance.now(); me.ears.heard = 0; } Ears.fresh(); me.t0 = performance.now(); me.next = 1.5; S.stage = "rec"; H.show(1);
   }
   async function stop() {
-    const me = now; if (!me || S.stage !== "rec") return; me.said = Math.min(S.set.secs, (performance.now() - me.t0) / 1000); me.cut = me.said >= S.set.secs - 0.5; S.stage = "saving"; H.show();
+    const me = now; if (!me || S.stage !== "rec") return; me.said = Math.min(S.set.secs, (performance.now() - me.t0) / 1000); me.cut = me.said >= S.set.secs - 0.5; const own = S.deaf ? Ears.mine() : ""; S.stage = "saving"; H.show();
     const over = new Promise(r => { me.rec.onstop = r; }); if (me.rec.state !== "inactive") me.rec.stop();
-    if (me.words) { try { await Promise.race([Runner.caps.dictation.api.stop(), new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* already stopped */ } }
+    if (me.ears) { me.text = await Ears.stop(me.ears); if (!me.text) me.deaf = Ears.why(me.ears) || "Listening was on, but no words came back."; } else me.text = own;
     await Promise.race([over, new Promise(r => setTimeout(r, 3000))]); if (now !== me) return;
-    me.clip = { blob: new Blob(me.bits, { type: me.rec.mimeType || "video/webm" }), frames: spread(me.frames, 6), at: Date.now(), sound: !cam || !cam.video }; me.text = `${me.text} ${me.part}`.trim(); mem.take = me.clip;
+    me.clip = { blob: new Blob(me.bits, { type: me.rec.mimeType || "video/webm" }), frames: spread(me.frames, 6), at: Date.now(), sound: !cam || !cam.video }; mem.take = me.clip;
     if (S.take <= S.set.again && !S.trial) { S.stage = "take"; return H.show(1); } accept();
   }
   const spread = (l, n) => (l.length <= n ? l : Array.from({ length: n }, (_, i) => l[Math.round(i * (l.length - 1) / (n - 1))]));
@@ -114,7 +113,7 @@ window.Hire = (function () {
   /* the take he keeps: save it, then mark it */
   function accept() {
     const me = now, q = S.qs[S.i]; now = null; if (!me) return;
-    const x = { qid: q.id, t: q.t, q: q.q, pts: q.pts, said: Math.round(me.said), limit: S.set.secs, takes: S.take, text: me.text, cut: me.cut, sound: me.clip.sound || undefined, quiet: hush(me) }; x.local = measure(x); S.take = 0;
+    const x = { qid: q.id, t: q.t, q: q.q, pts: q.pts, said: Math.round(me.said), limit: S.set.secs, takes: S.take, text: me.text, deaf: me.deaf, cut: me.cut, sound: me.clip.sound || undefined, quiet: hush(me) }; x.local = measure(x); S.take = 0;
     if (S.trial) { mem["trial-0"] = me.clip; S.last = x; S.stage = "after"; return H.show(1); }
     if (!S.id) S.id = (index().n || 0) + 1;
     const d = load(S.id) || { id: S.id, at: Date.now(), firm: S.firm, role: S.role, preset: S.preset, set: S.set, items: [] }, k = d.items.length; d.items.push(x); save(d);
@@ -125,7 +124,7 @@ window.Hire = (function () {
   }
   function finish() { const id = S.id, d = id && load(id); off(); now = null; const t = S.trial; S = null; keep(); if (d) { save(d, true); if (!t) Prep.saw("video:" + (VIDEO.presets.find(p => p.name === d.firm) || { id: "other" }).id); } H.go(d && !t ? "v-" + id : "video"); }
   /* leaving in the middle: the take is lost, the question isn't */
-  function leave() { if (!S) { off(); return; } if (now) { if (now.rec && now.rec.state !== "inactive") now.rec.stop(); if (now.words) { try { Runner.caps.dictation.api.stop(); } catch (e) { /* stopped */ } } now = null; } off(); S.on = 0; if (S.trial) S = null; else if (S.stage !== "after") { S.stage = "ready"; S.take = 0; } keep(); }
+  function leave() { if (trying) { Ears.drop(trying); trying = null; } if (!S) { off(); return; } if (now) { if (now.rec && now.rec.state !== "inactive") now.rec.stop(); if (now.ears) Ears.drop(now.ears); now = null; } off(); S.on = 0; if (S.trial) S = null; else if (S.stage !== "after") { S.stage = "ready"; S.take = 0; } keep(); }
 
   /* ---------- what can be measured without Claude ---------- */
   const FILL = [["um", /\bu+m+\b/gi], ["uh", /\b(?:u+h+|er+m?)\b/gi], ["like", /(?:,\s*like\b|\blike,|\b(?:was|is|it's|just|and|so|but) like\b)/gi], ["you know", /\byou know\b/gi], ["kind of", /\b(?:kind of|kinda)\b/gi], ["sort of", /\bsort of\b/gi], ["basically", /\bbasically\b/gi], ["actually", /\bactually\b/gi], ["literally", /\bliterally\b/gi], ["I mean", /\bI mean\b/gi], ["stuff", /\bstuff\b/gi], ["I guess", /\bI guess\b/gi]];
@@ -204,7 +203,7 @@ Reply with JSON only, in this shape:
   setInterval(() => {
     if (cam && $("vlevel")) $("vlevel").style.width = Math.min(100, loud() * 420) + "%"; if (!S || !now) return; const t = (performance.now() - now.t0) / 1000;
     if (S.stage === "prep") { const l = S.set.prep - t; paint(l, S.set.prep); if (l <= 0) record(); }
-    else if (S.stage === "rec") { const l = S.set.secs - t; now.levels.push(loud()); if (t >= now.next) { now.next += Math.max(5, S.set.secs / 9); still(); } paint(l, S.set.secs); if (l <= 0) stop(); }
+    else if (S.stage === "rec") { const l = S.set.secs - t; const v = loud(); now.levels.push(v); if (now.ears) Ears.watch(now.ears, cam && cam.an ? v : undefined); if (t >= now.next) { now.next += Math.max(5, S.set.secs / 9); still(); } paint(l, S.set.secs); if (l <= 0) stop(); }
   }, 100);
   function paint(l, of) { const c = $("vclock"); if (!c) return; const s = clockText(Math.max(0, l)); if (c.textContent !== s) { c.textContent = s; c.parentElement.classList.toggle("late", l <= (of > 60 ? 15 : 10)); } $("vring").style.strokeDashoffset = 100 - 100 * Math.max(0, l) / of; }
 
@@ -228,10 +227,10 @@ Reply with JSON only, in this shape:
       ${sel("n", "Questions", [1, 2, 3, 4, 5, 6, 7, 8].map(x => [x, x]), s.n)}${sel("prep", "Time to think", [15, 30, 45, 60, 120, 180].map(x => [x, short(x)]), s.prep)}${sel("secs", "Time to answer", [60, 90, 120, 150, 180].map(x => [x, short(x)]), s.secs)}${sel("again", "Second tries", [[0, "None"], [1, "1 for each question"], [2, "2 for each question"], [3, "3 for each question"]], s.again)}${sel("tell", "Feedback", [["each", "After each answer"], ["end", "At the end, like the real one"]], form.tell)}</div>${own ? `<p><button data-act="vreset">Back to this firm's settings</button></p>` : ""}</div></details>
       <details class="qa"><summary><span>How sure are these settings?</span></summary><div class="inside"><p>${esc(p.sure)}</p>${Pages.srcList({ src: p.src })}</div></details></section>
     <section class="card"><h2>Check how you look and sound</h2><div class="vbox ${c ? "" : "off"}">${c && cam.video ? `<video id="vcam" class="me" muted autoplay playsinline aria-label="Your camera"></video>` : `<p>${Pebble.draw(c ? "happy" : "open", { prop: "phones" })}<span>${c ? "Recording sound only" : "You'll show up here"}</span></p>`}</div>
-      ${c ? `<div class="vmic">${icon("mic")}<i class="meter"><b id="vlevel"></b></i><span>Say something. The bar should move.</span></div>` : ""}${msg ? `<p class="say" role="status">${esc(msg)}</p>` : ""}
+      ${c ? `<div class="vmic">${icon("mic")}<i class="meter"><b id="vlevel"></b></i><span>Say something. The bar should move.</span></div>${trying && Ears.now === trying ? Ears.box(true) : `<p class="row"><button data-act="vhear">${icon("mic")}Check that it picks up my words</button></p>`}` : ""}${msg ? `<p class="say" role="status">${esc(msg)}</p>` : ""}
       <ul class="plain"><li>Camera at eye level, head and shoulders in view.</li><li>Light in front of you, not behind.</li><li>Look at the lens when you speak, not at yourself.</li></ul>
       ${c ? `<p class="row starts"><button class="go" data-act="vstart" data-focus>Start the interview <kbd>Enter</kbd></button><button data-act="vtrial">Try one practice question</button></p>` : `<p class="row starts"><button class="go" data-act="vcam">Turn on the camera and microphone</button></p>`}
-      <p class="tell">Your videos stay in this browser on this computer. ${Runner.caps.sample ? "To mark an answer, its words and up to six still pictures go to Claude through your own Claude account." : "Marking needs the page to be open in Claude, signed in."}${Runner.caps.dictation ? "" : " Speech to text isn't available in this window, so you'd type what you said. It works in Chrome."}</p></section></div>
+      <p class="tell">Your videos stay in this browser on this computer. ${Runner.caps.sample ? "To mark an answer, its words and up to six still pictures go to Claude through your own Claude account." : "Marking needs the page to be open in Claude, signed in."}${Runner.caps.dictation === false ? ` ${Ears.none} Your computer's own dictation can still type your words for you.` : ""}</p></section></div>
     ${past(v)}`;
   }
   function past(v) {
@@ -250,23 +249,24 @@ Reply with JSON only, in this shape:
       const last = S.i + 1 >= n, d = S.id && load(S.id), next = S.trial ? `<button class="go" data-act="vstart" data-focus>Start the real one <kbd>Enter</kbd></button><button data-act="vtrial">Another practice question</button>` : last ? `<button class="go" data-act="vfinish" data-focus>See how you did <kbd>Enter</kbd></button>` : `<button class="go" data-act="vnext" data-focus>Next question <kbd>Enter</kbd></button>`;
       return `${bar}${steps}${msg ? `<p class="say" role="status">${esc(msg)}</p>` : ""}<section class="card"><div class="top"><div><p class="mode">${esc(kindOf(q.t).name)}</p><h2>${esc(q.q)}</h2></div><p class="row">${next}</p></div>${S.trial ? body({ id: "trial" }, S.last, 0) : d ? body(d, d.items[d.items.length - 1], d.items.length - 1) : ""}</section>`;
     }
-    if (S.stage === "ready") return `${bar}${steps}<section class="card mid vready"><h2>${S.i ? `Ready for question ${S.i + 1}?` : "Ready?"}</h2>${cam ? view : ""}${facts(Object.assign({}, S.set, { n }))}<p class="lead">You'll see the question and get ${short(S.set.prep)} to think. Then it starts recording by itself. There's no pause.</p>${cam ? `<button class="go" data-act="vshow" data-focus>Show me the question <kbd>Enter</kbd></button>` : `<button class="go" data-act="vcam">Turn on the camera and microphone</button>${msg ? `<p class="say" role="status">${esc(msg)}</p>` : ""}`}</section>`;
+    if (S.stage === "ready") return `${bar}${steps}<section class="card mid vready"><h2>${S.i ? `Ready for question ${S.i + 1}?` : "Ready?"}</h2>${cam ? view : ""}${facts(Object.assign({}, S.set, { n }))}${S.deaf ? `<p class="row"><span class="tell">Listening is off, so your computer's own dictation types your words, or you type them after.</span><button class="quiet" data-act="vears">Turn it back on</button></p>` : ""}<p class="lead">You'll see the question and get ${short(S.set.prep)} to think. Then it starts recording by itself. There's no pause.</p>${cam ? `<button class="go" data-act="vshow" data-focus>Show me the question <kbd>Enter</kbd></button>` : `<button class="go" data-act="vcam">Turn on the camera and microphone</button>${msg ? `<p class="say" role="status">${esc(msg)}</p>` : ""}`}</section>`;
     if (S.stage === "take") return `${bar}${steps}<section class="card mid"><h2>Keep this answer?</h2><div class="clip" data-clip="take"></div><p class="lead">You have ${plural(S.set.again + 1 - S.take, "more try").replace("trys", "tries")}. A new one replaces this one, and you can't come back to it.</p><p class="row"><button class="go" data-act="vkeep" data-focus>Keep it <kbd>Enter</kbd></button><button data-act="vshow">Record it again</button></p></section>`;
+    if (S.stage === "mic") return `${bar}${steps}<section class="card mid vready"><h2>Checking that I can hear you</h2>${view}<p class="lead">The question and the clock start after this.</p>${Ears.box(false, "vdeaf|Carry on in this window")}</section>`;
     const ask = `<div class="ask vask"><p>${esc(q.q)}</p></div>`;
-    return `${bar}${steps}<div class="vlive"><section class="card q">${ask}<div class="vclock">${S.stage === "saving" ? `<p class="lead">Saving your answer…</p>` : `${ring()}<p><b>${rec ? "Time left to answer" : "Time to think"}</b><span>${rec ? "It stops by itself at zero." : "Recording starts by itself at zero."}</span></p>`}</div>${rec ? `<div class="vmic">${icon("mic")}<i class="meter"><b id="vlevel"></b></i><span>Your microphone</span></div><p class="row"><button class="go" data-act="vdone">I've finished</button></p>` : S.stage === "prep" ? `<p class="tell">Pick one story or one view. Decide your first line and your last line.</p><p class="row"><button class="go" data-act="vgo">Start answering now</button></p>` : ""}</section>${view}</div>`;
+    return `${bar}${steps}<div class="vlive"><section class="card q">${ask}<div class="vclock">${S.stage === "saving" ? `<p class="lead">Saving your answer…</p>` : `${ring()}<p><b>${rec ? "Time left to answer" : "Time to think"}</b><span>${rec ? "It stops by itself at zero." : "Recording starts by itself at zero."}</span></p>`}</div>${rec ? `<div class="vmic">${icon("mic")}<i class="meter"><b id="vlevel"></b></i><span>Your microphone</span></div>${S.deaf ? Ears.own() : Ears.box(false)}<p class="row"><button class="go" data-act="vdone">I've finished</button></p>` : S.stage === "prep" ? `${S.deaf ? "" : Ears.box(false)}<p class="tell">Pick one story or one view. Decide your first line and your last line.</p><p class="row"><button class="go" data-act="vgo">Start answering now</button></p>` : ""}</section>${view}</div>`;
   }
 
   /* ---------- one answer with its video, words and marks ---------- */
   const dots = s => `<span class="lv" role="img" aria-label="${s} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= s ? "on" : ""}"></i>`).join("")}</span>`;
   const chip = v => `<span class="verdict ${VERDICT[v][0]}">${icon(v === "yes" ? "check" : v === "maybe" ? "clock" : "cross")}${VERDICT[v][1]}</span>`;
-  const STATE = { marking: "Claude is marking this answer. It takes up to a minute, and you can carry on.", empty: "No words were picked up. Type what you said below, even just the main points, then mark it.", off: "Claude can't be reached from this window. Open the page in Claude, signed in, and mark it from there.", wait: "Claude is busy right now. Try again in a few minutes.", error: "Claude couldn't mark this one. Try again." };
+  const EMPTY = x => (x.deaf ? `I didn't get any words from this one. ${x.deaf} Add your main points in the box, then mark it.` : STATE.empty), STATE = { marking: "Claude is marking this answer. It takes up to a minute, and you can carry on.", empty: "No words were picked up. Type what you said in the box, even just the main points, then mark it.", off: "Claude can't be reached from this window. Open the page in Claude, signed in, and mark it from there.", wait: "Claude is busy right now. Try again in a few minutes.", error: "Claude couldn't mark this one. Try again." };
   function body(d, x, k) {
     const m = x.mark, L = x.local || {}, key = clipKey(d.id, k), trial = d.id === "trial", id = `${d.id}:${k}`, live = x.state === "marking" && working[key], st = x.state === "marking" && !live ? "error" : x.state;
     const row = ([p, n]) => { const v = (m && m[p]) || L[p]; return v ? `<li><span><b>${n}</b><small>${esc(v.note)}</small></span>${dots(v.score)}<em>${LEVEL[v.score]}</em></li>` : p === "firm" && m ? `<li><span><b>${n}</b><small>This question doesn't test it.</small></span><span></span><em></em></li>` : ""; }, nu = m && m.competency, rows = (nu ? PARTS.filter(([p]) => SCORED.includes(p)) : PARTS).map(row).join(""), coach = nu ? PARTS.filter(([p]) => !SCORED.includes(p)).map(row).join("") : "";
     const LOOK = { eyes: "Eye contact", framing: "Framing", light: "Lighting", energy: "Energy" };
     return `<div class="vans"><div class="stack"><div class="clip" data-clip="${key}"></div>${trial ? "" : `<p class="row clipbar" hidden><button class="quiet" data-act="vsave" data-v="${id}">${icon("save")}Save a copy</button>${sure === id ? `<button data-act="vdel" data-v="${id}">Yes, delete it</button><button class="quiet" data-act="vno">Keep it</button>` : `<button class="quiet" data-act="vask" data-v="${id}">${icon("bin")}Delete video</button>`}</p>`}
-      <div class="vsaid"><label for="vt-${k}">What you said</label><textarea id="vt-${k}" rows="7" data-said="${id}" placeholder="Type the main points of what you said.">${esc(x.text)}</textarea>${trial ? "" : `<p class="row"><button data-act="vmark" data-v="${id}" ${live ? "disabled" : ""}>${m ? "Mark it again" : "Mark this answer"}</button><span class="tell">Fix anything it misheard first.</span></p>`}</div></div>
-      <div class="stack">${m ? `<div class="vver">${chip(m.decision)}<p>${esc(m.reason)}</p></div>` : trial ? `<p class="tell">Practice answers aren't marked. Watch it back, then start the real one.</p>` : `<p class="say" role="status">${live ? `<i class="spin"></i>` : ""}${STATE[live ? "marking" : st] || STATE.error}</p>`}
+      <div class="vsaid"><label for="vt-${k}">What you said</label><textarea id="vt-${k}" rows="7" data-said="${id}" placeholder="Type the main points of what you said.">${esc(x.text)}</textarea>${Ears.mic("vt-" + k)}${trial ? "" : `<p class="row"><button data-act="vmark" data-v="${id}" ${live ? "disabled" : ""}>${m ? "Mark it again" : "Mark this answer"}</button><span class="tell">Fix anything it misheard first.</span></p>`}</div></div>
+      <div class="stack">${m ? `<div class="vver">${chip(m.decision)}<p>${esc(m.reason)}</p></div>` : trial ? `${x.deaf ? `<p class="say" role="status">${esc(EMPTY(x)).replace(" Add your main points in the box, then mark it.", "")}</p>` : ""}<p class="tell">Practice answers aren't marked. Watch it back, then start the real one.</p>` : `<p class="say" role="status">${live ? `<i class="spin"></i>` : ""}${st === "empty" ? esc(EMPTY(x)) : STATE[live ? "marking" : st] || STATE.error}</p>`}
       ${rows ? `${nu ? `<h3>Scored, as HireVue does</h3><p class="tell">From your words only. Video, voice and filler words don't count.</p>` : ""}<ul class="rubric">${rows}</ul>` : ""}${coach ? `<details class="qa"><summary><span>Coaching notes, not part of the score</span></summary><div class="inside"><ul class="rubric">${coach}</ul></div></details>` : ""}
       ${m && m.worked.length ? `<div><h3>What worked</h3><ul class="plain">${m.worked.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}${m && m.fix.length ? `<div><h3>What to fix</h3><ol class="plain fixes">${m.fix.map(t => `<li>${esc(t)}</li>`).join("")}</ol></div>` : ""}
       ${m && m.look ? `<div><h3>How you came across on camera</h3><dl class="vlook">${Object.entries(m.look).map(([a, t]) => `<div><dt>${LOOK[a]}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl><p class="tell">From a few still pictures. HireVue says that its own scoring only uses your words.</p></div>` : ""}</div></div>
@@ -303,7 +303,7 @@ Reply with JSON only, in this shape:
   }
   const at = v => { const [id, k] = v.split(":"); return [+id, +k]; };
   const act = {
-    async vcam() { if (await camera()) H.show(); }, vstart: () => begin(0), vtrial: () => begin(1), vshow: ask, vgo: record, vdone: stop, vkeep: accept,
+    async vcam() { if (await camera()) H.show(); }, vstart: () => begin(0), vtrial: () => begin(1), vshow: ask, vdeaf() { S.deaf = 1; if (now && now.ears) { Ears.drop(now.ears); now.ears = null; } think(); }, vears() { S.deaf = 0; H.show(); }, vhear() { trying = Ears.start(); H.show(); }, vgo: record, vdone: stop, vkeep: accept,
     vnext() { S.i++; S.stage = "ready"; S.take = 0; msg = ""; H.show(1); }, vfinish: finish, vend: finish, vleave() { leave(); H.go("video", 1); }, vcarry() { S.on = 1; msg = ""; H.show(1); }, vdrop() { S = null; keep(); H.show(); },
     vreset() { Object.assign(form, { n: 0, prep: 0, secs: 0, again: -1 }); keep(); H.show(); }, vask(v) { sure = v; H.show(); }, vno() { sure = ""; H.show(); },
     vmark(v) { const [id, k] = at(v), t = document.querySelector(`[data-said="${v}"]`), d = load(id); if (!d) return; const x = d.items[k]; x.text = t ? t.value.trim() : x.text; x.local = measure(x); save(d); mark(id, k); },

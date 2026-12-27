@@ -21,7 +21,8 @@ window.TOPICS = K => {
       chance("linear", "Add up averages, even when things are linked"), chance("race", "Ignore the rolls that settle nothing"), chance("turns", "Two players, first to hit wins"), chance("states", "Two heads in a row, and patterns"), chance("ruin", "Start with some money, win it all or lose it"),
       ex("spread", "Variance and standard deviation", "How far results land from the average", "chance2", ["Spread"], 120), ex("normal", "The normal curve", "68, 95, 99.7, and long runs of luck", "chance2", ["Normal"], 120), ex("linked", "Correlation and regression", "How two things move together", "chance2", ["Linked"], 120), ex("kelly", "How much to bet", "Bet sizing and the Kelly rule", "chance2", ["Sizing"], 120), ex("cond", "New information", "What changes once you're told something", "chance2", ["Information"], 150),
       puzzle("points", "Random points and seating", "Sticks, meeting times and round tables", ["Random points", "Seating"]), puzzle("walks", "Walks, series and expected values", "SIG style, several steps", ["Random walks", "Series", "Expected value", "Work backwards"]), puzzle("facts", "Number puzzles", "Clocks, remainders, rates and speed", ["Number facts", "Rates", "Speed", "Counting", "Logic", "Weighing"]),
-      ex("brain", "Brainteasers", "Eggs, doors, lockers and scales", "chance2", ["Brainteaser"], 240)
+      ex("brain", "Brainteasers", "Eggs, doors, lockers and scales", "chance2", ["Brainteaser"], 240),
+      ex("games", "Strategy games", "Find the winning move by working backwards", "chance2", ["Strategy games"], 180), ex("odd", "Surprising chances", "Shared birthdays, full sets and mixed-up phones", "chance2", ["Surprising chances"], 180), ex("cut", "Shapes and cutting", "Painted cubes, pizza cuts and fence posts", "chance2", ["Shapes and cutting"], 120), ex("tricks", "Number tricks", "Average speed, last digits and shrinking fruit", "chance2", ["Number tricks"], 120)
     ], { tests: ["odds", "sig", "imchr", "janest"] }),
     topic("trading", M, "pe", "trading", "Trading and markets", "Prices, making a market, options, bonds and currencies.", [
       chance("market", "Fair value first, then buy or sell"), make("books", "Order books", "Spot the sure profit across exchanges", "trading", ["Same share, three exchanges", "Fund against its shares"], 26, (g, n) => Make.books(g, n)),
@@ -95,6 +96,7 @@ window.TOPICS = K => {
       mine("pandas", "Reading pandas", "What does this line give back?", "py", ["pandas"], 72, DATA.code), mine("py", "Reading Python and R", "Follow the code in your head", "py", ["Python", "R"], 72, DATA.code)
     ], { tests: ["dashtest", "dacase", "dalong", "pytest"] }),
     topic("code", D, "pe", "code", "Coding in Python", "Problems that run in the page, plus quick theory.", [
+      code("warm", "Warm-ups", "Tiny ones that use one idea each", Steps.ORDER),
       code("loops", "Loops and counting", "Sums, counts and neighbours", ["sum_evens", "count_vowels", "up_days", "biggest_drop", "count_above_average", "fizzBuzz", "running_total", "expected_value"]),
       code("record", "Keeping a record", "Best so far, streaks and moving averages", ["max_profit", "longest_streak", "longest_run", "second_largest", "worst_fall", "moving_average", "best_spread"]),
       code("dict", "Dictionaries and tallies", "Count things by name", ["most_common", "positions", "last_prices", "busiest_ticker"]),

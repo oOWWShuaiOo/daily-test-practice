@@ -6,10 +6,10 @@ window.Kinds = (function () {
   const TFC = { T: "True", F: "False", C: "Cannot say" }, fig = s => Make.fig(s), sym = (s, f) => fig([[s, 50, 50, 32, f === undefined ? 1 : f, 0]]);
   const num = v => String(Math.round(v * 100) / 100).replace("-", "−");
 
-  /* a typed number: 12, 12.5, 5/12, 42%, $1.2m, 2.4x all work */
+  /* a typed number: 12, 12.5, 5/12, 42%, $1.2m, 2.4x and 450 km all work */
   function numbers(text) {
-    let s = String(text || "").trim().replace(/^about /i, ""), k = 1;
-    const unit = s.match(/(x|times|years?|points?|pts|people|bn|b|m|k)\.?$/i);
+    let s = String(text || "").trim().replace(/^(about|day) /i, ""), k = 1;
+    const unit = s.match(/(x|times|years?|points?|pts|people|km\/h|km|kg|cm|metres?|hours?|minutes?|mins?|seconds?|secs?|days?|cents?|degrees?|°|bn|b|m|k)\.?$/i);
     if (unit && !/%$/.test(s)) { s = s.slice(0, unit.index); k = { k: 1e3, m: 1e6, bn: 1e9, b: 1e9 }[unit[1].toLowerCase()] || 1; }
     const v = Gen.parseAnswer(s); return Number.isFinite(v) ? (k === 1 ? [v] : [v, v * k]) : [];
   }
@@ -66,7 +66,7 @@ window.Kinds = (function () {
       }).join("")}</div>`;
     },
     write(q, a, show) {
-      return `${q.val !== undefined ? `<div class="type"><label for="ans">Your number</label>${CodeKeys.digits("ans", `<input id="ans" data-in="draft" ${show.focus ? "data-focus" : ""} ${show.open ? "" : "disabled"} autocomplete="off" value="${esc(a.draft || "")}">`, !!show.open)}</div>` : ""}<label for="said">${q.speak ? "What you say, or your main points" : q.val !== undefined ? "How you got there" : "Your answer"}</label><textarea id="said" data-in="text" rows="${q.rows || 6}" ${show.open ? "" : "disabled"}>${esc(a.text || "")}</textarea>${q.speak && show.open ? `<p class="row"><button type="button" data-act="say">${a.saying ? "Stop" : "Speak it: 60 seconds"}</button><span id="saying" class="tell">${a.saying ? "" : "Say it out loud as if you're on camera."}</span></p>` : ""}`;
+      return `${q.val !== undefined ? `<div class="type"><label for="ans">Your number</label>${CodeKeys.digits("ans", `<input id="ans" data-in="draft" ${show.focus ? "data-focus" : ""} ${show.open ? "" : "disabled"} autocomplete="off" value="${esc(a.draft || "")}">`, !!show.open)}</div>` : ""}<label for="said">${q.speak ? "What you say, or your main points" : q.val !== undefined ? "How you got there" : "Your answer"}</label><textarea id="said" data-in="text" rows="${q.rows || 6}" ${show.open ? "" : "disabled"}>${esc(a.text || "")}</textarea>${q.speak && show.open ? `<p class="row"><button type="button" data-act="say">${a.saying ? "Stop" : "Speak it: 60 seconds"}</button><span id="saying" class="tell">${a.saying ? "" : "Say it out loud as if you're on camera."}</span></p>${a.saying ? Ears.box(false) : ""}` : ""}`;
     },
     sjt(q, a, show) {
       return `<ul class="sjt">${q.o.map((o, i) => `<li><p>${esc(o)}</p><div>${["best", "worst"].map(k => `<button data-act="${k}" data-v="${i}" aria-pressed="${a[k] === i}" ${show.open ? "" : "disabled"} class="${show.reveal ? (i === q[k] ? "right" : a[k] === i ? "wrong" : "") : a[k] === i ? "sel" : ""}">${k === "best" ? "Best" : "Worst"}</button>`).join("")}</div></li>`).join("")}</ul>`;

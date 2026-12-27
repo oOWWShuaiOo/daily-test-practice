@@ -158,8 +158,9 @@ window.Pages = (function () {
     ${t.drill === "code" ? problems() : ""}`;
   }
   function problems() {
-    const s = Store.get("code").solved || {}, L = [...new Set(PROBLEMS.map(p => p.level))];
-    return `<section class="card"><h2>All problems</h2><p>${Object.keys(s).length} of ${PROBLEMS.length} solved. Pick any one.</p>${L.map(v => `<h3>${{ Parsing: "Taking text apart", Classic: "Interview classics" }[v] || v}</h3><p class="chips">${CODE_ORDER.map(id => Runner.problem(id)).filter(p => p.level === v).map(p => `<button class="chip ${s[p.id] ? "did" : ""}" data-act="problem" data-v="${p.id}">${s[p.id] ? icon("check") : ""}${esc(p.title)}</button>`).join("")}</p>`).join("")}</section>`;
+    const s = Store.get("code").solved || {}, L = ["Easy", "Medium", "Parsing", "Classic"], chip = p => `<button class="chip ${s[p.id] ? "did" : ""}" data-act="problem" data-v="${p.id}">${s[p.id] ? icon("check") : ""}${esc(p.title)}${Steps.flagged(p.id) ? `<span class="flagc" role="img" aria-label="Flagged">${icon("flag")}</span>` : ""}</button>`, all = CODE_ORDER.map(id => Runner.problem(id));
+    return `${Steps.card()}<section class="card"><h2>All problems</h2><p>${CODE_ORDER.filter(id => s[id]).length} of ${CODE_ORDER.length} solved. Pick any one. If you can't do it, flag it, and open the easier ones that lead up to it.</p>${L.map(v => `<h3>${{ Parsing: "Taking text apart", Classic: "Interview classics" }[v] || v}</h3><p class="chips">${all.filter(p => p.level === v).map(chip).join("")}</p>`).join("")}
+      <details class="qa warmlist"><summary><span>Warm-ups: one small idea each</span><em>${Steps.ORDER.filter(id => s[id]).length} of ${Steps.ORDER.length} solved</em></summary><div class="inside"><p class="tell">These are the pieces that the bigger ones are built from. The app picks the right ones for you when you're stuck.</p><p class="chips">${Steps.WARM.map(chip).join("")}</p></div></details></section>`;
   }
 
   /* ---------- results ---------- */
@@ -200,8 +201,8 @@ window.Pages = (function () {
   const none = (t, h, b) => `<section class="card mid">${Pebble.draw("think", { prop: "cap" })}<p class="lead">${t}</p><a class="btn go" href="#${h}">${b}</a></section>`;
   function Attempts(l) {
     l = l.filter(a => !a.in); if (!l.length) return none("Nothing here yet. Take a test and your score, your answers and the working are kept here.", "tests", "Pick a test");
-    const solved = Object.keys(Store.get("code").solved || {}).length;
-    return `<section class="card"><div class="top"><h2>Every attempt</h2><p>${plural(l.length, "attempt")}. Full answers are kept for the last ${Runner.SLOTS}.${solved ? ` ${solved} of ${PROBLEMS.length} Python problems solved.` : ""}</p></div>${attemptRows(l.slice().reverse().slice(0, seen.all ? 500 : 40))}${l.length > 40 && !seen.all ? `<p><button data-act="allruns">Show all ${l.length}</button></p>` : ""}</section>`;
+    const did = Store.get("code").solved || {}, solved = CODE_ORDER.filter(id => did[id]).length;
+    return `<section class="card"><div class="top"><h2>Every attempt</h2><p>${plural(l.length, "attempt")}. Full answers are kept for the last ${Runner.SLOTS}.${solved ? ` ${solved} of ${CODE_ORDER.length} Python problems solved.` : ""}</p></div>${attemptRows(l.slice().reverse().slice(0, seen.all ? 500 : 40))}${l.length > 40 && !seen.all ? `<p><button data-act="allruns">Show all ${l.length}</button></p>` : ""}</section>`;
   }
   function Weak() {
     const T = Study.topics(), w = Runner.weak(); if (!T.length) return none("Answer a few questions and each kind shows up here, weakest first.", "tests", "Pick a test");
@@ -231,6 +232,7 @@ window.Pages = (function () {
     const by = {}; all.forEach(([, x]) => { by[x.stat] = (by[x.stat] || 0) + 1; });
     return `${crumbs([["Review"]])}<header class="page"><h1>Review</h1><p class="lead">A question you get wrong comes back the next day, then after 3, 7 and 16 days. Get it right each time and it leaves the list.</p></header>
     ${lookout(`<p class="mode">Today</p><h2>${due.length ? `${plural(due.length, "question")} to review` : all.length ? "Nothing due today" : "Your list is empty"}</h2><p>${due.length ? due.length > 15 ? "You'll do 15 at a time." : `About ${Math.max(1, Math.round(due.length * 1.2))} minute${due.length > 1 ? "s" : ""}.` : all.length ? `The next ones come back ${when2(all[0][1].due)}.` : "Questions you get wrong will land here by themselves."}</p><p class="row">${due.length ? `<button class="go" data-act="review">${park ? "Continue" : "Start the review"} <kbd>Enter</kbd></button>` : all.length ? "" : `<a class="btn go" href="#tests">Pick a test</a>`}${all.length ? `<button data-act="retryall">Practise ${all.length > 20 ? "20 of them" : `all ${all.length}`} now</button>` : ""}</p>`, due.length ? "think" : "happy", due.length ? { prop: "glasses" } : { up: 1 })}
+    ${Steps.card()}
     ${all.length ? `<div class="home even"><section class="card"><h2>Coming up</h2><ol class="ahead">${days.map(([d, n], i) => `<li title="${shortDate(d)}: ${n}"><em>${n || ""}</em><i style="height:${n / max * 72}px"></i><span>${i ? shortDate(d).slice(0, 3) : "Now"}</span></li>`).join("")}</ol></section>
     <section class="card"><h2>What's on the list</h2><ul class="weakbars">${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([b, n]) => `<li><span>${statName(b)}</span><i class="meter"><b style="width:${n / all.length * 100}%"></b></i><em>${n}</em></li>`).join("")}</ul>${done ? `<p class="tell">${plural(done, "question")} learned and off the list.</p>` : ""}</section></div>` : ""}`;
   }
@@ -265,8 +267,13 @@ window.Pages = (function () {
     ${qs ? `<section class="review"><div class="top"><h2>Every question</h2><p class="chips" role="group" aria-label="Show">${[["", "All"], ["miss", `To fix (${miss})`], ["flag", `Flagged (${flags})`]].map(([v, x]) => `<button class="chip ${only === v ? "on" : ""}" data-act="only" data-v="${v}" aria-pressed="${only === v}">${x}</button>`).join("")}</p></div>${parts.map(p => (p.qs ? `${parts.length > 1 ? `<h3>${esc(p.name)}</h3>` : ""}${p.exs ? `<details class="qa"><summary><span>The case pack</span></summary>${exhibits(p.exs)}</details>` : ""}${p.qs.map((q, i) => (met(q, p.ans[i]) || p.ans[i].flag ? reviewQ(p, q, p.ans[i], i) : "")).join("")}` : "")).join("")}</section>` : ""}
     ${parts.filter(p => p.res && p.res.notes && p.res.notes.length).map(p => `<section class="card"><h2>How it went</h2><ul class="plain">${p.res.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></section>`).join("")}
     ${parts.some(p => p.kind === "talk") ? `<section class="card"><h2>What you said</h2>${parts.filter(p => p.kind === "talk").map(p => talkCard(p).replace("<details", "<details open")).join("")}</section>` : ""}
-    ${parts.filter(p => p.kind === "code").map(p => { const x = Runner.problem(p.id); return `<section class="card"><h2>${esc(x.title)}</h2><h3>Your code</h3><pre>${esc(p.text || "")}</pre><details class="qa"><summary><span>One way to do it</span></summary><pre>${esc(x.solution)}</pre></details></section>`; }).join("")}
+    ${parts.filter(p => p.kind === "code").map(p => { const x = Runner.problem(p.id); return `<section class="card"><h2>${esc(x.title)}</h2><h3>Your code</h3><pre>${esc(p.text || "")}</pre><details class="qa"><summary><span>One way to do it</span></summary><pre>${esc(x.solution)}</pre></details>${codeNext(x)}</section>`; }).join("")}
     ${has ? "" : `<section class="card"><p>Only the score is left for this one. The app keeps every answer for your last ${Runner.SLOTS} attempts.</p></section>`}`;
+  }
+  /* a Python problem that didn't come out: flag it, and what to do first */
+  function codeNext(x) {
+    const flag = `<p class="row"><button data-act="flagit" data-v="${x.id}" aria-pressed="${Steps.flagged(x.id)}">${icon("flag")}${Steps.flagged(x.id) ? "Flagged. Take it off" : "Flag it to come back to"}</button></p>`; if (Steps.solved(x.id) && !Steps.flagged(x.id)) return flag;
+    return `${Steps.of(x.id).length ? `<h3>Easier ones that lead up to it</h3>${Steps.rows(x.id, "stepfrom")}` : ""}${flag}`;
   }
   function kindsTable(parts, met) {
     const m = {}; parts.forEach(p => (p.qs || []).forEach((q, i) => { if (q.k === "sjt" || !met(q, p.ans[i])) return; const n = Runner.typeName(q.stat || p.stat, q.type), x = m[n] || (m[n] = [0, 0]); x[1]++; if (p.ans[i].ok) x[0]++; })); const l = Object.entries(m).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]); if (l.length < 2) return "";

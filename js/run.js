@@ -23,7 +23,7 @@ window.Runner = (function () {
   /* ---------- starting, leaving, coming back ---------- */
   function park() { if (R.run) { const P = part(); if (P) calm(P); R.last = keyOf(R.run); delete R.run.sure; R.parked[R.last] = R.run; } stopLive(); R.run = null; keep(); }
   /* a clock that was tied to this moment can't be picked up later */
-  function calm(P) { if (P.stage === "play") P.stage = P.kind === "game" ? "how" : "ready"; if (P.stage === "speak") P.stage = "prep"; P.prepAt = P.spent; P.ans.forEach(a => { if (a) delete a.saying; }); }
+  function calm(P) { if (P.stage === "play") P.stage = P.kind === "game" ? "how" : "ready"; if (P.stage === "speak" || P.stage === "mic") P.stage = "prep"; P.prepAt = P.spent; P.ans.forEach(a => { if (a) delete a.saying; }); }
   function start(id, mode, opt) {
     opt = opt || {}; if (!testOf(id)) return;
     park(); const key = keyOf({ test: id, mode, block: opt.block }); let old = R.parked[key]; if (old && mode === "daily" && old.date !== today()) old = null;
@@ -51,7 +51,7 @@ window.Runner = (function () {
       if (P.sqlpad || P.qs.some(q => q.k === "sql" || q.pad)) needSql(P);
     }
     if (P.kind === "sprint") { P.stage = "ready"; P.done = []; P.count = r.opt.rounds || P.rounds || 1; P.level = r.opt.level || Store.get("prefs").level || "std"; P.op = r.opt.op || ""; P.len = +r.opt.len || 120; }
-    if (P.kind === "code") { P.id = s.id || r.opt.id || pickProblem(s.pool, r.opt.redo, r.date, r.parts.map(x => x.id)); P.tries = 0; if (r.opt.redo) P.text = problem(P.id).starter; }
+    if (P.kind === "code") { P.id = s.id || r.opt.id || pickProblem(s.pool, r.opt.redo, r.date, r.parts.map(x => x.id)); P.tries = 0; if (r.opt.trail) P.trail = r.opt.trail.slice(); if (r.opt.redo) P.text = problem(P.id).starter; }
     if (P.kind === "talk") { P.id = pickTalk(s.only || r.opt.only, r.parts.map(x => x.id)); P.stage = r.p && r.parts[r.p - 1].kind === "talk" ? "prep" : "ready"; P.film = r.p ? r.parts[r.p - 1].film : true; P.notes = ""; P.text = ""; P.ticks = []; P.said = 0; }
     if (P.kind === "game") P.stage = "how";
     if (P.kind === "case") P.id = Plan.caseNo(r.date) % CASES.length;
@@ -101,7 +101,8 @@ window.Runner = (function () {
     paintClock();
     if (live && live.kind === "sprint" && now >= live.end) return sprintEnd();
     if (live && live.kind === "talk" && live.start && P.stage === "speak" && now - live.start >= 120000) return stopSpeak();
-    if (live && live.kind === "say") { const l = 60 - (now - live.start) / 1000; if (l <= 0) return act.say(); if ($("saying")) $("saying").textContent = `${clockText(l)} left`; }
+    if (live && live.ears && live.start) Ears.watch(live.ears, live.level ? live.level() : undefined);
+    if (live && live.kind === "say" && live.start) { const l = 60 - (now - live.start) / 1000; if (l <= 0) return act.say(); if ($("saying")) $("saying").textContent = `${clockText(l)} left`; }
     if (hard && P.kind === "set") { if (P.per ? P.qspent >= limitFor(P) && P.stage === "go" : P.spent >= P.secs) return P.per ? step(true) : endPart(); }
     if (hard && P.kind === "code" && P.spent >= P.secs) return act.codestop();
     if ((since += dt) > 5) { since = 0; keep(); }
@@ -182,7 +183,7 @@ window.Runner = (function () {
       o.qs = P.qs.slice(0, n).map(q => { const c = Object.assign({}, q); if (c.ex) { c.x = [].concat(c.ex).map(at); delete c.ex; } if (c.exs) { c.x = c.exs.map(at); delete c.exs; } return c; });
       o.ans = o.qs.map((_, i) => { const a = Object.assign({}, P.ans[i] || {}); ["bad", "gone", "saying", "sel", "help"].forEach(k => delete a[k]); if (a.out) delete a.out; if (a.t) a.t = Math.round(a.t * 10) / 10; return a; }); o.pool = pool.map(s => JSON.parse(s));
     }
-    ["done", "id", "text", "said", "reply", "ticks", "notes", "level"].forEach(k => { if (P[k] !== undefined && P.kind !== "set") o[k] = P[k]; });
+    ["done", "id", "text", "said", "deaf", "reply", "ticks", "notes", "level"].forEach(k => { if (P[k] !== undefined && P.kind !== "set") o[k] = P[k]; });
     return JSON.parse(JSON.stringify(o));
   }
   const addUp = l => { const x = l.filter(o => o.tq).reduce((o, y) => ({ n: o.n + y.tq.n, t: o.t + y.tq.t, lim: o.lim + y.tq.lim }), { n: 0, t: 0, lim: 0 }); return x.n ? { n: x.n, t: Math.round(x.t * 10) / 10, lim: Math.round(x.lim * 10) / 10 } : undefined; };
@@ -295,18 +296,40 @@ window.Runner = (function () {
   }
 
   /* ---------- coding ---------- */
-  const problem = id => PROBLEMS.find(p => p.id === id) || PROBLEMS.find(p => p.was === id), nextProblem = () => { const s = Store.get("code").solved || {}; return CODE_ORDER.find(id => !s[id]) || CODE_ORDER[Math.floor(rng() * CODE_ORDER.length)]; };
+  const problem = id => PROBLEMS.find(p => p.id === id) || PROBLEMS.find(p => p.was === id), nextProblem = () => { const s = Store.get("code").solved || {}, back = Steps.ready(); return back ? back.id : CODE_ORDER.find(id => !s[id] && !Steps.flagged(id)) || CODE_ORDER.find(id => !s[id]) || CODE_ORDER[Math.floor(rng() * CODE_ORDER.length)]; };
   function pickProblem(pool, redo, date, used) {
-    if (pool) { const s = Store.get("code").solved || {}, l = Gen.kit(rng).shuffle(PROBLEMS.filter(p => (pool === "easy" ? !/Parsing|Classic/.test(p.level) : p.level === "Parsing") && !used.includes(p.id))); return (l.find(p => !s[p.id]) || l[0]).id; }
+    if (pool) { const s = Store.get("code").solved || {}, l = Gen.kit(rng).shuffle(PROBLEMS.filter(p => (pool === "easy" ? !/Parsing|Classic|Warm-up/.test(p.level) : p.level === "Parsing") && !used.includes(p.id))); return (l.find(p => !s[p.id]) || l[0]).id; }
     if (redo) { const mon = UI.addDays(date, -((UI.fromIso(date).getDay() + 6) % 7)), done = Store.days().filter(d => d.date >= mon && d.date < date && d.blocks && d.blocks.code && d.blocks.code.id).map(d => d.blocks.code); done.sort((a, b) => (a.right - b.right) || (b.tries - a.tries)); if (done.length) return done[0].id; }
     return nextProblem();
   }
+  /* a flag, for any problem you want to come back to */
+  const flagBtn = id => { const on = Steps.flagged(id); return `<button data-act="codeflag" class="flagb" aria-pressed="${on}" title="${on ? "Take the flag off" : "Flag this one to come back to"}" aria-label="${on ? "Flagged. Take the flag off" : "Flag this one to come back to"}">${icon("flag")}</button>`; };
+  const ordered = id => (Steps.ORDER.includes(id) ? Steps.ORDER : CODE_ORDER);
+  /* the easier ones that lead up to a problem, in order */
+  function stuck(P, p) {
+    const l = Steps.of(p.id), on = Steps.flagged(p.id), open = on || (P.tries > 1 && !P.solved) || P.lead;
+    if (!l.length) return open ? `<div class="hint"><b>This is one of the smallest ones</b><p>Read the hint first. If it still won't come, press Show an answer, clear your code and write it again without looking.</p></div>` : "";
+    const n = l.filter(x => x.done).length;
+    return `<details class="qa lead" ${open ? "open" : ""}><summary><span>Can't do it yet? Easier ones first</span><em>${n ? `${n} of ${l.length} done` : `${l.length} to try`}</em></summary><div class="inside">${Steps.rows(p.id, "codestep")}${n === l.length ? `<p class="tell">You've done all of them, so you have every piece you need. Try this one again.</p>` : ""}</div></details>`;
+  }
+  /* under the check: where to go after getting it right, or what to try first after two misses */
+  function solvedNow(P, p) {
+    const fin = main => `<button class="${main ? "go" : "quiet"}" data-act="codestop">${real() ? "Hand it in" : "Finish"}</button>`, off = Steps.flagged(p.id) && !real() ? `<p class="flagask">You flagged this one. <button data-act="codeflag">Take the flag off</button></p>` : ""; Steps.got(p.id);
+    const up = !real() && P.trail && P.trail.length ? problem(P.trail[P.trail.length - 1]) : null; if (!up) return fin(1) + off;
+    const n = Steps.next(up.id); return `<p class="row">${n && n.id !== p.id ? `<button class="go" data-act="codenext" data-v="${n.id}">Next easier one: ${esc(n.title)}</button><button data-act="codeback">Back to ${esc(up.title)}</button>` : `<button class="go" data-act="codeback">Now try ${esc(up.title)} again</button>`}${fin()}</p>${off}`;
+  }
+  function stuckNow(P, p) {
+    if (P.tries < 2) return ""; const x = Steps.of(p.id).find(s => !s.done), flag = Steps.flagged(p.id) ? "" : `<button data-act="codeflag">${icon("flag")}Flag it for later</button>`; if (!x) return flag ? `<p class="flagask">${flag}</p>` : "";
+    return `<div class="hint"><p><b>Stuck? Try “${esc(x.p.title)}” first.</b> It's one piece of this one: ${esc(x.why[0].toLowerCase() + x.why.slice(1))}.</p><div class="row"><button data-act="codestep" data-v="${x.p.id}">Open it</button>${flag ? `<span class="flagask">${flag}</span>` : ""}</div></div>`;
+  }
+  /* move this page to another problem, and keep the code typed so far */
+  function turnTo(P, id) { if ($("code")) saveCode(P.id, $("code").value); Object.assign(P, { id, text: undefined, shown: "", out: "", tries: 0, solved: false, good: 0, lead: 0 }); keep(); }
   const pyShow = v => (v === true ? "True" : v === false ? "False" : v === null ? "None" : Array.isArray(v) ? `[${v.map(pyShow).join(", ")}]` : typeof v === "object" ? `{${Object.entries(v).map(([k, x]) => `"${k}": ${pyShow(x)}`).join(", ")}}` : typeof v === "string" ? JSON.stringify(v) : Number.isInteger(v) ? String(v) : String(Math.round(v * 1e6) / 1e6));
   function Code(P) {
-    const p = problem(P.id), prac = !real(), codes = Store.get("code").codes || {}, text = P.text !== undefined ? P.text : (prac && codes[p.id]) || p.starter; P.text = text;
-    return `<div class="two even"><div class="side"><section class="card"><p class="count"><span>${p.level}${prac ? `, problem ${CODE_ORDER.indexOf(p.id) + 1} of ${CODE_ORDER.length}` : ""}</span></p>${prac ? `<div class="phead"><h2>${esc(p.title)}</h2><button data-act="codego" data-v="-1" aria-label="Previous problem" title="Previous problem">${icon("left")}</button><button data-act="codego" data-v="1" aria-label="Next problem" title="Next problem">${icon("right")}</button></div>` : `<h2>${esc(p.title)}</h2>`}${p.desc}<div class="egs">${p.tests.slice(0, 2).map(t => `<p><code>${esc(`${p.fn}(${t.args.map(pyShow).join(", ")})`)}</code> ${p.mode === "print" ? `prints <code>${esc(t.expected.replace(/\n/g, ", "))}</code>` : `gives <code>${esc(pyShow(t.expected))}</code>`}</p>`).join("")}</div>
+    const p = problem(P.id), prac = !real(), order = ordered(p.id), up = prac && P.trail && P.trail.length ? problem(P.trail[P.trail.length - 1]) : null, codes = Store.get("code").codes || {}, text = P.text !== undefined ? P.text : (prac && codes[p.id]) || p.starter; P.text = text;
+    return `<div class="two even"><div class="side"><section class="card">${up ? `<p class="upto"><button class="quiet" data-act="codeback">${icon("left")}Back to ${esc(up.title)}</button></p>` : ""}<p class="count"><span>${p.level}${prac ? `, ${order === Steps.ORDER ? "number" : "problem"} ${order.indexOf(p.id) + 1} of ${order.length}` : ""}</span></p>${prac ? `<div class="phead"><h2>${esc(p.title)}</h2>${flagBtn(p.id)}<button data-act="codego" data-v="-1" aria-label="Previous problem" title="Previous problem">${icon("left")}</button><button data-act="codego" data-v="1" aria-label="Next problem" title="Next problem">${icon("right")}</button></div>` : `<div class="phead"><h2>${esc(p.title)}</h2>${flagBtn(p.id)}</div>`}${p.desc}<div class="egs">${p.tests.slice(0, 2).map(t => `<p><code>${esc(`${p.fn}(${t.args.map(pyShow).join(", ")})`)}</code> ${p.mode === "print" ? `prints <code>${esc(t.expected.replace(/\n/g, ", "))}</code>` : `gives <code>${esc(pyShow(t.expected))}</code>`}</p>`).join("")}</div>
       ${P.shown === "hint" ? `<div class="hint"><b>${esc(p.pattern)}</b><div>${p.hint}</div></div>` : P.shown === "answer" ? `<div class="hint"><p>One way to do it. Read it, clear yours, then write it again without looking.</p><pre>${esc(p.solution)}</pre></div>` : ""}
-      ${prac ? `<p class="row"><button data-act="codehint">${P.shown === "hint" ? "Hide hint" : "Hint"}</button><button data-act="codeanswer">${P.shown === "answer" ? "Hide answer" : "Show an answer"}</button><button class="quiet" data-act="codeknown">I've done this one, next please</button></p>` : `<p class="tell">Hints are off in the timed test.</p>`}</section></div>
+      ${prac ? `${stuck(P, p)}<p class="row"><button data-act="codehint">${P.shown === "hint" ? "Hide hint" : "Hint"}</button><button data-act="codeanswer">${P.shown === "answer" ? "Hide answer" : "Show an answer"}</button><button class="quiet" data-act="codeknown">I've done this one, next please</button></p>` : `<p class="tell">Hints are off in the timed test.</p>`}</section></div>
       <section class="card edit"><label for="code">Your code</label><div class="pad"><pre id="gut" aria-hidden="true"></pre><textarea id="code" class="mono" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off">${esc(text)}</textarea></div>${CodeKeys.html("code")}
       <p class="row"><button class="go" data-act="check" id="check" disabled>Getting Python ready…</button><button data-act="try" id="try" disabled>Run it</button><button class="quiet" data-act="wipe">Start over</button><button class="quiet" data-act="codestop">${real() ? "Hand it in" : "Finish"}</button></p><div id="out" aria-live="polite">${P.out || ""}</div>${prac ? helper("Ask Claude for a hint", "What are you stuck on? (optional)") : ""}</section></div>`;
   }
@@ -340,38 +363,42 @@ window.Runner = (function () {
     if (P.stage === "ready") return `<section class="card mid"><p class="lead">You get 30 seconds to think, then up to 2 minutes to speak, like a recorded video interview. The question shows when you start.</p><label class="tick"><input type="checkbox" id="film" ${P.film ? "checked" : ""}> <span>Film me so I can watch it back. The video stays on this page and isn't saved.</span></label><button class="go" data-act="prep" data-focus>Show me the question <kbd>Enter</kbd></button></section>`;
     const head = `<p class="count"><span>${type.name}</span></p><div class="ask"><p>${esc(q.q)}</p></div>`;
     if (P.stage === "prep") return `<div class="solo"><section class="card q">${head}<label for="notes">Quick notes: situation, what you did, result</label><textarea id="notes" rows="4" ${fine() ? "data-focus" : ""}>${esc(P.notes)}</textarea><p class="row"><button class="go" data-act="speak">Start speaking</button></p></section></div>`;
-    if (P.stage === "speak") return `<div class="solo"><section class="card q">${head}${live && live.stream ? `<video id="cam" muted autoplay playsinline></video>` : ""}${P.notes ? `<div class="hint">${paras(P.notes)}</div>` : ""}<p id="heard" class="heard">${live && live.words ? "Listening…" : ""}</p><p class="row"><button class="go" data-act="stopspeak" data-focus>I've finished</button></p></section></div>`;
+    if (P.stage === "mic") return `<div class="solo"><section class="card q">${head}<p class="lead">Checking that I can hear you. The clock starts after this.</p>${Ears.box(false, "speakon|Carry on in this window")}<p class="row"><button class="quiet" data-act="prep">Back to my notes</button></p></section></div>`;
+    if (P.stage === "speak") return `<div class="solo"><section class="card q">${head}${live && live.stream ? `<video id="cam" muted autoplay playsinline></video>` : ""}${P.notes ? `<div class="hint">${paras(P.notes)}</div>` : ""}${live && live.nocam ? `<p class="tell">The camera isn't available here, so this one is without video.</p>` : ""}${live && live.deaf ? Ears.own() : Ears.box(true)}<p class="row"><button class="go" data-act="stopspeak" data-focus>I've finished</button></p></section></div>`;
     return `<div class="two even"><div class="side"><section class="card q">${head}<p><b>What they look for:</b> ${type.look}</p>${q.pts ? `<p><b>A good answer covers:</b> ${esc(q.pts)}</p>` : ""}${live && live.clip ? `<video controls playsinline src="${live.clip}"></video>` : ""}<fieldset class="pick col"><legend>Be honest</legend>${checks(q).map((c, i) => `<label class="tick"><input type="checkbox" data-said="${i}" ${P.ticks.includes(i) ? "checked" : ""}> <span>${c}</span></label>`).join("")}</fieldset></section></div>
-      <section class="card q"><label for="mine">What you said (${clockText(P.said)}). Fix anything it misheard, or type the main points.</label><textarea id="mine" rows="9">${esc(P.text)}</textarea><div id="quick">${quick(P.text, P.said, q)}</div><p class="row needs-claude"><button data-act="feedback">${P.reply ? "Get feedback again" : "Get feedback from Claude"}</button><span class="tell">Fix anything it misheard first.</span></p><div id="reply" class="reply" aria-live="polite">${esc(P.reply || (R.caps.sample ? "" : "Claude can't be reached from this window, so there's no feedback here. Open this page in Claude, signed in, and press Get feedback."))}</div><p class="row"><button class="go" data-act="talkdone">${more ? "Next question" : "Save and finish"}</button>${real() ? "" : `<button data-act="prep">Try it again</button>`}</p></section></div>`;
+      <section class="card q">${P.deaf ? `<div class="say">${icon("cross")}<div><b>I didn't get any words from that one</b><p>${esc(P.deaf)} Add your main points below and Claude can still mark it.</p></div></div>` : ""}<label for="mine">What you said (${clockText(P.said)}). Fix anything it misheard, or type the main points.</label><textarea id="mine" rows="9">${esc(P.text)}</textarea>${Ears.mic("mine")}<div id="quick">${quick(P.text, P.said, q)}</div><p class="row needs-claude"><button data-act="feedback">${P.reply ? "Get feedback again" : "Get feedback from Claude"}</button><span class="tell">Fix anything it misheard first.</span></p><div id="reply" class="reply" aria-live="polite">${esc(P.reply || (R.caps.sample ? "" : "Claude can't be reached from this window, so there's no feedback here. Open this page in Claude, signed in, and press Get feedback."))}</div><p class="row"><button class="go" data-act="talkdone">${more ? "Next question" : "Save and finish"}</button>${real() ? "" : `<button data-act="prep">Try it again</button>`}</p></section></div>`;
   }
   function quick(t, said, q) {
     const w = (t.match(/\S+/g) || []).length; if (w < 15) return "";
     const c = re => (t.match(re) || []).length, i = c(/\bI(?:'m|'ve|'d|'ll|’m|’ve|’d|’ll)?\b/g), we = c(/\b(?:we|our|us)\b/gi), num = c(/\d+|\b(?:two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|fifty|hundred|thousand|percent|per cent|half|double)\b/gi), f = c(/\b(?:um+|uh+|kind of|kinda|sort of|you know|basically|gotta|stuff|like,)/gi), li = (ok, s) => `<li class="${ok ? "yes" : "nope"}">${s}</li>`;
     return `<ul class="checks">${q.t === "tech" ? "" : li(i >= we, `“I” ${i}, “we” or “our” ${we}${i < we ? ". Say what you did yourself." : ""}`) + li(num > 0, num ? `${num} number${num > 1 ? "s" : ""} in it` : "No numbers. Add one result you can count.")}${li(f < 3, `${f} filler word${f === 1 ? "" : "s"}`)}${said > 20 ? li(w / said * 60 > 100 && w / said * 60 < 175, `${Math.round(w / said * 60)} words a minute (130 to 160 is easy to follow)`) : ""}</ul>`;
   }
-  /* speech to text has to start straight from the click */
-  function listen(me) {
-    const d = R.caps.dictation; if (!d) return false;
-    if (!d.wired) { d.wired = true; const put = x => { const b = $(live && live.kind === "say" ? "said" : "heard"); if (!b || !live) return; if (live.kind === "say") { b.value = x; const P = part(); cur().text = x; P.touched = 1; } else b.textContent = x; }; d.api.onPartial(({ text }) => { if (live && live.words) put((live.text + " " + text).trim()); }); d.api.onFinal(({ text }) => { if (live && live.words) { live.text = (live.text + " " + text).trim(); put(live.text); } }); }
-    Promise.resolve(d.api.start()).catch(() => { me.words = false; if ($("heard")) $("heard").textContent = ""; }); return true;
+  /* listening has to start straight from the click, and nothing is recorded until it can hear him */
+  function speak() {
+    const P = part(); if ($("notes")) P.notes = $("notes").value; const me = live = { kind: "talk", start: 0 }; P.stage = "mic"; P.deaf = "";
+    me.ears = Ears.start({ go: ok => { if (ok && live === me && P.stage === "mic") roll(); } }); R.show(1);
   }
-  async function speak() {
-    const P = part(); if ($("notes")) P.notes = $("notes").value; const me = live = { kind: "talk", text: "", start: 0 }; me.words = listen(me);
+  async function roll(deaf) {
+    const P = part(), me = live; if (!me || me.kind !== "talk" || me.rolling) return; me.rolling = 1; me.deaf = deaf; Ears.fresh();
     if (P.film) {
       try {
         me.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); if (live !== me) { me.stream.getTracks().forEach(t => t.stop()); return; }
-        const bits = []; me.rec = new MediaRecorder(me.stream); me.rec.ondataavailable = e => e.data.size && bits.push(e.data); me.rec.onstop = () => { me.clip = URL.createObjectURL(new Blob(bits, { type: me.rec.mimeType })); if (live === me && part() === P && P.stage === "review") R.show(); }; me.rec.start(1000);
+        const bits = []; me.rec = new MediaRecorder(me.stream); me.rec.ondataavailable = e => e.data.size && bits.push(e.data); me.rec.onstop = () => { if (!bits.length || !bits.some(x => x.size)) return; me.clip = URL.createObjectURL(new Blob(bits, { type: me.rec.mimeType })); if (live === me && part() === P && P.stage === "review") R.show(); }; me.rec.start(1000);
+        try { me.ctx = new AudioContext(); const a = me.ctx.createAnalyser(), v = new Float32Array(1024); a.fftSize = 1024; me.ctx.createMediaStreamSource(me.stream).connect(a); me.level = () => { a.getFloatTimeDomainData(v); return Math.sqrt(v.reduce((n, x) => n + x * x, 0) / v.length); }; } catch (e) { /* no level */ }
       } catch (e) { P.film = false; me.nocam = true; }
     }
-    if (live !== me) return; me.start = performance.now(); P.stage = "speak"; R.show(); if (me.nocam) $("heard").textContent = "The camera isn't available here, so this one is without video.";
+    if (live !== me) return; me.start = me.ears.t0 = performance.now(); P.stage = "speak"; R.show();
   }
+  const quietly = me => { if (me.stream) me.stream.getTracks().forEach(t => t.stop()); me.stream = null; if (me.ctx) me.ctx.close().catch(() => {}); me.ctx = me.level = null; };
   async function stopSpeak() {
     const me = live, P = part(); if (!me || me.kind !== "talk" || me.stopping) return; me.stopping = true; P.said = me.start ? Math.min(120, (performance.now() - me.start) / 1000) : 0;
-    if (R.caps.dictation && me.words) { try { await Promise.race([R.caps.dictation.api.stop(), new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* already stopped */ } }
-    P.text = me.text; P.stage = "review"; if (me.rec && me.rec.state !== "inactive") me.rec.stop(); if (me.stream) me.stream.getTracks().forEach(t => t.stop()); me.stream = null; if (part() === P) R.show(1);
+    if (me.rec && me.rec.state !== "inactive") me.rec.stop();
+    const own = me.deaf ? Ears.mine() : ""; P.text = me.put = (await Ears.stop(me.ears)) || own; P.deaf = P.text || me.deaf ? "" : Ears.why(me.ears) || "Listening was on, but no words came back."; quietly(me); if (part() !== P) return;
+    /* the last few words can land a moment later */
+    me.ears.on = s => { const b = $("mine"); if (b && part() === P && b.value === me.put && Ears.words(s)) { P.text = me.put = b.value = Ears.words(s); } }; P.stage = "review"; R.show(1);
     /* mark it straight away, the way the real one is marked, so there is no button to miss. The video lands a moment later and redraws the page, so wait for that first */
     const mark = n => { if (me.rec && !me.clip && n < 20) return setTimeout(mark, 100, n + 1); if (live === me && part() === P && P.stage === "review" && !P.reply && $("mine")) act.feedback(); };
-    if (R.caps.sample && (P.text.match(/\S+/g) || []).length >= 15) setTimeout(mark, 0, 0);
+    if (R.caps.sample && Ears.count(P.text) >= 15) setTimeout(mark, 0, 0);
   }
 
   /* ---------- games and cases ---------- */
@@ -383,7 +410,7 @@ window.Runner = (function () {
 
   function stopLive(soft) {
     Games.stop(); if (!live) return; const me = live;
-    if (me.stream) me.stream.getTracks().forEach(t => t.stop()); if ((me.kind === "talk" || me.kind === "say") && me.words && R.caps.dictation) { try { R.caps.dictation.api.stop(); } catch (e) { /* not running */ } }
+    quietly(me); if (me.ears) Ears.drop(me.ears);
     if (me.clip) URL.revokeObjectURL(me.clip); live = null; if (!soft && part()) calm(part());
   }
 
@@ -426,12 +453,12 @@ window.Runner = (function () {
     fillright() { const a = cur(), row = a.sel.slice(1), f = a.cells[a.sel]; ["D", "E", "F", "G"].forEach((c, i) => { a.cells[c + row] = Sheet.shift(f, i + 1); }); nextCell(a, 1); R.show(); },
     markcells() { const a = cur(); a.marked = !a.marked; R.show(); }, cellhelp() { const a = cur(); a.help = !a.help; a.hint = true; if (!a.sel) a.sel = Kinds.LBO.blanks()[0]; R.show(); },
     say() {
-      const a = cur(); if (live && live.kind === "say") { if (live.words) { try { R.caps.dictation.api.stop(); } catch (e) { /* stopped */ } } const me = live; setTimeout(() => { if (live === me) live = null; }, 1500); me.kind = "said"; delete a.saying; return R.show(); }
-      const me = live = { kind: "say", text: a.text || "", start: performance.now() }; me.words = listen(me); a.saying = true; R.show();
+      const a = cur(), P = part(); if (live && live.kind === "say") { const me = live; me.kind = "said"; Ears.stop(me.ears).then(() => { if (live === me) live = null; }); delete a.saying; return R.show(); }
+      const me = live = { kind: "say", start: 0 }; a.saying = true; me.ears = Ears.start({ text: a.text || "", go: () => { if (live === me) me.start = performance.now(); }, on: s => { const b = $("said"), t = Ears.words(s); if (t && cur() === a) { a.text = t; P.touched = 1; if (b) b.value = t; } } }); R.show();
     },
     sprint: sprintStart,
-    prep() { const P = part(); if ($("film")) P.film = $("film").checked; if (live && live.clip) URL.revokeObjectURL(live.clip); live = null; P.stage = "prep"; P.prepAt = P.spent; P.reply = ""; R.show(1); },
-    speak, stopspeak: stopSpeak,
+    prep() { const P = part(); if ($("film")) P.film = $("film").checked; if (live && live.clip) URL.revokeObjectURL(live.clip); if (live && live.ears) Ears.drop(live.ears); live = null; P.stage = "prep"; P.prepAt = P.spent; P.reply = ""; P.deaf = ""; R.show(1); },
+    speak, speakon: () => roll(1), stopspeak: stopSpeak,
     feedback() {
       const P = part(), q = TALK.find(x => x.id === P.id); P.text = $("mine").value; if (P.text.trim().split(/\s+/).length < 15) { $("reply").textContent = "Add what you said first, even just the main points."; return; }
       askClaude($("reply"), `The student practised this interview question out loud: "${q.q}"\nThe interviewer looks for: ${TALK_TYPES[q.t].look}\n${q.pts ? `A good answer covers: ${q.pts}\n` : ""}They spoke for ${Math.round(P.said)} seconds. What they said (from speech, so ignore small transcription slips):\n"""${P.text.slice(0, 5000)}"""\n\nScore it the way HireVue does: only the words count, never voice, pauses, filler words or grammar, and the question tests one competency, rated on a behaviourally anchored scale. ${q.t === "tech" ? "Anchors: 1 wrong or no answer, 2 partly right and vague, 3 right with a basic explanation, 4 right in clear steps with a correct number or example, 5 right, precise and showing judgement." : "Anchors: 1 no example or off the question, 2 general or \"what I would do\", mostly \"we\", 3 one real example with some of their own actions but a vague result, 4 a specific example, their own actions in order and a clear or counted result, 5 all of that plus judgement in a hard situation and what they learned."} Most applicants get 2 or 3, and give 4 or more only when you can quote the words that earned it. Give feedback in under 170 words. Start with one line like "Score: 3 out of 5, likely middle third.", where 4 or 5 is likely top third, 3 likely middle third and 1 or 2 likely bottom third. Then say which anchor their words met and what the next one up needs. Then one thing that worked, quoting a few of their words. Then the one change that would help most, with a reason. ${q.t === "tech" ? "If something is technically wrong or missing, say what." : "Then rewrite just their opening one or two sentences in their own relaxed voice, using only facts they gave. Check whether they say \"I\" rather than \"we\", and whether there is a clear result."} If a fact is missing, ask for it. Never make up facts or numbers.`, t => { P.reply = t; keep(); });
@@ -440,8 +467,13 @@ window.Runner = (function () {
     casedone() { R.run.results.push({ name: "Case", kind: "case", text: "Done" }); nextPart(); },
     play() { const P = part(); P.stage = "play"; R.show(1); Games.play(P.game, $("game"), r => { if (part() !== P) return; R.run.results.push({ name: P.name, kind: "game", score: r.score, max: r.max, text: r.text, notes: r.notes, count: r.max ? undefined : r.score }); nextPart(); if (R.run) R.show(1); }); },
     codehint() { const P = part(); P.shown = P.shown === "hint" ? "" : "hint"; R.show(); }, codeanswer() { const P = part(); P.shown = P.shown === "answer" ? "" : "answer"; R.show(); },
-    codego(d) { const P = part(); if ($("code")) saveCode(P.id, $("code").value); const n = CODE_ORDER.length, id = CODE_ORDER[(CODE_ORDER.indexOf(P.id) + +d + n) % n]; Object.assign(P, { id, text: undefined, shown: "", out: "", tries: 0, solved: false, good: 0 }); keep(); R.show(); const b = document.querySelector(`[data-act="codego"][data-v="${d}"]`); if (b) b.focus({ preventScroll: true }); },
-    codeknown() { const P = part(), c = Store.get("code"); c.solved = c.solved || {}; c.solved[P.id] = c.solved[P.id] || "before"; Store.set("code", c); Object.assign(P, { id: nextProblem(), text: undefined, shown: "", out: "", tries: 0, solved: false }); R.show(); },
+    codego(d) { const P = part(), l = ordered(P.id); turnTo(P, l[(l.indexOf(P.id) + +d + l.length) % l.length]); P.trail = null; R.show(); const b = document.querySelector(`[data-act="codego"][data-v="${d}"]`); if (b) b.focus({ preventScroll: true }); },
+    codeknown() { const P = part(), c = Store.get("code"), up = P.trail && P.trail.pop(); c.solved = c.solved || {}; c.solved[P.id] = c.solved[P.id] || "before"; Store.set("code", c); const l = ordered(P.id); turnTo(P, up || (l === Steps.ORDER ? l[(l.indexOf(P.id) + 1) % l.length] : nextProblem())); R.show(); },
+    codeflag() { const P = part(); if ($("code")) P.text = $("code").value; Steps.flag(P.id); if (/data-act="codeflag"/.test(P.out || "")) P.out = P.out.replace(/<(p|span) class="flagask">.*?<\/\1>/, ""); R.show(); const b = document.querySelector(".flagb"); if (b) b.focus({ preventScroll: true }); },
+    /* an easier one first, then back to the one you were on */
+    codestep(id) { const P = part(); P.trail = (P.trail || []).filter(x => x !== id).concat(P.id); turnTo(P, id); R.show(1); },
+    codenext(id) { const P = part(); turnTo(P, id); R.show(1); },
+    codeback() { const P = part(), up = P.trail && P.trail.pop(); if (!up) return; turnTo(P, up); P.lead = 1; R.show(1); },
     wipe() { const P = part(), b = $("code"); if (b.value === problem(P.id).starter) return; P.old = b.value; b.value = problem(P.id).starter; b.dispatchEvent(new Event("input")); $("out").innerHTML = `<p class="say">Cleared. <button class="quiet" data-act="unwipe">Undo</button></p>`; },
     unwipe() { const b = $("code"); b.value = part().old; b.dispatchEvent(new Event("input")); $("out").innerHTML = ""; },
     check() {
@@ -450,8 +482,8 @@ window.Runner = (function () {
       const good = r.results.filter(x => x.ok).length, all = !r.error && good === p.tests.length, bad = r.results.filter(x => !x.ok)[0]; P.good = good;
       if (r.error) P.out = `<div class="fb no"><h3>${icon("cross")}It didn't run</h3><pre>${esc(r.error)}</pre></div>`;
       else P.out = `<div class="fb ${all ? "ok" : "no"}"><h3>${Pebble.head(all ? "happy" : "oops")}${all ? "All tests pass" : `${good} of ${p.tests.length} tests pass`}</h3>${bad && !real() ? `<div class="test"><code>${esc(bad.call)}</code><p>Should be <code>${esc(bad.expected)}</code></p><p>${bad.error ? "Error" : "Yours gave"} <code>${esc(bad.got)}</code></p>${bad.note ? `<p><b>${esc(bad.note)}</b></p>` : ""}</div>` : ""}${p.tests.length - good > 1 && !real() ? "<p>Fix this one first, then check again.</p>" : ""}</div>`;
-      const c = Store.get("code"); c.codes = c.codes || {}; c.codes[p.id] = P.text; if (all) { P.solved = true; c.solved = c.solved || {}; c.solved[p.id] = R.run.date; P.out += `<button class="go" data-act="codestop">${real() ? "Hand it in" : "Finish"}</button>`; }
-      Store.set("code", c); $("out").innerHTML = P.out; keep();
+      const c = Store.get("code"); c.codes = c.codes || {}; c.codes[p.id] = P.text; if (all) { P.solved = true; c.solved = c.solved || {}; c.solved[p.id] = R.run.date; }
+      Store.set("code", c); P.out += all ? solvedNow(P, p) : real() ? "" : stuckNow(P, p); $("out").innerHTML = P.out; keep();
     },
     try() {
       if (!Py.ready()) return; const P = part(); let r; P.text = $("code").value; try { r = Py.scratch(P.text); } catch (e) { r = { error: e.message, out: "" }; }

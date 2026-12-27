@@ -254,6 +254,7 @@ bad = []; done = 0; miss = []
 for k, l in d['fresh'].items():
     if k.startswith('cs|'): continue
     f = C.get(k)
+    if not f and k.split('|')[1] in ('Strategy games', 'Surprising chances', 'Shapes and cutting', 'Number tricks'): continue   # puzzles.py checks these
     if not f: miss.append(k); continue
     for q in l:
         done += 1
