@@ -1009,3 +1009,21 @@ dialog[open] { animation: rise var(--slow) var(--ease); }
 .pasterow button { flex: none; }
 #dueltest { max-width: 420px; }
 main > section > .sel-box { margin-top: 14px; font-weight: 700; }
+
+/* live races */
+.rivals { display: grid; gap: 6px; padding: 12px 16px; border-radius: var(--r2); background: var(--card); border: 2px solid var(--line); }
+.rivals > div { display: grid; grid-template-columns: minmax(60px, 120px) minmax(0, 1fr) minmax(74px, auto); gap: 12px; align-items: center; font-size: 15px; }
+.rivals > div > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rivals em { font-style: normal; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
+.rivals .meter b { transition: width .4s; }
+.rivals .did em { color: var(--ok); font-weight: 700; }
+.rivals .off { opacity: .6; }
+main.session:has(> .solo) > .rivals, main.session:has(> .sprint) > .rivals { max-width: 760px; width: 100%; margin-inline: auto; }
+.racers { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.racers li { display: flex; gap: 10px; align-items: center; min-height: 48px; padding: 8px 14px; border-radius: var(--r2); background: var(--sunk); }
+.racers .ic { width: 20px; height: 20px; color: var(--ok); flex: none; }
+.racers small { color: var(--soft); margin-left: auto; font-size: 14px; }
+.racewhat { margin-top: 12px; font-size: 18px; }
+#racego { margin-top: 14px; }
+.countdown .score { font-size: 120px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .rivals .meter b { transition: none; } }

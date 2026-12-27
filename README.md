@@ -13,6 +13,7 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Tests.** More than 60 timed or untimed tests: numerical, verbal, logical, Watson Glaser, mental maths, probability, number sequences, Python, SQL, Excel, online cases and work scenarios. Timed mode runs a real clock and shows the answers at the end. Practice mode gives hints and working as you go.
 - **Python, with help when you're stuck.** 45 problems that run in the browser. Flag one you can't do, or miss it twice, and it shows two or three easier ones that build up to it, with what each one teaches.
 - **Challenge a friend.** Pick a topic, a test or quick sums, then send a link. You both get the same questions and the same time, and the link carries the scores. There's no account, and nothing is stored on a server.
+- **Race live.** Make a race, send the link, and everyone starts the same questions at the same moment. You see how far along the others are, and who won at the end.
 - **Test planner.** Pick a firm or a kind of test, the due date, how deep to go and how long you have each day. The app plans every day up to the date and changes the plan as your results come in.
 - **Learn.** 32 short lessons with worked examples, 14 example answers with a weak and a strong version side by side, and a formula sheet.
 - **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. It checks that it can hear you before the clock starts, and if the window can't turn speech into words, your computer's own dictation can type them. Videos stay in your browser.
@@ -36,6 +37,8 @@ A web app for practising the online tests and interviews used by trading firms, 
 | **Challenge a friend** | **Who won** |
 | ![Picking what to play on](pictures/challenge.png) | ![Scores side by side, with each question ticked or crossed](pictures/challenge-result.png) |
 
+![Three people racing on number sequences, with a bar showing how far along each one is](pictures/race.png)
+
 ## Run it on your computer
 
 It's plain HTML, CSS and JavaScript, so there is nothing to install or build. It does need a small local server, because the Python and SQL parts load files that a browser won't open straight from a folder.
@@ -45,6 +48,8 @@ It's plain HTML, CSS and JavaScript, so there is nothing to install or build. It
 3. Go to <http://localhost:8000>.
 
 Your results are saved in that browser.
+
+Live races need an online database. The one in `js/race-config.js` belongs to this website, so if you copy the project, make your own free Firebase project, paste `firebase/rules.json` into its Realtime Database rules, turn on anonymous sign-in, and put your own settings in that file. Without one, everything except live races still works.
 
 The app was first made as a page inside Claude. Saving to an account and having Claude mark video answers only work there. Everything else works on its own.
 
@@ -61,6 +66,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/tests.js`, `js/firms.js` | The list of tests, and which firm uses which |
 | `js/run.js`, `js/kinds.js`, `js/games.js` | The clock, each kind of question, and the games |
 | `js/duel.js` | Challenge links: the same questions for both people, and the scores |
+| `js/live.js`, `js/race-config.js`, `firebase/` | Live races, which database they use, and the rules that protect it |
 | `js/prep.js`, `js/prep-bank.js` | The planner |
 | `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
 | `js/hire.js`, `js/hire-bank.js`, `js/ears.js` | The video interview, and turning speech into words |
@@ -74,7 +80,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 
 ## Check the questions
 
-The scripts in `tests/` work the answers out a second way and compare. They need Node, and all but the first two also need Python 3. `puzzles.js` needs numpy as well.
+The scripts in `tests/` work the answers out a second way and compare. They need Node, and all but the first two also need Python 3. `puzzles.js` needs numpy as well. `race-rules.mjs` tries out the database rules, and runs inside Firebase's own emulator.
 
 ```
 node tests/numerical.js

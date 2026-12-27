@@ -209,19 +209,19 @@ window.Runner = (function () {
     Store.set(e.slot, { id: e.id, test: r.test, mode: r.mode, at: e.at, parts: r.parts.map((p, i) => detail(p, res[i])) });
     if (t.mock) { const d = Plan.dayDoc(r.date); if (UI.fromIso(r.date).getDay() === 6 || !d.blocks.mock) d.blocks.mock = { kind: t.mock, parts: res.map(x => x.text), at: Date.now() }; Store.set("day-" + r.date, d); }
     if (t.drill) { const P = r.parts[0], x = res[0], id = r.block || t.drill; Plan.save(r.date, id, P.kind === "sprint" ? { score: x.score, rounds: P.done.map(y => y.n), slow: x.slow, level: P.level } : P.kind === "code" ? { id: P.id, right: P.solved ? 1 : 0, total: 1, tries: P.tries, secs: Math.round(P.spent) } : P.kind === "talk" ? { id: P.id, said: Math.round(P.said), text: (P.text || "").slice(0, 6000), reply: (P.reply || "").slice(0, 3000), ticks: P.ticks } : P.kind === "case" ? { id: P.id } : { right: x.score, total: x.max, secs: x.secs }, r.mode === "daily"); }
-    Prep.finished(r, e); if (r.opt.duel) Duel.done(r, e, res); R.run = null; keep(); R.go(r.opt.duel ? "d-" + r.opt.duel : "a-" + e.id);
+    Prep.finished(r, e); if (r.opt.duel) Duel.done(r, e, res); if (r.opt.race) Race.finished(r.opt.race, r.opt.duel); R.run = null; keep(); R.go(r.opt.race ? "r-" + r.opt.race : r.opt.duel ? "d-" + r.opt.duel : "a-" + e.id);
   }
 
   /* ---------- the session screen ---------- */
   function Session() {
     const r = R.run, t = testOf(r.test), P = part(), specs = partsOf(r), n = specs.length;
-    const mode = { real: "Timed test", practice: "Practice", daily: "Daily session" }[r.opt.duel ? "duel" : r.mode] || "Challenge";
+    const mode = { real: "Timed test", practice: "Practice", daily: "Daily session" }[r.opt.duel ? "duel" : r.mode] || (r.opt.race ? "Live race" : "Challenge");
     let steps = "";
     if (r.mode === "daily") { const d = Plan.dayDoc(r.date).blocks, rows = Plan.planFor(r.date).rows; if (rows.length > 1) steps = `<ol class="steps">${rows.map(b => `<li class="${b === r.block ? "on" : d[b] ? "did" : ""}">${b === r.block || d[b] ? `<span ${b === r.block ? 'aria-current="step"' : ""}>${d[b] ? icon("check") : ""}${Plan.BLOCK[b].name}</span>` : `<button data-act="block" data-v="${b}">${Plan.BLOCK[b].name}</button>`}</li>`).join("")}</ol>`; }
     else if (n > 1) steps = `<ol class="steps">${specs.map((p, i) => `<li class="${i === r.p ? "on" : i < r.p ? "did" : ""}"><span>${i < r.p ? icon("check") : ""}${esc(p.name)}</span></li>`).join("")}</ol>`;
     const body = P.wait ? Wait(P, n) : { set: Questions, sprint: Sprint, code: Code, talk: Talk, game: Game, case: Case }[P.kind](P);
     const set = P.kind === "set" && !P.wait && P.stage === "go", done = set ? (P.endless ? 0 : (P.i + (P.ans[P.i] && P.ans[P.i].over ? 1 : 0)) / P.qs.length) : 0;
-    return `<header class="bar"><div><p class="mode">${mode}</p><h1>${esc(r.mode === "daily" ? Plan.BLOCK[r.block].name : chosen(r) || t.name)}</h1></div><p class="clock" hidden>${icon("clock")}<b id="clock"></b> <span id="clockword"></span></p><button data-act="leave">Save and leave</button></header>${steps}${set ? `<div class="prog" role="progressbar" aria-label="Progress" aria-valuenow="${Math.round(done * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${done * 100}%"></i></div>` : ""}${body}`;
+    return `<header class="bar"><div><p class="mode">${mode}</p><h1>${esc(r.mode === "daily" ? Plan.BLOCK[r.block].name : chosen(r) || t.name)}</h1></div><p class="clock" hidden>${icon("clock")}<b id="clock"></b> <span id="clockword"></span></p>${r.opt.race ? `<button data-act="raceout">Stop here</button>` : `<button data-act="leave">Save and leave</button>`}</header>${r.opt.race ? Race.Strip() : ""}${steps}${set ? `<div class="prog" role="progressbar" aria-label="Progress" aria-valuenow="${Math.round(done * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${done * 100}%"></i></div>` : ""}${body}`;
   }
   /* a set made of kinds you picked yourself is named after them, not "Your weak spots" */
   function chosen(r) { const o = r.test === "weak" && r.opt && r.opt.only; if (!o || !o.length) return ""; const at = o[0].indexOf(":"), b = o[0].slice(0, at), t = o[0].slice(at + 1); if (o.length === 1) return typeName(b, t); const l = Learn.forType(b, t); return l ? l.t : ""; }
@@ -292,7 +292,7 @@ window.Runner = (function () {
     return `<section class="card mid sprint"><p class="count"><span>${P.count > 1 ? `Round ${P.done.length + 1} of ${P.count}` : UI.spell(P.len || 120)}</span><b><span id="sn">0</span> done</b></p><p class="sum" id="sq"></p>${CodeKeys.digits("sa", `<input id="sa" data-focus autocomplete="off" inputmode="decimal" aria-label="Answer">`)}</section>`;
   }
   function sprintStart() {
-    const P = part(); P.stage = "play"; R.show(); live = { kind: "sprint", end: performance.now() + (P.len || 120) * 1000, n: 0, times: {}, t: performance.now(), dice: R.run.opt.seed ? Duel.dice(R.run.opt.seed, 0) : rng }; sprintNext(P); paintClock(); $("sa").focus();
+    const P = part(); P.stage = "play"; R.show(); live = { kind: "sprint", end: performance.now() + ((P.len || 120) - (R.run.opt.race ? Race.gone() : 0)) * 1000, n: 0, times: {}, t: performance.now(), dice: R.run.opt.seed ? Duel.dice(R.run.opt.seed, 0) : rng }; sprintNext(P); paintClock(); $("sa").focus();
     $("sa").addEventListener("input", e => {
       if (!live || live.kind !== "sprint" || Math.abs(Gen.parseAnswer(e.target.value) - live.q.a) > 1e-9 || Number.isNaN(Gen.parseAnswer(e.target.value))) return;
       const now = performance.now(), x = live.times[live.q.op] || [0, 0]; live.times[live.q.op] = [x[0] + (now - live.t) / 1000, x[1] + 1]; live.t = now; live.n++; e.target.value = ""; $("sn").textContent = live.n; UI.pop($("sq")); sprintNext(P);
