@@ -36,7 +36,7 @@ A web app for practising the online tests and interviews used by trading firms, 
 | **Test planner** | **Code box** |
 | ![Planner](pictures/planner.png) | ![Code box with arrow buttons](pictures/code.png) |
 | **Challenge a friend** | **Who won** |
-| ![Picking what to play on](pictures/challenge.png) | ![Scores side by side, with each question ticked or crossed](pictures/challenge-result.png) |
+| ![Picking a game: challenge link, live race or rock clash](pictures/challenge.png) | ![Scores side by side, with each question ticked or crossed](pictures/challenge-result.png) |
 
 ![Three people racing on number sequences, with a bar showing how far along each one is](pictures/race.png)
 
