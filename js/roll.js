@@ -2,10 +2,11 @@
    scene() is the strip above the questions: two mountains, a rock on each, rolling down towards one another. The faster a rock goes, the quicker the
    hill rushes past it, the bigger it gets and the harder it burns.
    smash() is the ending: they meet at the bottom, push, and the stronger one breaks the other.
-   Everything is drawn on a canvas. With less movement switched on, on the device or in the app, both are still pictures. */
+   Everything is drawn on a canvas. With less movement switched on, on the device or in the app, both are still pictures, unless the movement has been
+   turned on for this game alone (prefs.move: 1 on, 0 off, nothing means go by the device). */
 window.Roll = (function () {
   "use strict";
-  const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, t) => a + (b - a) * t, lim = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t), calm = () => UI.still() || !!Store.get("prefs").still;
+  const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, t) => a + (b - a) * t, lim = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t), calm = () => { const p = Store.get("prefs"); return p.move === undefined ? UI.still() || !!p.still : !p.move; };
   const AWAY = 20;   // km/h, for a rock whose owner has left
   const FONT = `Nunito, "Avenir Next", system-ui, sans-serif`, pen = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
   /* a colour part of the way along a list of them */
@@ -82,11 +83,11 @@ window.Roll = (function () {
   /* ---------- the strip above the questions. state() says how things stand: { left, total } in seconds, me and foe as { n name, k look, kmh, heat 0 to 1, off } ---------- */
   function scene(state) {
     const el = document.createElement("div"); el.className = "roll";
-    el.innerHTML = `<canvas aria-hidden="true"></canvas><i class="rbal" aria-hidden="true"><b></b></i><div class="rhud"><p class="rside me"><b></b><span><i></i> km/h</span></p><p class="rclock" role="timer"></p><p class="rside foe"><b></b><span><i></i> km/h</span></p></div><p class="rbig" aria-hidden="true"></p>`;
+    el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="rhud"><p class="rside me"><b></b><span><i></i> km/h</span></p><p class="rclock" role="timer"></p><p class="rside foe"><b></b><span aria-hidden="true"><i>??</i> km/h</span><span class="sr">Speed hidden</span></p></div><p class="rbig" aria-hidden="true"></p>`;
     const cv = el.querySelector("canvas"), c = cv.getContext("2d"), put = (s, t) => { const e = el.querySelector(s); if (e.textContent !== t) { e.textContent = t; return e; } return null; };
     /* a side's heat, tone (colour of fire) and lunge follow the real thing smoothly. surge, slip and land are how much is left of a speed-up, a slow-down and a landing */
     const side = flip => ({ flip, kmh: 0, heat: 0, tone: 0, stage: 0, lunge: 0, ang: 0, off: 0, hop: 0, up: 0, surge: 0, slip: 0, land: 0, items: [], front: [], path: [], next: 0, nextF: 60, nextP: 380, says: [], rings: [], fly: bits(), was: null, t: 0 }), A = side(false), B = side(true);
-    let W = 0, H = 0, raf = 0, last = 0, shake = 0, px = 256, clock = 0, drawn = "";
+    let W = 0, H = 0, raf = 0, last = 0, shake = 0, px = 256, clock = 0, drawn = "", bad = 0;
     const clouds = Array.from({ length: 8 }, (_, i) => ({ k: i % 2 ? 1 : -1, d: i / 8 + rnd(0, .1), y: rnd(.1, .42), s: rnd(.7, 1.25) }));
 
     function size() { const w = el.clientWidth, h = el.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (w === W && h === H && cv.width === Math.round(w * d)) return; W = w; H = h; cv.width = Math.round(w * d); cv.height = Math.round(h * d); c.setTransform(d, 0, 0, d, 0, 0); px = H * d > 300 ? 512 : 384; drawn = ""; }
@@ -145,10 +146,11 @@ window.Roll = (function () {
       };
     }
     function puff(S, n, col) { for (let i = 0; i < n; i++) S.fly.add("dust", (S.X || 0) + rnd(-10, 10), (S.y || 0) + (S.r || 0) * .8, rnd(-130, 60), rnd(-130, -20), rnd(4, 9), rnd(.4, .8), { c: col }); }
-    /* a change in speed: up makes it shoot forward and flare, down makes it hit a bump and smoke. Reaching a new colour of fire is a moment of its own */
+    /* a change in speed: up makes it shoot forward and flare, down makes it hit a bump and smoke. Reaching a new colour of fire is a moment of its own.
+       The other rock's numbers are never written down, so you only find out how fast it was when they hit */
     function change(S, x) {
-      const was = S.was, k = stage(x.heat), more = k > S.stage; S.was = x.kmh; if (was === null) { S.stage = k; S.heat = x.heat; S.tone = toneOf(x.heat); return; } if (was === x.kmh) return; const up = x.kmh > was, say = { t: 0, life: 1.1, good: up, w: `${up ? "+" : "−"}${Math.abs(x.kmh - was)}` }; S.says = S.says.filter(m => m.t >= 0); S.says.forEach(m => { m.life = Math.min(m.life, m.t + .1); }); S.says.push(say); if (S.flip) Sound[up ? "faster" : "slower"](1);
-      S.stage = k; if (more) { say.life = .55; S.says.push({ t: -.5, life: 1.15, hot: k - 1, w: SHOUT[k - 1] }); Sound.flare(k, S.flip); } if (calm()) return;
+      const was = S.was, k = stage(x.heat), more = k > S.stage; S.was = x.kmh; if (was === null) { S.stage = k; S.heat = x.heat; S.tone = toneOf(x.heat); return; } if (was === x.kmh) return; const up = x.kmh > was, say = { t: 0, life: 1.1, good: up, w: `${up ? "+" : "−"}${Math.abs(x.kmh - was)}` }; S.says = S.says.filter(m => m.t >= 0); S.says.forEach(m => { m.life = Math.min(m.life, m.t + .1); }); if (S.flip) Sound[up ? "faster" : "slower"](1); else S.says.push(say);
+      S.stage = k; if (more) { say.life = .55; S.says.push({ t: S.flip ? 0 : -.5, life: 1.15, hot: k - 1, w: SHOUT[k - 1] }); Sound.flare(k, S.flip); } if (calm()) return;
       if (up) { S.surge = 1; S.slip = 0; shake = Math.max(shake, more ? 7 : 3); } else { S.up = 330; S.slip = 1.1; S.surge = 0; puff(S, 12, "#cfd8df"); puff(S, 7, "#4b4652"); }
       if (more) { S.rings.push({ t: 0, k: k - 1 }); for (let i = 0; i < 26; i++) { const a = rnd(0, TAU), v = rnd(120, 420); S.fly.add(i % 2 ? "fire" : "spark", S.X, S.y, Math.cos(a) * v, Math.sin(a) * v, i % 2 ? S.r * rnd(.14, .3) : rnd(2, 4), rnd(.3, .6), { tone: k - 1 }); } }
     }
@@ -173,16 +175,17 @@ window.Roll = (function () {
       if (end) { const red = calm() ? .22 : .16 + .26 * Math.pow(s.left % 1, 2), v = c.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, W * .62); v.addColorStop(0, "rgba(220,20,20,0)"); v.addColorStop(1, `rgba(220,20,20,${red * 1.25})`); c.fillStyle = v; c.fillRect(0, 0, W, H); }
     }
     function words(s) {
-      const begun = s.left <= s.total, left = Math.max(0, Math.ceil(s.left)), end = begun && left <= 10; put(".me b", s.me.n); put(".foe b", s.foe.off ? `${s.foe.n} left` : s.foe.n); put(".me i", String(Math.round(A.kmh))); put(".foe i", String(Math.round(B.kmh))); [[".me", A], [".foe", B]].forEach(([q, S]) => { const e = el.querySelector(q), v = String(S.stage); if (e.dataset.hot !== v) e.dataset.hot = v; });
+      const begun = s.left <= s.total, left = Math.max(0, Math.ceil(s.left)), end = begun && left <= 10; put(".me b", s.me.n); put(".foe b", s.foe.off ? `${s.foe.n} left` : s.foe.n); put(".me i", String(Math.round(A.kmh))); const mine = el.querySelector(".me"), hot = String(A.stage); if (mine.dataset.hot !== hot) mine.dataset.hot = hot;
       const now = !begun ? Math.max(1, Math.ceil(s.left - s.total)) : s.left > s.total - .8 ? "Go!" : end && left ? left : ""; put(".rclock", UI.clockText(Math.min(left, s.total))); el.classList.toggle("end", end); el.classList.toggle("wait", !begun);
-      const big = put(".rbig", String(now)); if (!big || now === "") return bal(s); if (now === "Go!") Sound.count(0); else if (begun) Sound.late(now); else if (now < 4) Sound.count(now);
-      if (big.animate && !calm()) big.animate([{ transform: "scale(1.7)", opacity: .2 }, { transform: "scale(1)", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.9,.3,1.2)" }); bal(s);
+      const big = put(".rbig", String(now)); if (!big || now === "") return; if (now === "Go!") Sound.count(0); else if (begun) Sound.late(now); else if (now < 4) Sound.count(now);
+      if (big.animate && !calm()) big.animate([{ transform: "scale(1.7)", opacity: .2 }, { transform: "scale(1)", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.9,.3,1.2)" });
     }
-    const bal = s => { const a = s.me.kmh, b = s.foe.off ? 0 : s.foe.kmh; el.querySelector(".rbal b").style.width = `${a / (a + b || 1) * 100}%`; };
+    /* if one picture can't be drawn, start clean with the next one rather than stopping */
+    const draw = (s, dt) => { try { paint(s, dt); } catch (e) { W = 0; if (!bad) console.error(e); bad = 1; } words(s); };
     function loop(t) {
       raf = 0; if (!el.isConnected) { last = 0; return; } const s = state(); raf = requestAnimationFrame(loop); if (!s || document.hidden || document.body.classList.contains("smashing")) { last = t; return; } size(); if (!W) return; const dt = last ? Math.min(.05, (t - last) / 1000) : .016; last = t; clock += dt; Sound.run({ left: s.left, total: s.total, me: A.kmh, foe: B.kmh, hot: s.me.heat, foehot: s.foe.heat });
-      if (calm()) { const now = JSON.stringify([Math.ceil(s.left), s.me, s.foe, W, A.says.length + B.says.length ? t : 0, sprite(s.me.k, "happy", px).ok]); if (now !== drawn) { drawn = now; paint(s, 0); words(s); } return; }
-      paint(s, dt); words(s);
+      if (calm()) { const now = JSON.stringify([Math.ceil(s.left), s.me, s.foe, W, A.says.length + B.says.length ? t : 0, sprite(s.me.k, "happy", px).ok]); if (now !== drawn) { drawn = now; draw(s, 0); } return; } drawn = "";
+      draw(s, dt);
     }
     /* put it in the page. It's the same one after every question, so it never starts again */
     return { el, into(box) { if (el.parentNode !== box) box.appendChild(el); if (!raf) raf = requestAnimationFrame(loop); } };
@@ -298,8 +301,10 @@ window.Roll = (function () {
     /* only Esc skips it, because Enter may still be on its way from the last answer */
     function key(e) { e.stopImmediatePropagation(); if (["Enter", " ", "Escape"].includes(e.key)) { if (e.key !== "Escape" && document.activeElement === q(".snd")) return; e.preventDefault(); if (!e.repeat && (ended || e.key === "Escape")) close(); } else if (e.key === "m" || e.key === "M") mute(); else if (e.key === "Tab") { e.preventDefault(); const l = [q(".swords .go") || q(".skip"), q(".snd")]; l[document.activeElement === l[0] ? 1 : 0].focus(); } }
     /* everything has already happened: the winner standing in the pieces */
-    function picture() { if (shut) return; size(); const ready = [me, foe].every(x => ["fierce", "oops"].every(m => spr(x, m).ok) && spr(x, "scared", { bare: 1 }).ok && spr(x, "happy", { crown: 1 }).ok); if (!ready || !decide()) { raf = setTimeout(picture, 150); return; } finish(big(me), big(foe)); if (res) Sound.shatter(); Sound.over(res); front.clear(); fly.clear(); rings = []; stones = []; if (parts) for (let i = 0; i < 240; i++) pushPieces(1 / 60); const show = () => { size(); white = shake = beams = 0; rings = []; zoom = 1; t = 3; frame(0); }; show(); speeds(1); addEventListener("resize", function f() { if (shut) return removeEventListener("resize", f); show(); }); }
-    function loop(now) { raf = requestAnimationFrame(loop); if (document.hidden) { last = now; return; } size(); const gone = last ? (now - last) / 1000 : .016, dt = Math.min(.05, gone); last = now; frame(dt);
+    let tries = 0; function picture() { if (shut) return; size(); const ready = ++tries > 20 || [me, foe].every(x => ["fierce", "oops"].every(m => spr(x, m).ok) && spr(x, "scared", { bare: 1 }).ok && spr(x, "happy", { crown: 1 }).ok); if (!ready || !decide()) { raf = setTimeout(picture, 150); return; } finish(big(me), big(foe)); if (res) Sound.shatter(); Sound.over(res); front.clear(); fly.clear(); rings = []; stones = []; if (parts) for (let i = 0; i < 240; i++) pushPieces(1 / 60); const show = () => { size(); white = shake = beams = 0; rings = []; zoom = 1; t = 3; frame(0); }; show(); speeds(1); addEventListener("resize", function f() { if (shut) return removeEventListener("resize", f); show(); }); }
+    /* if the ending can't be drawn, you still get told who won */
+    function plain() { if (shut) return; if (res === null && !decide()) { raf = setTimeout(plain, 150); return; } Sound.stop(); el.classList.add("met"); speeds(1); say(); }
+    function loop(now) { raf = requestAnimationFrame(loop); if (document.hidden) { last = now; return; } size(); const gone = last ? (now - last) / 1000 : .016, dt = Math.min(.05, gone); last = now; try { frame(dt); } catch (e) { console.error(e); cancelAnimationFrame(raf); return plain(); }
       /* an older computer that can't keep up gets a slightly softer picture, so it still moves smoothly */
       slow = gone < .4 ? slow * .92 + gone * .08 : slow; if (slow > .03 && fine > .8) { fine = fine > 1 ? 1 : .75; slow = 0; W = 0; }
     }
