@@ -35,16 +35,16 @@ window.Runner = (function () {
   const resume = key => { const r = R.parked[key]; if (!r) return R.go("home"); park(); delete R.parked[key]; R.run = r; R.go("session"); };
   const discard = key => { delete R.parked[key]; keep(); R.show(); };
   const leave = () => { const t = R.run.test, d = R.run.mode === "daily", c = R.run.opt.duel; park(); R.go(c ? "d-" + c : d ? "daily" : homeOf(t)); };
-  const homeOf = id => ({ weak: "weak", review: "review", retry: "review", video: "video" }[id] || (id.startsWith("f-") ? "firm-" + id.slice(2) : id === "mix-mat1" ? "mat" : id.startsWith("mix-") ? "p-" + id.slice(4) : "t-" + id));
+  const homeOf = id => ({ weak: "weak", review: "review", retry: "review", video: "video", clash: "challenge" }[id] || (id.startsWith("f-") ? "firm-" + id.slice(2) : id === "mix-mat1" ? "mat" : id.startsWith("mix-") ? "p-" + id.slice(4) : "t-" + id));
   function startBlock(b, fresh) { const B = Plan.BLOCK[b]; start(B.test, "daily", Object.assign({ block: b, fresh }, B.opt)); }
 
   /* the questions for part k. In a challenge everyone gets the same ones, whatever they have done before */
-  const deal = (s, k, opt) => (opt.seed ? Store.fair(() => s.make(Duel.dice(opt.seed, k), () => 1, opt.mem || (opt.mem = {}))) : s.make(rng, weightFor(s.stat), opt));
+  const deal = (s, k, opt) => (opt.seed ? Store.fair(() => s.make(Duel.dice(opt.seed, k), () => 1, s.clash ? opt : opt.mem || (opt.mem = {}))) : s.make(rng, weightFor(s.stat), opt));
   function nextPart() {
     const r = R.run, specs = partsOf(r); r.p++;
     if (r.p >= specs.length) return finishRun();
     const s = specs[r.p], P = r.parts[r.p] = { ans: [], i: 0, spent: 0, qspent: 0, stage: "go" };
-    ["kind", "name", "secs", "per", "first", "rest", "back", "skip", "mark", "quick", "endless", "stat", "calc", "nocalc", "chat", "sqlpad", "game", "rounds", "from"].forEach(k => { if (s[k] !== undefined) P[k] = s[k]; });
+    ["kind", "name", "secs", "per", "first", "rest", "back", "skip", "mark", "quick", "endless", "clash", "stat", "calc", "nocalc", "chat", "sqlpad", "game", "rounds", "from"].forEach(k => { if (s[k] !== undefined) P[k] = s[k]; });
     if (P.kind === "set") {
       const m = deal(s, r.p, r.opt), g = r.opt.seed ? Duel.dice(r.opt.seed, 50 + r.p) : rng, o = Array.isArray(m) ? { qs: m } : m; P.qs = o.qs; if (o.secs) P.secs = o.secs; ["tabs", "exs", "title", "intro"].forEach(k => { if (o[k]) P[k] = o[k]; });
       P.qs.forEach(q => { if (q.k === "order" && q.a.every((x, i) => x === i)) { const mix = Gen.kit(g).shuffle(q.items.map((_, i) => i)), was = q.items; q.items = mix.map(i => was[i]); q.a = q.a.map(x => mix.indexOf(x)); } });
@@ -117,10 +117,11 @@ window.Runner = (function () {
   const dealt = (q, a) => Kinds.given(q, a) || (q.k === "self" && !!a.gone && !a.skipped);
   const locked = (P, a) => a.over || (real() && !P.back && a.gone);
   function mark(q, a) { const g = Kinds.grade(q, a); a.s = g.s; a.ok = g.ok; return g; }
-  function jump(i) { const P = part(); if (P.kind !== "set" || (real() && !P.back) || i < 0 || i >= P.qs.length) return; if (P.stage === "go") stamp(); delete P.tour; P.i = i; P.qspent = 0; P.stage = "go"; R.show(1); }
+  function jump(i) { const P = part(); if (P.kind !== "set" || P.clash || (real() && !P.back) || i < 0 || i >= P.qs.length) return; if (P.stage === "go") stamp(); delete P.tour; P.i = i; P.qspent = 0; P.stage = "go"; R.show(1); }
   function step(timeout) {
     const P = part(), a = cur(); stamp(); a.gone = true; if (timeout) a.late = true;
-    if (P.endless && P.i >= P.qs.length - 3) P.qs = P.qs.concat(testOf(R.run.test).parts[R.run.p].make(R.run.opt.seed ? Duel.dice(R.run.opt.seed, 100 + P.qs.length) : rng, () => 1));
+    if (P.clash && P.i >= P.qs.length - 3) P.qs = P.qs.concat(Clash.more(P, R.run.opt));
+    else if (P.endless && P.i >= P.qs.length - 3) P.qs = P.qs.concat(testOf(R.run.test).parts[R.run.p].make(R.run.opt.seed ? Duel.dice(R.run.opt.seed, 100 + P.qs.length) : rng, () => 1));
     P.qspent = 0;
     if (P.tour) { const n = P.tour.find(i => i > P.i); if (n !== undefined) { P.i = n; return R.show(1); } delete P.tour; P.stage = "check"; return R.show(1); }
     if (P.i + 1 < P.qs.length) { P.i++; return R.show(1); }
@@ -128,7 +129,7 @@ window.Runner = (function () {
     endPart();
   }
   function forward() {
-    const P = part(), q = P.qs[P.i], a = cur();
+    const P = part(), q = P.qs[P.i], a = cur(); if (P.clash) { if (!a.over && P.shown) check(); return; }
     if (!real()) { if (a.over && unsaid(q, a)) { a.bad = "Press one of the two buttons first, so your score is right."; return R.show(); } return a.over ? step() : check(); }
     if (q.k === "self") delete a.skipped;
     const some = Kinds.given(q, a) || (Array.isArray(a.v) && a.v.length > 0), bad = some && Kinds.problem(q, a);
@@ -139,7 +140,7 @@ window.Runner = (function () {
   function check() {
     const P = part(), q = P.qs[P.i], a = cur(); if (a.over) return; stamp(); a.bad = Kinds.problem(q, a); if (a.bad) return R.show();
     if (q.k === "sql") { if (!Sql.ready()) { a.bad = "The database is still loading. Try again in a moment."; return R.show(); } sqlGood(q, a); }
-    const g = mark(q, a);
+    const g = mark(q, a); if (P.clash) { a.over = true; R.fresh = true; Clash.answered(P, a); return R.show(); }
     if (!g.ok && ["type", "sheet", "sql"].includes(q.k) && (q.k !== "type" || !a.tries)) {
       a.tries = (a.tries || 0) + 1; if (q.hint) a.hint = a.hint || true;
       a.bad = q.k === "sql" ? sqlDiff(q, a) : q.k === "sheet" ? `Not yet. The result should be ${Kinds.said(Kinds.value(q.sol)).replace(/<[^>]+>/g, "").replace("Result: ", "")}.` : q.hint ? "Not quite. Have another go with the hint." : "Not quite. Have another go.";
@@ -176,7 +177,7 @@ window.Runner = (function () {
     Mat.note(tried.filter(x => x.q.bank).map(x => [x.q.bank, x.a.ok && !x.a.hint]));
     Seen.mark([...new Set(tried.map(x => x.q.fx).filter(Boolean))]);
     if (tried.some(x => x.q.k === "sjt")) { const t = Store.get("talk"); t.sjt = t.sjt || {}; tried.forEach(x => { if (x.q.k === "sjt") t.sjt[x.q.id] = R.run.date; }); Store.set("talk", t); }
-    return { name: P.name, kind: "set", right, wrong, blank, total: list.length, score, max, text, secs: Math.round(P.spent), of: P.endless ? 0 : P.qs.length, count: P.endless ? right : undefined, tq: tq.n ? { n: tq.n, t: Math.round(tq.t * 10) / 10, lim: Math.round(tq.lim * 10) / 10 } : undefined };
+    return { name: P.name, kind: "set", right, wrong, blank, total: list.length, score, max, text, secs: Math.round(P.spent), of: P.endless ? 0 : P.qs.length, count: P.endless && !P.clash ? right : undefined, tq: tq.n ? { n: tq.n, t: Math.round(tq.t * 10) / 10, lim: Math.round(tq.lim * 10) / 10 } : undefined };
   }
   /* a question that can be asked again on its own, with the tables it needs */
   function whole(P, q) {
@@ -214,7 +215,7 @@ window.Runner = (function () {
 
   /* ---------- the session screen ---------- */
   function Session() {
-    const r = R.run, t = testOf(r.test), P = part(), specs = partsOf(r), n = specs.length;
+    const r = R.run, t = testOf(r.test), P = part(), specs = partsOf(r), n = specs.length; if (P.clash) return Clash.Session(r, P);
     const mode = { real: "Timed test", practice: "Practice", daily: "Daily session" }[r.opt.duel ? "duel" : r.mode] || (r.opt.race ? "Live race" : "Challenge");
     let steps = "";
     if (r.mode === "daily") { const d = Plan.dayDoc(r.date).blocks, rows = Plan.planFor(r.date).rows; if (rows.length > 1) steps = `<ol class="steps">${rows.map(b => `<li class="${b === r.block ? "on" : d[b] ? "did" : ""}">${b === r.block || d[b] ? `<span ${b === r.block ? 'aria-current="step"' : ""}>${d[b] ? icon("check") : ""}${Plan.BLOCK[b].name}</span>` : `<button data-act="block" data-v="${b}">${Plan.BLOCK[b].name}</button>`}</li>`).join("")}</ol>`; }
@@ -444,7 +445,7 @@ window.Runner = (function () {
     leave, begin() { const P = part(); P.wait = false; P.spent = 0; P.qspent = 0; R.show(1); },
     next: forward, back: () => jump(part().i - 1), jump: v => jump(+v),
     flag() { const a = cur(); a.flag = !a.flag; R.show(); },
-    skip() { const P = part(), a = cur(); if (locked(P, a) || (real() && P.skip === false)) return; if (!P.back || !real()) { delete a.v; delete a.draft; } a.skipped = true; a.bad = ""; step(); },
+    skip() { const P = part(), a = cur(); if (P.clash) return Clash.skip(); if (locked(P, a) || (real() && P.skip === false)) return; if (!P.back || !real()) { delete a.v; delete a.draft; } a.skipped = true; a.bad = ""; step(); },
     hint() { const P = part(), a = cur(); a.hint = P.qs[P.i].bank ? Math.min((+a.hint || 0) + 1, P.qs[P.i].hint) : true; R.show(); },
     selfpick(v) { const [i, x] = v.split(":").map(Number), P = part(); P.ans[i].v = x; mark(P.qs[i], P.ans[i]); R.show(); },
     count() { const a = cur(); a.ok = true; a.s = 1; a.own = 1; a.tries = 0; R.show(); },
@@ -461,7 +462,7 @@ window.Runner = (function () {
         return R.show();
       }
       a.v = q.k === "tfc" ? v : +v; delete a.skipped;
-      if (!real()) { stamp(); mark(q, a); a.over = true; R.fresh = true; return R.show(); }
+      if (!real()) { stamp(); mark(q, a); a.over = true; R.fresh = true; if (P.clash) Clash.answered(P, a); return R.show(); }
       if (P.quick) { a.over = !P.back; return step(); } R.show();
     },
     slot(v) { const a = cur(), [w, d] = v.split(",").map(Number); if (locked(part(), a)) return; a.v = a.v || []; if (a.v[w] === d) a.v[w] = null; else { a.v = Array.from({ length: 5 }, (_, i) => (a.v[i] === d ? null : a.v[i] === undefined ? null : a.v[i])); a.v[w] = d; } R.show(); },
@@ -578,7 +579,7 @@ window.Runner = (function () {
   const REVIEW = { id: "review", track: "drills", name: "Spaced review", parts: [{ kind: "set", name: "Spaced review", stat: "", make: () => Study.load(Study.due()).slice(0, 15), back: true, skip: true, calc: true }] };
   /* the same questions again: the wrong ones or the flagged ones from one attempt, or everything on the review list */
   const RETRY = { id: "retry", track: "drills", name: "Try again", parts: [{ kind: "set", name: "Try again", stat: "", make: (r, w, o) => again(o || {}), back: true, skip: true, calc: true }] };
-  const SPECIAL = { weak: WEAK, review: REVIEW, retry: RETRY }; Object.defineProperty(SPECIAL, "video", { enumerable: true, get: () => Hire.TEST });
+  const SPECIAL = { weak: WEAK, review: REVIEW, retry: RETRY }; Object.defineProperty(SPECIAL, "video", { enumerable: true, get: () => Hire.TEST }); Object.defineProperty(SPECIAL, "clash", { enumerable: true, get: () => Clash.TEST });
   const missed = (e, q, a) => (e.mode === "real" || a.over || a.gave || Kinds.given(q, a)) && !a.ok;
   function again(o) {
     if (!o.from) return Study.load(Study.waiting()).slice(0, 20);
@@ -604,5 +605,5 @@ window.Runner = (function () {
   }
   function weak() { return Object.entries(Store.get("stats").types || {}).filter(([, x]) => x.n >= 2).map(([k, x]) => { const i = k.indexOf(":"), b = k.slice(0, i), t = k.slice(i + 1); return { b, t, n: x.n, ok: x.last.reduce((a, c) => a + c, 0), of: x.last.length }; }).filter(w => w.ok < w.of && w.b !== "sjt" && (TESTS.some(t => !CASEY.includes(t.id) && t.parts.some(p => p.stat === w.b)) || Practice.has(w.b, w.t))).sort((a, b) => a.ok / a.of - b.ok / b.of || b.n - a.n); }
 
-  return Object.assign(R, { start, deal, nextSum, slip, startBlock, resume: resumeSafe, discard, park, act, Session, after, input, enter, cellClick, restore, keep, part, cur, jump, weak, WEAK, SPECIAL, homeOf, partsOf, missed, typeName, fastest, testOf, problem, checks, live: () => live, TARGET, SLOTS });
+  return Object.assign(R, { start, deal, step, nextSum, slip, startBlock, resume: resumeSafe, discard, park, act, Session, after, input, enter, cellClick, restore, keep, part, cur, jump, weak, WEAK, SPECIAL, homeOf, partsOf, missed, typeName, fastest, testOf, problem, checks, live: () => live, TARGET, SLOTS });
 })();

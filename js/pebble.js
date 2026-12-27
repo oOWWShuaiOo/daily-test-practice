@@ -11,7 +11,10 @@ window.Pebble = (function () {
     happy: `${L("M60 139q10-13 20 0M108 139q10-13 20 0", 5.6)}<path d="M82 148h24q-1 13-12 13t-12-13z" fill="#7c2f3b"/><path d="M87 157.500q7-4.500 14 0-2.500 3.500-7 3.500t-7-3.500z" fill="#ff9c9c"/>`,
     sleep: `${L("M60 136q10 9 20 0M108 136q10 9 20 0", 5.4)}${L("M89 154h10", 4.6)}`,
     think: `${eyes(136, 3, -4.6)}${L("M60 119q9-5 18-2M109 113q10-6 19 0", 4.8)}${L("M88 155q6 3 13-2", 4.8)}`,
-    oops: `${eyes(138, 2, -3.4)}${L("M59 122q8-7 18-7M129 122q-8-7-18-7", 4.8)}${L("M84 157q5-6 10 0t10 0", 4.8)}<path d="M150 92q9 12 0 17-9-5 0-17z" fill="#7cc6ec"/>`
+    oops: `${eyes(138, 2, -3.4)}${L("M59 122q8-7 18-7M129 122q-8-7-18-7", 4.8)}${L("M84 157q5-6 10 0t10 0", 4.8)}<path d="M150 92q9 12 0 17-9-5 0-17z" fill="#7cc6ec"/>`,
+    /* these two are for the rock clash */
+    fierce: `${eyes(139, 2.4, -2.6)}<path d="M54 112l34 13v-14l-32-12zM134 112l-34 13v-14l32-12z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="76" y="151" width="36" height="15" rx="5" fill="#fff" stroke="${INK}" stroke-width="4"/>${L("M85 152v13M94 152v13M103 152v13M77 158.500h34", 2.6)}`,
+    scared: `${[70, 118].map(x => `<ellipse cx="${x}" cy="136" rx="15" ry="17" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="${x + 1}" cy="137" r="5" fill="${INK}"/>`).join("")}${L("M52 113q9-9 19-7M136 113q-9-9-19-7", 4.8)}<ellipse cx="94" cy="163" rx="10" ry="8" fill="#7c2f3b" stroke="${INK}" stroke-width="4"/><path d="M150 88q9 12 0 17-9-5 0-17z" fill="#7cc6ec"/>`
   };
   const PROP = {
     cap: `<g transform="translate(2 28) rotate(-3 110 46)"><path d="M78 36q32-14 64 0v14q-32-13-64 0z" fill="#23495e"/><path d="M110 8l56 20-56 20-56-20z" fill="#33708f"/><path d="M54 28l56 20 56-20v5l-56 20-56-20z" fill="#23495e"/><path d="M110 28l42 10v18" fill="none" stroke="#f3c64f" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="152" cy="59" r="5" fill="#f3c64f"/></g>`,
@@ -28,7 +31,7 @@ window.Pebble = (function () {
   /* a hat takes the place of a cap or headphones, a crown takes the place of a hat, and nothing is drawn twice in the same spot */
   const HEAD = { cap: 1, phones: 1 }, NIGHT = /edge|space|moon|planets|stars/;
   function fits(l, prop) { if (!l) return [l, prop]; if (prop === "crown") return [Object.assign({}, l, { hat: "" }), prop]; if ((HEAD[prop] && l.hat) || (prop === "tie" && (l.coat || l.more.includes("trees"))) || (prop === "watch" && l.more.includes("peaks"))) return [l, ""]; return [l, prop]; }
-  /* mood: open, happy, sleep, think, oops. o: prop, wear (everything from one place in wear.js), look (a mix of pieces, or 0 for none. Left out, it's
+  /* mood: open, happy, sleep, think, oops, fierce, scared. o: prop, wear (everything from one place in wear.js), look (a mix of pieces, or 0 for none. Left out, it's
      the one you chose), rock (one from rocks.js, or whichever Pebble is now), hid (show only the shape), up (jumping out of the water), cls, on (the
      stones it's standing on, from tower.js) */
   function draw(mood, o) {

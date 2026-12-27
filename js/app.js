@@ -19,7 +19,7 @@
     if (route === "session" && !R.run) { route = "home"; history.replaceState(null, "", "#home"); }
     R.view = route === "session" ? "session" : "page";
     const was = document.activeElement, back = was && was.matches && was.matches("main button:focus-visible") ? [was.dataset.act, was.dataset.v] : null, scrolls = top ? [] : [...main.querySelectorAll(".scroll")].map(s => [s.scrollLeft, s.scrollTop]);
-    const live = route === "video" && H.inside(), test = route === "session" || live; main.className = `${test ? "session" : ""} ${top ? "enter" : ""}`; document.body.classList.toggle("focus", test); main.innerHTML = page(); Mat.fill(main); menu(top);
+    const live = route === "video" && H.inside(), test = route === "session" || live; main.className = `${test ? "session" : ""} ${top ? "enter" : ""}`; document.body.classList.toggle("focus", test); main.innerHTML = page(); Clash.place(); Mat.fill(main); menu(top);
     [...main.querySelectorAll(".scroll")].forEach((s, i) => { if (scrolls[i]) [s.scrollLeft, s.scrollTop] = scrolls[i]; });
     if (route === "session") { R.after(); R.keep(); } else P.charts(); if (route === "video" || /^[va]-/.test(route)) H.after();
     if (top) { scrollTo(0, 0); const n = main.querySelector(".score[data-n]"); if (n) UI.countUp(n); if (main.querySelector("[data-party]")) Pebble.party(); }
@@ -71,7 +71,7 @@
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
-    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
+    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act] || Clash.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
     const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); const to = a.hash.slice(1); if (location.hash !== a.hash) history.pushState(null, "", a.hash); open(OLD[to] !== undefined ? OLD[to] : to); return; }
     const td = e.target.closest("td[data-ref]"); if (td && route === "session") R.cellClick(td, e.shiftKey);
     if (e.target === $("help") || e.target.id === "peek") e.target.close();

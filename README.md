@@ -14,6 +14,7 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Python, with help when you're stuck.** 45 problems that run in the browser. Flag one you can't do, or miss it twice, and it shows two or three easier ones that build up to it, with what each one teaches.
 - **Challenge a friend.** Pick a topic, a test or quick sums, then send a link. You both get the same questions and the same time, and the link carries the scores. There's no account, and nothing is stored on a server.
 - **Race live.** Make a race, send the link, and everyone starts the same questions at the same moment. You see how far along the others are, and who won at the end.
+- **Rock clash.** A race for two, or against the computer. Your rocks start on two mountains and roll towards each other. Right answers make yours faster and hotter, wrong ones slow it down, and the faster rock smashes the other at the bottom.
 - **Test planner.** Pick a firm or a kind of test, the due date, how deep to go and how long you have each day. The app plans every day up to the date and changes the plan as your results come in.
 - **Learn.** 32 short lessons with worked examples, 14 example answers with a weak and a strong version side by side, and a formula sheet.
 - **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. It checks that it can hear you before the clock starts, and if the window can't turn speech into words, your computer's own dictation can type them. Videos stay in your browser.
@@ -38,6 +39,10 @@ A web app for practising the online tests and interviews used by trading firms, 
 | ![Picking what to play on](pictures/challenge.png) | ![Scores side by side, with each question ticked or crossed](pictures/challenge-result.png) |
 
 ![Three people racing on number sequences, with a bar showing how far along each one is](pictures/race.png)
+
+| **Rock clash** | **The ending** |
+| --- | --- |
+| ![Two rocks on fire rolling towards each other above a sum to answer](pictures/rock-clash-roll.jpg) | ![The two rocks pushing against each other, with their speeds underneath](pictures/rock-clash.jpg) |
 
 ## Run it on your computer
 
@@ -67,6 +72,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/run.js`, `js/kinds.js`, `js/games.js` | The clock, each kind of question, and the games |
 | `js/duel.js` | Challenge links: the same questions for both people, and the scores |
 | `js/live.js`, `js/race-config.js`, `firebase/` | Live races, which database they use, and the rules that protect it |
+| `js/clash.js`, `js/roll.js`, `css/clash.css` | Rock clash: the rules and the computer player, and the drawing of the mountains and the ending |
 | `js/prep.js`, `js/prep-bank.js` | The planner |
 | `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
 | `js/hire.js`, `js/hire-bank.js`, `js/ears.js` | The video interview, and turning speech into words |

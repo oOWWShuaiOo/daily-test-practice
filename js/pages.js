@@ -176,7 +176,7 @@ window.Pages = (function () {
   }
 
   /* ---------- the dashboard ---------- */
-  const scored = l => [...new Set(l.map(a => a.test))].filter(id => !["weak", "review", "retry"].includes(id)).map(id => { const t = Runner.testOf(id); return t && { id, t, l: tries(id).filter(a => val(a) !== undefined && counts(t, a) && !a.part) }; }).filter(x => x && x.l.length).sort((a, b) => b.l[b.l.length - 1].at - a.l[a.l.length - 1].at);
+  const scored = l => [...new Set(l.map(a => a.test))].filter(id => !["weak", "review", "retry", "clash"].includes(id)).map(id => { const t = Runner.testOf(id); return t && { id, t, l: tries(id).filter(a => val(a) !== undefined && counts(t, a) && !a.part) }; }).filter(x => x && x.l.length).sort((a, b) => b.l[b.l.length - 1].at - a.l[a.l.length - 1].at);
   const kindIds = t => (t.track === "firms" ? "firms" : t.track), KINDS = () => TRACKS.map(k => [k.id, k.name]).concat([["firms", "Full firm runs"]]);
   function Overview(l, days) {
     if (!l.length && !days.length) return none("Nothing here yet. Take a test and your scores, times and wrong answers are kept here.", "tests", "Pick a test");
@@ -246,6 +246,7 @@ window.Pages = (function () {
     if (e.mode === "daily" && UI.dayOf(e.at) === date) { const n = Plan.left(date)[0]; next = n ? `<button class="go" data-act="block" data-v="${n}" data-focus>Next: ${Plan.BLOCK[n].name.toLowerCase()} <kbd>Enter</kbd></button>` : `<a class="btn go" href="#daily">All done for today</a>`; if (n) next += `<a class="btn" href="#daily">Today's list</a>`; }
     else if (e.test === "weak") next = `<button class="go" data-act="weak">Practise more of these</button>`;
     else if (e.test === "review" || e.test === "retry") next = Study.due().length ? `<button class="go" data-act="review">Review ${Study.due().length} more</button>` : `<a class="btn go" href="#home">Back to home</a>`;
+    else if (e.test === "clash") next = `<a class="btn go" href="#challenge">Start another clash</a>`;
     else if (t && t.mix) next = `<button class="go" data-act="again" data-v="${e.mode}:${e.test}">${e.opt && e.opt.ids ? "Do these again" : "Same again, new questions"}</button><a class="btn" href="#p-${t.topic}">${e.opt && e.opt.ids ? "Back to every question" : "Change what's in it"}</a>`;
     else if (t && t.firm) next = `<a class="btn go" href="#firm-${t.slug}">Back to ${esc(t.firms[0])}</a>`;
     else if (t) next = `<button class="go" data-act="again" data-v="${e.mode}:${e.test}">${e.mode === "real" ? "Take it again" : "Go again"}</button><a class="btn" href="#t-${e.test}">About this test</a>`;
