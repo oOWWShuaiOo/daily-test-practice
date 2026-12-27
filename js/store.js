@@ -4,7 +4,7 @@
 window.Store = (function () {
   "use strict";
   const KEY = "daily-practice:v1";
-  let docs = {}, col = null, ready = false, onChange = () => {}, onStatus = () => {};
+  let docs = {}, plain = false, col = null, ready = false, onChange = () => {}, onStatus = () => {};
   const writing = {}, again = {};
   try { docs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { docs = {}; }
 
@@ -56,8 +56,10 @@ window.Store = (function () {
 
   return {
     connect,
-    get: id => (docs[id] ? copy(docs[id]) : {}),
-    set(id, body) { body.ts = Date.now(); docs[id] = copy(body); keepLocal(); push(id); },
+    get: id => (docs[id] && !plain ? copy(docs[id]) : {}),
+    set(id, body) { if (plain) return; body.ts = Date.now(); docs[id] = copy(body); keepLocal(); push(id); },
+    /* run f as if nothing was saved, so that a challenge is the same for everyone */
+    fair(f) { plain = true; try { return f(); } finally { plain = false; } },
     days: () => Object.keys(docs).filter(k => k.startsWith("day-")).sort().map(k => Object.assign({ date: k.slice(4) }, copy(docs[k]))),
     listen(change, status) { onChange = change; onStatus = status; }
   };

@@ -27,6 +27,7 @@ window.Kinds = (function () {
   const cls = (q, a, i, show) => (show.reveal ? (i === q.a ? "right" : i === a.v ? "wrong" : "") : i === a.v ? "sel" : "");
   const seqRow = q => (q.seq ? `<div class="terms">${q.seq.map(t => `<span>${esc(t)}</span>`).join("")}<span class="gap">?</span></div>` : "");
   function picture(q, a, show) {
+    if (q.bank) return Mat.ask(q);
     let h = "";
     if (q.mat) h += `<div class="matrix">${q.mat.map(c => `<span>${fig(c)}</span>`).join("")}<span class="gap">${show && show.reveal ? fig(q.opts[q.a]) : "?"}</span></div>`;
     if (q.row) h += `<div class="matrix five">${q.row.map(c => `<span>${fig(c)}</span>`).join("")}<span class="gap">${show && show.reveal ? fig(q.opts[q.a]) : "?"}</span></div>`;
@@ -52,7 +53,9 @@ window.Kinds = (function () {
       const v = a.v || [];
       return `<div class="scroll"><table class="assign"><thead><tr><th></th>${q.slots.map(s => `<th scope="col">${esc(s)}</th>`).join("")}</tr></thead><tbody>${q.who.map((w, i) => `<tr><th scope="row">${esc(w)}</th>${q.slots.map((s, j) => { const on = v[i] === j, r = q.a[i] === j; return `<td><button data-act="slot" data-v="${i},${j}" ${show.open ? "" : "disabled"} aria-pressed="${on}" aria-label="${esc(w)} on ${esc(s)}" class="${show.reveal ? (r ? "right" : on ? "wrong" : "") : on ? "sel" : ""}">${on || (show.reveal && r) ? icon("check") : ""}</button></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
     },
-    type: (q, a, show) => (show.open || String(a.draft || "").trim() ? `<div class="type"><label for="ans">Your answer</label>${CodeKeys.digits("ans", `<input id="ans" data-in="draft" ${show.open ? "" : "disabled"} ${show.open && show.focus ? "data-focus" : ""} autocomplete="off" autocapitalize="off" value="${esc(a.draft || "")}" placeholder="${q.pct || q.pct100 ? "Such as 12.5%" : q.val > 0 && q.val < 1 && !q.tol ? "Fraction or decimal" : ""}">`, !!show.open)}</div>` : ""),
+    type: (q, a, show) => (show.open || String(a.draft || "").trim() ? `<div class="type"><label for="ans">Your answer</label>${CodeKeys.digits("ans", `<input id="ans" data-in="draft" ${show.open ? "" : "disabled"} ${show.open && show.focus ? "data-focus" : ""} autocomplete="off" autocapitalize="off" value="${esc(a.draft || "")}" placeholder="${q.bank ? "A number, or a fraction like 5/12" : q.pct || q.pct100 ? "Such as 12.5%" : q.val > 0 && q.val < 1 && !q.tol ? "Fraction or decimal" : ""}">`, !!show.open)}</div>` : ""),
+    /* worked out on paper, then compared with a solution. He says how he went. */
+    self: (q, a, show) => (show.open || String(a.draft || "").trim() ? `<div class="type"><label for="ans">Your answer, if you'd like to write it down</label><input id="ans" data-in="draft" ${show.open ? "" : "disabled"} autocomplete="off" value="${esc(a.draft || "")}"></div>` : ""),
     interval(q, a, show) {
       const v = a.v || [];
       return `<div class="pair"><div class="type"><label for="lo">Lowest it could be</label>${CodeKeys.digits("lo", `<input id="lo" data-in="v" data-i="0" ${show.focus && show.open ? "data-focus" : ""} ${show.open ? "" : "disabled"} inputmode="decimal" autocomplete="off" value="${esc(v[0] || "")}">`, !!show.open)}</div><div class="type"><label for="hi">Highest it could be</label>${CodeKeys.digits("hi", `<input id="hi" data-in="v" data-i="1" ${show.open ? "" : "disabled"} inputmode="decimal" autocomplete="off" value="${esc(v[1] || "")}">`, !!show.open)}</div></div>`;
@@ -141,6 +144,7 @@ window.Kinds = (function () {
       case "type": s = near(q, a.draft) ? 1 : 0; break;
       case "write": { const t = (a.ticks || []).length / q.ticks.length; s = q.val === undefined ? t : (near(q, a.draft) ? 0.5 : 0) + t / 2; return { s, ok: s >= 0.75 }; }
       case "sjt": s = ((a.best === q.best) + (a.worst === q.worst)) / 2; break;
+      case "self": s = a.v ? 1 : 0; break;
       case "sql": s = a.good ? 1 : 0; break;
       case "sheet": s = sheetOk(q, a) ? 1 : 0; break;
       case "model": { const b = LBO.blanks(); s = b.filter(r => LBO.ok(r, (a.cells || {})[r])).length / b.length; break; }
@@ -150,6 +154,7 @@ window.Kinds = (function () {
   }
   /* what's missing before it can be marked */
   function problem(q, a) {
+    if (q.k === "self") return "";
     if (q.k === "type" && !numbers(a.draft).length) return "Type a number, such as 5/12, 0.42 or 42%.";
     if (q.k === "multi" && (a.v || []).length !== q.n) return `Pick ${q.n}.`;
     if (q.k === "order" && !given(q, a)) return "Tap every one of them first.";
@@ -167,7 +172,7 @@ window.Kinds = (function () {
     return q.ans || "";
   }
   function after(q, a) {      /* shown under the working */
-    let h = "";
+    let h = q.bank ? Mat.work(q) : "";
     if (q.k === "sql" || q.k === "sheet") h += `<pre>${esc(q.sol)}</pre>`;
     if (q.k === "write") h += `<p><b>One good answer</b></p>${UI.paras(q.model)}`;
     if (q.after) h += exhibits(q.after);
@@ -179,6 +184,6 @@ window.Kinds = (function () {
 
   return {
     body: (q, a, show) => (DRAW[q.k] || DRAW.mc)(q, a, show), picture, given, grade, problem, answer, after, ticks, title, pad, schema, shown, said, value, LBO, near,
-    TFC, needsCheck: q => !["mc", "tfc"].includes(q.k), text: q => ["type", "interval", "fields", "write", "sql", "sheet", "model"].includes(q.k)
+    TFC, needsCheck: q => !["mc", "tfc"].includes(q.k), text: q => ["type", "self", "interval", "fields", "write", "sql", "sheet", "model"].includes(q.k)
   };
 })();

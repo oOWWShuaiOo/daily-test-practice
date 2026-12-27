@@ -12,6 +12,7 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Daily practice.** Five short blocks a day, with a timed mock on Saturdays if you want one.
 - **Tests.** More than 60 timed or untimed tests: numerical, verbal, logical, Watson Glaser, mental maths, probability, number sequences, Python, SQL, Excel, online cases and work scenarios. Timed mode runs a real clock and shows the answers at the end. Practice mode gives hints and working as you go.
 - **Python, with help when you're stuck.** 45 problems that run in the browser. Flag one you can't do, or miss it twice, and it shows two or three easier ones that build up to it, with what each one teaches.
+- **Challenge a friend.** Pick a topic, a test or quick sums, then send a link. You both get the same questions and the same time, and the link carries the scores. There's no account, and nothing is stored on a server.
 - **Test planner.** Pick a firm or a kind of test, the due date, how deep to go and how long you have each day. The app plans every day up to the date and changes the plan as your results come in.
 - **Learn.** 32 short lessons with worked examples, 14 example answers with a weak and a strong version side by side, and a formula sheet.
 - **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. It checks that it can hear you before the clock starts, and if the window can't turn speech into words, your computer's own dictation can type them. Videos stay in your browser.
@@ -32,6 +33,8 @@ A web app for practising the online tests and interviews used by trading firms, 
 | ![The list of tests](pictures/tests.png) | ![Lessons](pictures/learn.png) |
 | **Test planner** | **Code box** |
 | ![Planner](pictures/planner.png) | ![Code box with arrow buttons](pictures/code.png) |
+| **Challenge a friend** | **Who won** |
+| ![Picking what to play on](pictures/challenge.png) | ![Scores side by side, with each question ticked or crossed](pictures/challenge-result.png) |
 
 ## Run it on your computer
 
@@ -57,6 +60,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/topics.js`, `js/practice.js` | The topics and their parts, and the page that puts a set together |
 | `js/tests.js`, `js/firms.js` | The list of tests, and which firm uses which |
 | `js/run.js`, `js/kinds.js`, `js/games.js` | The clock, each kind of question, and the games |
+| `js/duel.js` | Challenge links: the same questions for both people, and the scores |
 | `js/prep.js`, `js/prep-bank.js` | The planner |
 | `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
 | `js/hire.js`, `js/hire-bank.js`, `js/ears.js` | The video interview, and turning speech into words |
@@ -66,7 +70,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/tower.js`, `js/sky.js`, `js/art.js` | The tower of stones, the places it climbs through, and the drawings in them |
 | `pyodide/`, `sqljs/` | Python and SQLite, running inside the browser |
 | `tests/` | Scripts that check the questions and answers |
-| `mat-questions/` | A separate bank of interview problems from Michigan Algorithmic Traders. The app doesn't load it, and its own README says how it's laid out |
+| `mat-questions/` | A separate bank of interview problems from Michigan Algorithmic Traders. This website doesn't load it, and its own README says how it's laid out |
 
 ## Check the questions
 

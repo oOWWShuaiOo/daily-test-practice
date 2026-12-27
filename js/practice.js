@@ -58,8 +58,8 @@ window.Practice = (function () {
   const topic = (id, group, k, ic, name, s, subs, more) => Object.assign({ id, group, k, ic, name, s, subs: subs.map(x => (CAP[`${id}.${x.id}`] ? Object.assign(x, { max: CAP[`${id}.${x.id}`] }) : x)).filter(x => x.part || x.max !== 0 || !x.stat || x.make && !(x.max === 0 && !fresh(x.stat, x.on.map(o => o.split(":")[1])).length)), counts: [5, 10, 15, 20, 30], n: 10, calc: true, tests: [], word: "question" }, more);
   const LIST = (window.TOPICS || (() => []))({ sum, seq, chance, puzzle, num, read, watson, make, test, sqlOf, excel, work, code, talk, game, sub, ex, step, topic, mine, typed, gather, hardSeq, W, kit }).filter(t => t.subs.length);
   /* everything at once: each part is a whole topic */
-  const MIX = { id: "mix", group: "", k: "games", ic: "mixed", name: "A mix of topics", s: "Pick the topics, and get a bit of each.", counts: [10, 15, 20, 30, 40], n: 15, calc: true, tests: [], word: "question", subs: LIST.filter(t => t.subs.some(x => !x.part)).map(t => { const S = t.subs.filter(x => !x.part); return { id: t.id, n: t.name, s: t.s, on: S.flatMap(x => x.on), pace: S.reduce((a, x) => a + x.pace, 0) / S.length, make: (r, n) => build({ subs: S }, share(S, n, r), r) }; }) };
-  const get = id => (id === "mix" ? MIX : LIST.find(t => t.id === id)), OF = {}; LIST.forEach(t => t.subs.forEach(x => x.on.forEach(o => { OF[o] = OF[o] || x; })));
+  const MIX = { id: "mix", group: "", k: "games", ic: "mixed", name: "A mix of topics", s: "Pick the topics, and get a bit of each.", counts: [10, 15, 20, 30, 40], n: 15, calc: true, tests: [], word: "question", subs: LIST.filter(t => t.subs.some(x => !x.part)).map(t => { const S = t.subs.filter(x => !x.part); return { id: t.id, n: t.name, s: t.s, on: S.flatMap(x => x.on), pace: S.reduce((a, x) => a + x.pace, 0) / S.length, make: (r, n) => { const l = r.rng.fair ? S.filter(x => !x.hand) : S; return build({ subs: l }, share(l, n, r), r); } }; }) };
+  const get = id => (id === "mix" ? MIX : LIST.find(t => t.id === id) || Mat.topic(id)), OF = {}; LIST.forEach(t => t.subs.forEach(x => x.on.forEach(o => { OF[o] = OF[o] || x; })));
   /* for the weak-spots set: more of one kind */
   const has = (b, t) => !!OF[`${b}:${t}`] && !OF[`${b}:${t}`].part, more = (b, t, n) => (has(b, t) ? put(OF[`${b}:${t}`], kit(Math.random), n) : []);
 
@@ -82,12 +82,13 @@ window.Practice = (function () {
   /* the run: one set of questions, then any problems, spoken answers or games one by one */
   const testOf = id => { const T = /^mix-/.test(id) && get(id.slice(4)); return T ? { id, mix: 1, topic: T.id, track: T.k, name: T.name, parts: [], firms: [], src: [], unsure: [], facts: [] } : null; };
   function parts(run) {
-    const T = get(run.test.slice(4)), o = run.opt, q = o.share, stats = [...new Set(T.subs.filter(x => q[x.id] && !x.part).map(x => x.stat || ""))], l = [];
+    const T = get(run.test.slice(4)), o = run.opt; if (o.ids) return [{ kind: "set", name: T.name, stat: "mat", calc: true, back: true, skip: true, make: () => o.ids.map(Mat.get).filter(Boolean).map(Mat.make) }];
+    const q = o.share, stats = [...new Set(T.subs.filter(x => q[x.id] && !x.part).map(x => x.stat || ""))], l = [];
     if (T.subs.some(x => !x.part && q[x.id])) l.push({ kind: "set", name: T.name, stat: stats.length === 1 ? stats[0] : "", calc: T.calc, back: true, skip: true, make: rng => { const qs = build(T, q, kit(rng)); return { qs, secs: qs.reduce((a, x) => a + (x.pace || 60), 0) }; } });
     (o.steps || []).forEach(([kind, v, name]) => l.push(kind === "code" ? { kind, name, id: v, secs: 900 } : kind === "talk" ? { kind, name, only: v } : { kind: "game", name, game: v })); return l;
   }
-  function plan(T, S) {
-    const r = kit(Math.random), subs = T.subs.filter(x => S.subs.includes(x.id)), q = share(subs, S.n, r), solved = Store.get("code").solved || {}, steps = [];
+  function plan(T, S, dice) {
+    const r = kit(dice || Math.random), subs = T.subs.filter(x => S.subs.includes(x.id)), q = share(subs, S.n, r), solved = Store.get("code").solved || {}, steps = [];
     subs.filter(x => x.part).forEach(x => { const l = x.part === "code" ? r.shuffle(x.v).sort((a, b) => !!solved[a] - !!solved[b]) : null; for (let i = 0; i < q[x.id]; i++) steps.push([x.part, l ? l[i] : x.v, l ? Runner.problem(l[i]).title : x.n]); });
     const mixed = r.shuffle(steps); return { subs: S.all ? null : S.subs, n: S.n, real: S.real ? 1 : 0, share: q, steps: mixed, fresh: 1 };
   }
@@ -95,7 +96,7 @@ window.Practice = (function () {
   /* ---------- what he picked last time, for each topic ---------- */
   function state(id) { const T = get(id), x = (Store.get("prefs").pick || {})[id] || {}, ids = T.subs.map(s => s.id), some = (x.subs || []).filter(s => ids.includes(s)), all = !x.subs; return { subs: all ? ids : some, all, n: x.n || T.n, real: !!x.real }; }
   function save(id, s) { const p = Store.get("prefs"), T = get(id); p.pick = p.pick || {}; p.pick[id] = { n: s.n, real: s.real ? 1 : 0 }; if (s.subs.length < T.subs.length) p.pick[id].subs = s.subs; Store.set("prefs", p); }
-  const again = (id, o) => { const T = get(id); return plan(T, { subs: o.subs || T.subs.map(s => s.id), all: !o.subs, n: o.n, real: o.real }); };
+  const again = (id, o) => { if (o.ids) return { ids: o.ids, fresh: 1 }; const T = get(id); return plan(T, { subs: o.subs || T.subs.map(s => s.id), all: !o.subs, n: o.n, real: o.real }); };
   function secs(T, S) { const l = T.subs.filter(x => S.subs.includes(x.id)); return l.length ? l.reduce((a, x) => a + x.pace, 0) / l.length * S.n : 0; }
   const most = (T, S) => { const l = T.subs.filter(x => S.subs.includes(x.id)); return l.some(x => !x.max) ? 60 : l.reduce((a, x) => a + x.max, 0); };
 
@@ -103,32 +104,32 @@ window.Practice = (function () {
   const GROUPS = ["Trading and maths", "Aptitude tests", "Finance", "Consulting and business", "Data and coding", "Interviews and games"];
   const overall = T => { const l = T.subs.map(rate).filter(Boolean); return l.length ? Math.round(l.reduce((a, x) => a + x.ok, 0) / l.reduce((a, x) => a + x.of, 0) * 100) : null; };
   let look = "";
-  const hits = () => { const w = look.toLowerCase().split(/\s+/).filter(Boolean); return LIST.flatMap(T => T.subs.filter(x => w.every(y => `${T.name} ${x.n} ${x.s}`.toLowerCase().includes(y))).map(x => ({ T, x }))).slice(0, 24); };
+  const all = () => (Mat.on ? LIST.concat(Mat.T) : LIST), hits = () => { const w = look.toLowerCase().split(/\s+/).filter(Boolean); return all().flatMap(T => T.subs.filter(x => w.every(y => `${T.name} ${x.n} ${x.s}`.toLowerCase().includes(y))).map(x => ({ T, x }))).slice(0, 24); };
   const card = T => { const a = overall(T); return `<li><a class="tcard k-${T.k}" href="#p-${T.id}"><i class="tic">${icon(T.ic)}</i><span><b>${esc(T.name)}</b><small>${esc(T.s)}</small></span><span class="bits"><span>${icon("tests")}${plural(T.subs.length, "part")}</span>${a === null ? "" : `<em class="${a < 60 ? "low" : ""}">${a}% right lately</em>`}</span></a></li>`; };
   function found() {
-    if (!look.trim()) return `${GROUPS.map(g => { const l = LIST.filter(T => T.group === g); return l.length ? `<section class="kind"><h2>${g}</h2><ul class="tcards">${l.map(card).join("")}</ul></section>` : ""; }).join("")}`;
+    if (!look.trim()) return `${GROUPS.map(g => { const l = all().filter(T => T.group === g); return l.length ? `<section class="kind"><h2>${g}</h2><ul class="tcards">${l.map(card).join("")}</ul></section>` : ""; }).join("")}`;
     const l = hits(); return l.length ? `<section class="kind"><h2>${plural(l.length, "part")} to practise</h2><ul class="lessons">${l.map(({ T, x }) => `<li><a href="#p-${T.id}" data-act="pone" data-v="${T.id}:${x.id}"><i class="badge k-${T.k}">${icon(T.ic)}</i><span><b>${esc(x.n)}</b><small>${esc(T.name)}</small></span>${icon("right")}</a></li>`).join("")}</ul></section>` : `<section class="card mid">${Pebble.draw("think", { prop: "glasses" })}<p class="lead">Nothing matches that. Try a shorter word.</p></section>`;
   }
   function All() {
     return `${Pages.crumbs([["Practice by topic"]])}${Pebble.band("practice", "Practice by topic", "Pick a topic, choose the parts you want, and say how many questions.", "happy")}
     <div class="filter"><p class="two-in"><label class="find">${icon("search")}<input id="pfind" type="search" placeholder="Find a part, like Bayes or bonds" aria-label="Find a part to practise" value="${esc(look)}"></label></p></div>
-    <ul class="quicks wide"><li class="k-games"><a class="btn" href="#p-mix">${icon("mixed")}<span><b>A mix of topics</b><small>Pick the topics, get a bit of each</small></span></a></li><li class="k-analytics"><button data-act="weak">${icon("star")}<span><b>Your weak spots</b><small>10 questions of the kinds you miss most</small></span></button></li><li class="k-banking"><a class="btn" href="#tests">${icon("tests")}<span><b>Whole tests</b><small>Modelled on the real format and timing</small></span></a></li></ul>
+    <ul class="quicks wide"><li class="k-games"><a class="btn" href="#p-mix">${icon("mixed")}<span><b>A mix of topics</b><small>Pick the topics, get a bit of each</small></span></a></li><li class="k-analytics"><button data-act="weak">${icon("star")}<span><b>Your weak spots</b><small>10 questions of the kinds you miss most</small></span></button></li><li class="k-banking"><a class="btn" href="#tests">${icon("tests")}<span><b>Whole tests</b><small>Modelled on the real format and timing</small></span></a></li>${Mat.on ? `<li class="k-trading"><a class="btn" href="#p-mat">${icon("prob")}<span><b>MAT question bank</b><small>${Mat.count().toLocaleString("en-US")} quant interview questions</small></span></a></li>` : ""}</ul>
     <div id="pfound">${found()}</div>`;
   }
   const time = s => { const m = Math.max(1, Math.round(s / 60)); return m < 90 ? plural(m, "minute") : `${Math.round(m / 30) / 2} hours`; };
   const say = (T, S) => { const max = most(T, S), n = Math.min(S.n, max); return !S.subs.length ? "Pick at least one part." : `${plural(n, T.word)} from ${S.subs.length === T.subs.length ? (T.subs.length === 1 ? "this topic" : `all ${T.subs.length} parts`) : plural(S.subs.length, "part")}, ${S.real ? "with" : "about"} ${time(secs(T, Object.assign({}, S, { n })) * (S.real || T.nohint ? 1 : 1.15))}.${S.n > max ? ` That's every one there is in ${S.subs.length === 1 ? "it" : "them"}.` : ""}`; };
   const go = (T, S) => `<button class="go" data-act="pgo" data-v="${T.id}" ${S.subs.length ? "" : "disabled"}>Start <span>${plural(Math.min(S.n, most(T, S) || 1), T.word)}</span> <kbd>Enter</kbd></button>`;
   function Page(id) {
-    const T = get(id); if (!T) return Pages.Missing(); const S = state(id), weak = T.subs.filter(x => { const a = rate(x); return a && a.of > 1 && a.pct < 75; }), park = ["practice", "real"].map(m => `${m}:mix-${id}`).filter(k => Runner.parked[k]), past = (Store.get("attempts").list || []).filter(a => a.test === "mix-" + id).slice(-5).reverse();
+    const T = get(id); if (!T || (T.bank && Mat.bad)) return Pages.Missing(); if (T.bank && !Mat.on) return Mat.Wait(); const S = state(id), weak = T.subs.filter(x => { const a = rate(x); return a && a.of > 1 && a.pct < 75; }), park = ["practice", "real"].map(m => `${m}:mix-${id}`).filter(k => Runner.parked[k]), past = (Store.get("attempts").list || []).filter(a => a.test === "mix-" + id).slice(-5).reverse();
     const L = [...new Set(T.subs.flatMap(x => x.on).map(o => { const i = o.indexOf(":"), l = Learn.forType(o.slice(0, i), o.slice(i + 1)); return l && l.id; }).concat(T.learn || []).filter(Boolean))].map(l => LESSONS.find(x => x.id === l)).filter(Boolean).slice(0, 7), same = (a, b) => a.length === b.length && a.every(x => b.some(y => y.id === x));
-    return `${Pages.crumbs([["Practice by topic", "practice"], [T.name]])}${Pages.flat("k-" + T.k, icon(T.ic), esc(T.name), esc(T.s))}
+    return `${Pages.crumbs([["Practice by topic", "practice"], [T.name]])}${Pages.flat("k-" + T.k, icon(T.ic), esc(T.name), esc(T.s))}${T.bank ? Mat.browse() : ""}
     ${park.length ? `<section class="card carry"><h2>You have one of these paused</h2><ul>${park.map(k => { const r = Runner.parked[k], q = r.parts[r.p]; return `<li><div><b>${q && q.qs ? `Question ${q.i + 1} of ${q.qs.length}` : `Step ${r.p + 1} of ${parts(r).length}`}</b><small>${r.mode === "real" ? "Against the clock, which is paused" : "With hints"}</small></div><button data-act="resume" data-v="${k}">Continue</button><button class="quiet" data-act="discard" data-v="${k}">Throw away</button></li>`; }).join("")}</ul></section>` : ""}
-    <div class="chooser"><section class="card"><div class="top"><div><h2>1. What do you want to practise?</h2><p>${S.subs.length === T.subs.length ? `All ${T.subs.length} are on. Tap one to take it out.` : `${S.subs.length} of ${T.subs.length} picked.`}</p></div></div>
+    <div class="chooser"><section class="card"><div class="top"><div><h2>1. What do you want to practise?</h2><p>${S.subs.length === T.subs.length ? `All ${T.subs.length} are on. Tap one to take it out.` : `${S.subs.length} of ${T.subs.length} picked.`}</p></div></div>${T.extra ? T.extra() : ""}
       <p class="chips small" role="group" aria-label="Pick quickly"><button class="chip ${S.subs.length === T.subs.length ? "on" : ""}" data-act="pset" data-v="${id}:all" aria-pressed="${S.subs.length === T.subs.length}">All</button><button class="chip ${S.subs.length ? "" : "on"}" data-act="pset" data-v="${id}:none" aria-pressed="${!S.subs.length}">None</button>${weak.length ? `<button class="chip ${same(S.subs, weak) ? "on" : ""}" data-act="pset" data-v="${id}:weak" aria-pressed="${same(S.subs, weak)}">Just my weak ones (${weak.length})</button>` : ""}</p>
       <ul class="subs k-${T.k}">${T.subs.map(x => { const on = S.subs.includes(x.id), a = rate(x); return `<li><button data-act="psub" data-v="${id}:${x.id}" aria-pressed="${on}"><i>${icon("check")}</i><span><b>${esc(x.n)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</span>${a ? `<em class="${a.pct < 60 ? "low" : ""}" title="${a.ok} of your last ${a.of}">${a.pct}%</em>` : ""}</button></li>`; }).join("")}</ul></section>
     <section class="card howmany"><h2>2. How many?</h2><p class="chips mins" role="group" aria-label="How many">${T.counts.map(n => `<button class="chip ${S.n === n ? "on" : ""}" data-act="pcount" data-v="${id}:${n}" aria-pressed="${S.n === n}">${n}</button>`).join("")}<label class="own-n">or type a number <input id="pcount" data-topic="${id}" inputmode="numeric" autocomplete="off" maxlength="2" value="${T.counts.includes(S.n) ? "" : S.n}" aria-label="How many, your own number"></label></p>
       ${T.nohint ? "" : `<h2>3. How?</h2><ul class="bigpicks two-up"><li><button data-act="preal" data-v="${id}:0" aria-pressed="${!S.real}"><i class="badge2">${icon("learn")}</i><span><b>Learn as I go</b><small>Hints when you're stuck, and the working after each one.</small></span></button></li><li><button data-act="preal" data-v="${id}:1" aria-pressed="${S.real}"><i class="badge2">${icon("clock")}</i><span><b>Against the clock</b><small>Test speed, no hints. Answers at the end.</small></span></button></li></ul>`}
-</section>
+      ${Duel.from("mix-" + id, S.n, S.subs.length < T.subs.length ? S.subs : null)}</section>
     <div class="card gobar"><p id="psay">${say(T, S)}</p><div id="pgo">${go(T, S)}</div></div></div>
     <div class="under">${past.length ? `<section class="card"><h2>Your last sets</h2><ul class="recent">${past.map(a => `<li><a href="#a-${a.id}"><span><b>${esc(a.text)}</b><small>${UI.when(a.at)}, ${a.mode === "real" ? "against the clock" : "with hints"}</small></span>${icon("right")}</a></li>`).join("")}</ul></section>` : ""}
     ${L.length ? `<section class="card"><h2>Read first, if it's new</h2><ul class="links">${L.map(l => `<li><a href="#l-${l.id}"><b>${esc(l.t)}</b><small>${esc(l.sum)}</small></a></li>`).join("")}</ul></section>` : ""}
@@ -150,5 +151,5 @@ window.Practice = (function () {
     if (t.id !== "pcount") return false; const id = t.dataset.topic, T = get(id), S = state(id), n = parseInt(t.value.replace(/\D/g, ""), 10); S.n = n ? Math.min(60, n) : T.n; save(id, S);
     document.querySelectorAll('[data-act="pcount"]').forEach(b => { const on = +b.dataset.v.split(":")[1] === S.n; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); document.getElementById("psay").textContent = say(T, S); document.getElementById("pgo").innerHTML = go(T, S); return true;
   }
-  return Object.assign(P, { LIST, MIX, get, All, Page, act, input, testOf, parts, has, more, rate, again, build, share, put });
+  return Object.assign(P, { LIST, all, MIX, get, All, Page, act, input, testOf, parts, has, more, rate, again, plan, secs, build, share, put });
 })();

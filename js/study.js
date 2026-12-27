@@ -42,7 +42,7 @@ window.Study = (function () {
   }
 
   /* ---------- the review list. "review" holds the dates, "rq-0" to "rq-79" hold one question each. ---------- */
-  const keyOf = q => { const s = `${q.q}|${JSON.stringify(q.seq || "")}|${JSON.stringify(q.a === undefined ? q.sol || "" : q.a)}|${JSON.stringify(q.opts || "")}`; let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const keyOf = q => { if (q.bank) return "mat-" + q.bank; const s = `${q.q}|${JSON.stringify(q.seq || "")}|${JSON.stringify(q.a === undefined ? q.sol || "" : q.a)}|${JSON.stringify(q.opts || "")}`; let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
   const items = () => Store.get("review").items || {};
   const alone = q => !["model", "write"].includes(q.k) && !q.find && !q.near;
   function add(q, meta) {

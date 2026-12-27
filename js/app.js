@@ -2,14 +2,14 @@
 (function () {
   "use strict";
   const { $ } = UI, main = $("main"), R = Runner, P = Pages, H = Hire;
-  const RESULTS = ["results", "attempts", "weak", "days", "answers"], OLD = { "": "home", today: "daily", practise: "practice", progress: "results", "t-hirevue": "video" };
+  const RESULTS = ["results", "attempts", "weak", "days", "answers"], OLD = { "": "home", today: "daily", practise: "practice", progress: "results", "t-hirevue": "video", "p-mat1": "mat" };
   let route = "home";
 
   /* ---------- pages ---------- */
-  const read = () => { const h = decodeURIComponent(location.hash.slice(1)); return OLD[h] !== undefined ? OLD[h] : h; };
+  const read = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { /* a broken link: use it as it is */ } return OLD[h] !== undefined ? OLD[h] : h; };
   function page() {
     if (route === "session") return R.Session();
-    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "practice") return Practice.All(); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "tower") return Tower.Page(); if (route === "sources") return P.Sources(); if (RESULTS.includes(route)) return P.Results(route);
+    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "practice") return Practice.All(); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "mat") return Mat.Page(); if (route === "tower") return Tower.Page(); if (route === "challenge") return Duel.All(); if (/^d-/.test(route)) return Duel.One(route.slice(2)); if (route === "sources") return P.Sources(); if (RESULTS.includes(route)) return P.Results(route);
     if (route === "tests" || /^k-/.test(route)) return P.Tests(); if (route === "firms") return P.FirmList(); if (/^firm-/.test(route)) return P.Firm(route.slice(5));
     if (Learn.mine(route)) return Learn.Page(route); if (/^prep(-|$)/.test(route)) return Prep.Page(route); if (route === "review") return P.Review(); if (route === "video") return H.Page(); if (/^v-\d+$/.test(route)) return H.Result(+route.slice(2));
     if (route.startsWith("t-")) return P.Test(route.slice(2)); if (route.startsWith("a-")) return P.Attempt(route.slice(2));
@@ -19,7 +19,7 @@
     if (route === "session" && !R.run) { route = "home"; history.replaceState(null, "", "#home"); }
     R.view = route === "session" ? "session" : "page";
     const was = document.activeElement, back = was && was.matches && was.matches("main button:focus-visible") ? [was.dataset.act, was.dataset.v] : null, scrolls = top ? [] : [...main.querySelectorAll(".scroll")].map(s => [s.scrollLeft, s.scrollTop]);
-    const live = route === "video" && H.inside(), test = route === "session" || live; main.className = `${test ? "session" : ""} ${top ? "enter" : ""}`; document.body.classList.toggle("focus", test); main.innerHTML = page(); menu(top);
+    const live = route === "video" && H.inside(), test = route === "session" || live; main.className = `${test ? "session" : ""} ${top ? "enter" : ""}`; document.body.classList.toggle("focus", test); main.innerHTML = page(); Mat.fill(main); menu(top);
     [...main.querySelectorAll(".scroll")].forEach((s, i) => { if (scrolls[i]) [s.scrollLeft, s.scrollTop] = scrolls[i]; });
     if (route === "session") { R.after(); R.keep(); } else P.charts(); if (route === "video" || /^[va]-/.test(route)) H.after();
     if (top) { scrollTo(0, 0); const n = main.querySelector(".score[data-n]"); if (n) UI.countUp(n); if (main.querySelector("[data-party]")) Pebble.party(); }
@@ -36,6 +36,7 @@
     if (to === "tests") P.seen.track = ""; if (to !== "tower") Tower.reset();
     if (to.startsWith("k-")) Object.assign(P.seen, { track: to.slice(2), find: "" }); if (P.seen.track && !TRACKS.some(t => t.id === P.seen.track)) P.seen.track = "";
     if (to.startsWith("a-") && to !== route) P.setOnly("");
+    if (/^c-/.test(to)) { const k = Duel.take(to.slice(2)); to = k ? "d-" + k : "d-none"; history.replaceState(null, "", "#" + to); }
     route = to; show(1);
   }
   R.show = show; H.show = top => { if (route === "video" || /^v-/.test(route)) show(top); };
@@ -48,6 +49,10 @@
   addEventListener("hashchange", () => { const to = read(); if (to !== route) open(to); });
   addEventListener("popstate", () => { const to = read(); if (to !== route) open(to); });
 
+  Mat.show = show; Duel.show = show;
+  /* the bank has arrived: put it in the menu, and draw this page again if it shows any of it */
+  Mat.ready = () => { const at = document.activeElement, busy = at && at.id === "jump"; if (!busy) { Side.draw(); if (route !== "session") Side.mark(route, 1); } if (route === "session") Mat.fill(main); else if (/^(home|practice|p-|mat|firm-|a-|sources)/.test(route) && !(at && main.contains(at) && /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName))) show(); };
+  main.addEventListener("toggle", e => { if (e.target.open) Mat.fill(e.target); }, true);
   Practice.show = show; Tower.show = show; Prep.go = to => R.go(to); Prep.show = show; Prep.start = (a, v) => act[a](v);
 
   /* ---------- clicks ---------- */
@@ -56,7 +61,7 @@
   const act = {
     start(v) { const [mode, id] = v.split(":"), o = opts(); if (id === "speed") o.fresh = 1; if (o.level) { const p = Store.get("prefs"); p.level = o.level; Store.set("prefs", p); } R.start(id, mode, o); },
     again(v) { const [mode, id] = v.split(":"), e = (Store.get("attempts").list || []).find(a => route === "a-" + a.id), d = e && Store.get(e.slot), len = /^mix-/.test(id) && e && e.opt ? Practice.again(id.slice(4), e.opt) : id === "speed" && e ? { len: Math.round(e.secs), level: ((d.parts || [])[0] || {}).level } : {}; R.start(id, mode, Object.assign({ fresh: 1 }, len)); },
-    block: v => R.startBlock(v), blockagain: v => R.startBlock(v, 1), weak: () => R.start("weak", "practice", { fresh: 1 }), "only-topic": v => R.start("weak", "practice", { fresh: 1, only: v.split(",") }),
+    block: v => R.startBlock(v), blockagain: v => R.startBlock(v, 1), weak: () => R.start("weak", "practice", { fresh: 1 }), "only-topic": v => Mat.drill(v) || R.start("weak", "practice", { fresh: 1, only: v.split(",") }),
     review: () => R.start("review", "practice", {}), retryall: () => R.start("retry", "practice", { fresh: 1 }), retry: v => R.start("retry", "practice", { fresh: 1, from: +v }), retryflag: v => R.start("retry", "practice", { fresh: 1, from: +v, flag: 1 }),
     speed: v => R.start("speed", "practice", { fresh: 1, len: v }), firm: v => (R.parked["real:" + v] ? R.resume("real:" + v) : firm(v)), firmnew: v => firm(v), hire: v => { H.pick(v); R.go("video"); },
     chart(v) { P.seen.chart = v; show(); }, kind(v) { P.seen.kind = v; show(); }, allruns() { P.seen.all = 1; show(); }, problem: v => R.start("b-code", "practice", { id: v, fresh: 1 }), stepfrom(v) { const [up, id] = v.split(":"); R.start("b-code", "practice", { id, trail: [up], fresh: 1 }); }, unflag(v) { Steps.flag(v, false); show(); }, flagit(v) { Steps.flag(v); show(); },
@@ -66,20 +71,20 @@
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
-    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Tower.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
+    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Duel.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
     const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); const to = a.hash.slice(1); if (location.hash !== a.hash) history.pushState(null, "", a.hash); open(OLD[to] !== undefined ? OLD[to] : to); return; }
     const td = e.target.closest("td[data-ref]"); if (td && route === "session") R.cellClick(td, e.shiftKey);
     if (e.target === $("help") || e.target.id === "peek") e.target.close();
   });
   document.addEventListener("input", e => {
     const t = e.target; if (route === "session" && R.input(t)) return; if ((route === "video" || /^v-/.test(route)) && H.input(t)) return;
-    if (Prep.input(t) || Practice.input(t)) return;
+    if (Prep.input(t) || Practice.input(t) || Mat.input(t) || Duel.input(t)) return;
     if (t.id === "find") { P.seen.find = t.value; $("found").innerHTML = P.found(); }
     if (t.id === "which") { P.seen.chart = t.value; show(); }
   });
 
   /* ---------- keys ---------- */
-  const KEYS = { h: "home", d: "daily", p: "practice", n: "prep", l: "learn", t: "tests", f: "firms", v: "video", w: "review", r: "results", s: "tower" };
+  const KEYS = { h: "home", d: "daily", p: "practice", n: "prep", l: "learn", t: "tests", f: "firms", v: "video", w: "review", r: "results", s: "tower", c: "challenge" };
   document.addEventListener("keydown", e => {
     const t = e.target, typing = /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && !/checkbox|radio|range/.test(t.type)), k = e.key;
     if ($("help").open) { if (k === "?") { e.preventDefault(); $("help").close(); } return; }
@@ -108,7 +113,7 @@
   function boot(saved) {
     R.restore(saved); Store.listen(() => { const a = document.activeElement; if (route !== "session" && !H.inside() && !(a && main.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) show(); }, t => { $("sync").textContent = t; });
     const h = read(), had = R.run; Side.draw(); $("flame").innerHTML = UI.icon("flame"); $("tallic").innerHTML = UI.icon("tower"); $("logo").innerHTML = Pebble.head("open"); if (h !== "session") { if (had) R.park(); open(h); } else { route = "session"; show(1); }
-    Store.connect();
+    Store.connect(); Mat.load();
     const use = n => (window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
     use("sample").then(s => { if (s) { R.caps.sample = s; document.body.classList.add("claude"); } }); use("dictation").then(d => { R.caps.dictation = !!d; Ears.wire(d); if (route === "video" && !H.busy()) show(); }); use("downloads").then(d => { if (d) R.caps.downloads = d; });
     use("desktop").then(async d => { if (!d || !d.install) return; const b = $("install"); try { if (await d.install.state() === "available") { b.hidden = false; b.onclick = () => d.install.request().then(() => { b.hidden = true; }, () => {}); } } catch (e) { /* not offered here */ } });

@@ -1,0 +1,121 @@
+/* Challenge a friend. Two people get the same questions, in the same order, with the same time, and the higher score wins.
+   Nothing is sent to a server. The link holds a number that every random choice is made from, so the same link always makes the same
+   questions, and it holds the name and score of each person who has played. Questions are made without looking at anyone's own history.
+   A short check of the questions is in the link too, so a link from an older version of the app says so instead of being unfair.
+   Pages: #challenge makes one, #c-... is a link that came in, #d-... is one kept on this device. */
+window.Duel = (function () {
+  "use strict";
+  const { $, esc, icon, clockText } = UI, D = { show: () => {} }, plural = (n, w) => `${n} ${n === 1 ? w : w + "s"}`;
+  const HOME = "https://oowwshuaioo.github.io/daily-test-practice/";      /* where a friend can open it without an account */
+  const TESTSOK = "eighty odds numberlogic likelihood intervals books flow imcseq imchr sig shlnum shlverbal macnum macverbal maclogic watson scenarios ibtech petech pytest statstest dashtest shlg aonnum aonverbal switch gridsym oddone redrock casemaths bainmix pwcmix".split(" ");
+  const NOT = ["mat", "mat1", "sql", "code", "talk", "games"], LENS = [60, 120, 300], COUNTS = [5, 10, 15, 20];
+
+  /* ---------- the same dice for both people. k keeps the parts of one test apart ---------- */
+  const dice = (seed, k) => { let a = (seed ^ Math.imul((k || 0) + 1, 0x9E3779B1)) >>> 0; return Object.assign(() => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, { fair: true }); };
+  const topic = t => (/^mix-/.test(t) ? Practice.get(t.slice(4)) : null), can = t => t === "speed" || TESTSOK.includes(t) || (/^mix-/.test(t) && !NOT.includes(t.slice(4)) && !!topic(t));
+  const subsOf = T => T.subs.filter(x => !x.part && !x.hand && !(T.id === "mix" && ["sql", "excel"].includes(x.id)));
+  /* how the run is set up. d: t test, s seed, n how many (or how long, for sums), u parts picked */
+  function setup(d) {
+    const T = topic(d.t), o = { seed: d.s, duel: keyOf(d) }; if (d.t === "speed") return Object.assign(o, { len: d.n, level: "std", rounds: 1 }); if (!T) return o;
+    const all = subsOf(T).map(x => x.id), subs = d.u ? d.u.filter(x => all.includes(x)) : all; return Object.assign(o, Store.fair(() => Practice.plan(T, { subs, all: false, n: d.n, real: 1 }, dice(d.s, 99))), { fresh: 0 });
+  }
+  const keyOf = d => d.s.toString(36);
+  const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  /* a short check of every question, to compare with the one in the link */
+  function sum(d) { const opt = setup(d), was = []; Runner.partsOf({ test: d.t, opt }).forEach((s, k) => { if (s.kind === "sprint") { const r = dice(d.s, 0); let q = null; for (let i = 0; i < 40; i++) { q = Runner.nextSum(r, { level: "std", op: "" }, q); was.push(q.q); } } else { const o = Runner.deal(s, k, opt); was.push(JSON.stringify((Array.isArray(o) ? o : o.qs).map(q => [q.k, q.q, q.opts, q.seq, q.a, q.val, q.items, q.best]))); } }); return hash(was.join("|")); }
+
+  /* ---------- the link. Everything that comes in is checked, because anyone can write one ---------- */
+  const clean = (x, n) => String(x === undefined || x === null ? "" : x).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n), numb = (x, a, b) => { const v = +x; return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : 0; };
+  const player = x => (Array.isArray(x) && /^[a-z0-9]{1,8}$/.test(x[0]) ? { id: x[0], n: clean(x[1], 20) || "A friend", s: numb(x[2], -999, 999), m: numb(x[3], 0, 999), t: Math.round(numb(x[4], 0, 86400)), b: /^[0-9a-f]{0,40}$/.test(x[5] || "") ? x[5] || "" : "" } : null);
+  const flat = p => [p.id, p.n, p.s, p.m, p.t, p.b];
+  function pack(d) { const l = [1, d.t, d.s, d.n || 0, d.u || 0, d.h, clean(d.by, 20), players(d).slice(0, 12).map(flat)], b = new TextEncoder().encode(JSON.stringify(l)); return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unpack(code) {
+    try {
+      const l = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); if (!Array.isArray(l) || l[0] !== 1 || !can(l[1]) || !Number.isInteger(l[2]) || l[2] < 1 || l[2] > 2147483647) return null;
+      const T = topic(l[1]), u = Array.isArray(l[4]) && T ? subsOf(T).map(x => x.id).filter(x => l[4].includes(x)) : null, n = Math.round(numb(l[3], 0, 600)); if (l[1] === "speed" ? n < 30 : T && (n < 1 || n > 60)) return null;
+      return { t: l[1], s: l[2], n, u: u && u.length ? u : null, h: clean(l[5], 8), by: clean(l[6], 20), p: (Array.isArray(l[7]) ? l[7] : []).slice(0, 12).map(player).filter(Boolean) };
+    } catch (e) { return null; }
+  }
+  const site = () => (!window.claude && /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) ? location.origin + location.pathname : HOME), link = d => `${site()}#c-${pack(d)}`;
+
+  /* ---------- the ones kept on this device ---------- */
+  const all = () => Store.get("duels").l || {}, get = k => all()[k];
+  function put(d) { const S = Store.get("duels"), l = S.l || {}; l[keyOf(d)] = d; const old = Object.keys(l).sort((a, b) => l[b].at - l[a].at).slice(40); old.forEach(k => { delete l[k]; }); S.l = l; Store.set("duels", S); }
+  /* a link that came in: keep it, with any new players added to the ones already here */
+  function take(code) {
+    const d = unpack(code); if (!d) return ""; const k = keyOf(d), old = get(k), mine = old && old.me; if (old) { d.p.filter(x => !(mine && x.id === mine.id) && !old.p.some(y => y.id === x.id)).forEach(x => old.p.push(x)); put(old); return k; }
+    let same = false; try { same = sum(d) === d.h; } catch (e) { /* made by another version */ } put(Object.assign(d, { at: Date.now(), old: same ? 0 : 1 })); return k;
+  }
+  const players = d => d.p.concat(d.me ? [d.me] : []), name = () => clean(Store.get("prefs").name, 20);
+  const rank = d => players(d).sort((a, b) => b.s - a.s || (a.m && b.m ? a.t - b.t : 0)), level = (a, b) => a.s === b.s && (!(a.m && b.m) || a.t === b.t);
+  const bits = r => { const s = r.parts.filter(p => p.kind === "set" && !p.endless).flatMap(p => p.qs.map((q, i) => (p.ans[i] && p.ans[i].ok ? 1 : 0))).join(""); let h = ""; for (let i = 0; i < s.length && i < 160; i += 4) h += parseInt(s.slice(i, i + 4).padEnd(4, "0"), 2).toString(16); return h; };
+  /* called when the run is finished. Only the first go counts */
+  function done(r, e, res) {
+    const d = get(r.opt.duel); if (!d || d.me) return; const sc = res.filter(x => x.max), fast = d.t === "speed", num = v => Math.round(v * 10) / 10;
+    d.me = { id: Math.floor(Math.random() * 1679616).toString(36), n: name() || "A friend", s: fast ? res[0].score : num(sc.reduce((n, x) => n + x.score, 0)), m: fast || r.parts.some(p => p.endless) ? 0 : sc.reduce((n, x) => n + x.max, 0), t: e.secs, b: bits(r) };
+    d.q = r.parts.filter(p => p.kind === "set" && !p.endless).reduce((n, p) => n + p.qs.length, 0); d.a = e.id; put(d); D.fresh = keyOf(d);
+  }
+
+  /* ---------- words ---------- */
+  const title = d => { const T = topic(d.t); return d.t === "speed" ? "Quick sums" : T ? T.name : Runner.testOf(d.t).name; };
+  const score = (d, p) => (d.t === "speed" ? plural(p.s, "sum") : p.m ? `${p.s} of ${p.m}` : `${p.s} right`);
+  function limits(d) { const T = topic(d.t); if (d.t === "speed") return [["clock", UI.spell(d.n)], ["bolt", "As many sums as you can"]]; if (T) { const S = { subs: d.u || subsOf(T).map(x => x.id), n: d.n }; return [["tests", plural(d.n, T.word)], ["clock", `About ${plural(Math.max(1, Math.round(Practice.secs(T, S) / 60)), "minute")}`]]; } return Runner.testOf(d.t).facts.slice(0, 2).map(f => ["check", f]); }
+  const pills = d => `<ul class="limits">${limits(d).map(([i, t]) => `<li>${icon(i)}${esc(t)}</li>`).join("")}</ul>`;
+  const words = d => (d.me ? `${d.t === "speed" ? `I did ${score(d, d.me)} in ${UI.spell(d.n)}` : `I got ${score(d, d.me)} on ${title(d)}${d.me.m ? ` in ${clockText(d.me.t)}` : ""}`}. You get the same questions. Can you beat me?` : `Race me on ${title(d)}. We both get the same questions and the same time.`);
+
+  /* ---------- pages ---------- */
+  let pick = { t: "mix-mix", n: 10, len: 120, u: null }, said = "";
+  const modeOf = d => (d.t === "speed" ? "practice" : "real"), parked = d => { const k = `${modeOf(d)}:${d.t}:${keyOf(d)}`; return Runner.parked[k] ? k : ""; };
+  const board = d => `<ol class="board">${rank(d).map((p, i, l) => { const me = d.me && p.id === d.me.id, at = l.findIndex(x => level(x, p)); return `<li class="${me ? "me" : ""}"><i>${at + 1}</i><b>${me ? "You" : esc(p.n)}</b><span>${score(d, p)}</span><em>${d.t === "speed" ? "" : clockText(p.t)}</em></li>`; }).join("")}</ol>`;
+  function grid(d) {
+    const l = rank(d).filter(p => p.b), n = d.q || 0; if (!n || n > 40 || l.length < 2) return ""; const on = (p, i) => (parseInt(p.b[Math.floor(i / 4)] || "0", 16) >> (3 - i % 4)) & 1;
+    return `<section class="card"><h2>Question by question</h2><div class="scroll"><table class="duelgrid"><thead><tr><th></th>${Array.from({ length: n }, (_, i) => `<th scope="col">${i + 1}</th>`).join("")}</tr></thead><tbody>${l.map(p => `<tr><th scope="row">${d.me && p.id === d.me.id ? "You" : esc(p.n)}</th>${Array.from({ length: n }, (_, i) => `<td class="${on(p, i) ? "y" : "n"}">${icon(on(p, i) ? "check" : "cross")}<span class="sr">${on(p, i) ? "Right" : "Missed"}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
+  }
+  const nameBox = l => `<label for="duelname">${l}</label><input id="duelname" maxlength="20" autocomplete="off" value="${esc(name())}" placeholder="First name or nickname">`;
+  const share = d => `<section class="card share"><h2>${!d.p.length ? "Send it to a friend" : d.own ? "Send it to someone else" : "Send your score back"}</h2><p>They open the link in any browser. They don't need an account.</p>${nameBox("Your name, so they know who it's from")}<label for="dueltext">Your message</label><textarea id="dueltext" rows="5" readonly>${esc(`${words(d)}\n${link(d)}`)}</textarea><p class="row"><button class="go" data-act="duelcopy" data-v="${keyOf(d)}">Copy the message</button>${!window.claude && navigator.share ? `<button data-act="duelshare" data-v="${keyOf(d)}">Share</button>` : ""}<span class="tell" id="duelsaid" role="status">${said}</span></p><p class="tell">${d.me ? "Your name and score are inside the link." : "Your name is inside the link."} Nobody sees them unless you send it.</p></section>`;
+  const Lost = () => `${Pages.crumbs([["Challenge a friend", "challenge"], ["Link"]])}<section class="card mid">${Pebble.draw("think", { prop: "glasses" })}<h1>This link doesn't work</h1><p>Part of it may be missing. Ask your friend to send it again, and copy the whole message.</p><p class="row"><a class="btn go" href="#challenge">Start a new challenge</a></p></section>`;
+  function One(k) {
+    const d = get(k); if (!d) return Lost(); const now = D.fresh === k; if (now) D.fresh = ""; const l = rank(d), best = l[0], P = parked(d), others = d.p.length, won = d.me && best.id === d.me.id && !(l[1] && level(l[1], d.me)), draw = d.me && !won && level(best, d.me);
+    const head = d.me ? (!others ? `You got ${score(d, d.me)}` : won ? "You won" : draw ? "It's a draw" : `${esc(best.n)} won this one`) : others ? `${esc(best.n)} got ${score(d, best)}. Can you beat that?` : d.own ? "Your challenge is ready" : `${esc(d.by || "A friend")} has challenged you`;
+    const lead = d.me ? (!others ? "Now send it to a friend and see if they can beat you." : won ? (d.own ? "Give them another go with new questions." : "Send it back so they can see.") : draw ? "Same score, same time. Play another to settle it." : best.s === d.me.s ? "Same score, but they were faster." : `They beat you by ${Math.round((best.s - d.me.s) * 10) / 10}.${d.own ? " Play a new one to get even." : ""}`) : "You both get the same questions, in the same order, with the same time. There are no hints, and only your first go counts.";
+    const start = d.me ? `<p class="row"><button class="go" data-act="duelagain" data-v="${k}">Play again with new questions</button><a class="btn" href="#a-${d.a}">See every answer</a></p>` : d.old ? `<div class="say">${icon("cross")}<div><b>These questions have changed</b><p>The app was updated after this link was made, so you wouldn't get the same questions. Start a new one and send it back.</p></div></div><p class="row"><button class="go" data-act="duelagain" data-v="${k}">Start a new one like it</button></p>` : `${nameBox("Your name, so they know who it is")}<p class="row"><button class="go" data-act="duelplay" data-v="${k}">${P ? "Carry on" : "Start the clock"} <kbd>Enter</kbd></button></p>`;
+    return `${Pages.crumbs([["Challenge a friend", "challenge"], [title(d)]])}<section class="card result withpeb" ${won && others && now ? "data-party" : ""}><div><p class="mode">${esc(title(d))}</p><h1>${head}</h1><p class="lead">${lead}</p>${pills(d)}${start}</div>${Pebble.draw(...(d.me && others ? (won ? ["happy", { prop: "crown", up: 1, cls: "hop" }] : ["think", { prop: "glasses" }]) : ["happy", { up: 1 }]))}</section>
+    ${l.length > 1 || (l.length && !d.me) ? `<section class="card"><h2>Scores so far</h2>${board(d)}</section>` : ""}${d.me ? grid(d) : ""}${d.old ? "" : d.me || d.own ? share(d) : ""}`;
+  }
+  const chip = (t, n) => `<button class="chip ${pick.t === t ? "on" : ""}" data-act="duelpick" data-v="${t}" aria-pressed="${pick.t === t}">${esc(n)}</button>`;
+  const chosen = () => ({ t: pick.t, n: pick.t === "speed" ? pick.len : topic(pick.t) ? most(pick) : 0, u: pick.u });
+  const most = p => { const T = topic(p.t), l = subsOf(T).filter(x => !p.u || p.u.includes(x.id)); return Math.min(p.n, l.some(x => !x.max) ? 60 : l.reduce((a, x) => a + x.max, 0)); };
+  function All() {
+    const T = topic(pick.t), tests = TESTSOK.filter(x => x !== "eighty").map(id => Runner.testOf(id)), d = chosen(), l = Object.entries(all()).sort((a, b) => b[1].at - a[1].at).slice(0, 12);
+    return `${Pages.crumbs([["Challenge a friend"]])}${Pages.flat("k-aptitude", icon("challenge"), "Challenge a friend", "You both get the same questions and the same time. The higher score wins.")}
+    <section class="card"><h2>1. What on?</h2><p class="chips">${chip("mix-mix", "A mix of topics")}${chip("speed", "Quick sums")}${chip("eighty", "80 in 8")}${Practice.LIST.filter(x => can("mix-" + x.id)).map(x => chip("mix-" + x.id, x.name)).join("")}</p><label class="sel-box">Or a whole test<select id="dueltest"><option value="">Pick a test</option>${tests.map(t => `<option value="${t.id}" ${pick.t === t.id ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>
+    ${T && pick.u ? `<p class="tell">Only the parts you picked: ${esc(T.subs.filter(x => pick.u.includes(x.id)).map(x => x.n).join(", "))}. <button class="quiet" data-act="duelpick" data-v="${pick.t}">Use all of it</button></p>` : ""}
+    ${pick.t === "speed" ? `<h2>2. How long?</h2><p class="chips">${LENS.map(n => `<button class="chip ${pick.len === n ? "on" : ""}" data-act="duellen" data-v="${n}" aria-pressed="${pick.len === n}">${UI.spell(n)}</button>`).join("")}</p>` : T ? `<h2>2. How many questions?</h2><p class="chips">${COUNTS.map(n => `<button class="chip ${pick.n === n ? "on" : ""}" data-act="duelcount" data-v="${n}" aria-pressed="${pick.n === n}">${n}</button>`).join("")}</p>` : ""}
+    ${pills(d)}<p class="row"><button class="go" data-act="duelnew" data-v="play">Play it first, then send it <kbd>Enter</kbd></button><button data-act="duelnew" data-v="link">Just make the link</button></p><p class="tell">Your clock starts as soon as you press play.</p></section>
+    ${l.length ? `<section class="card"><h2>Your challenges</h2><ul class="recent">${l.map(([k, x]) => { const r = rank(x), w = x.me && x.p.length ? (r[0].id === x.me.id ? "You won" : level(r[0], x.me) ? "A draw" : `${r[0].n} won`) : x.me ? "Waiting for a friend" : x.p.length ? "Your turn" : "Not played yet"; return `<li><a href="#d-${k}"><span><b>${esc(title(x))}</b><small>${UI.when(x.at)}${x.p.length ? `, with ${esc(x.p.map(p => p.n).slice(0, 3).join(", "))}` : ""}</small></span><em>${esc(w)}</em>${icon("right")}</a></li>`; }).join("")}</ul></section>` : ""}
+    <section class="card"><h2>Got a link from a friend?</h2><p>${window.claude ? "Paste it here to play it in this app. If you click the link instead, it opens the public website, and your score is only saved there." : "Paste it here, or just click it."}</p><label class="sr" for="duelpaste">The link</label><p class="pasterow"><input id="duelpaste" autocomplete="off" placeholder="Paste the link or the whole message"><button data-act="duelopen">Open it</button></p><p class="tell" id="duelbad" role="status"></p></section>`;
+  }
+
+  /* ---------- buttons ---------- */
+  const seed = () => 1 + Math.floor(Math.random() * 2147483646);
+  function make(x) { const d = { t: x.t, s: seed(), n: x.n, u: x.u || null, by: name(), p: [], own: 1, at: Date.now() }; d.h = sum(d); put(d); return keyOf(d); }
+  function play(k) { const d = get(k); if (!d || d.me || d.old) return; if (!parked(d) && sum(d) !== d.h) { d.old = 1; put(d); return Runner.go("d-" + k); } Runner.start(d.t, modeOf(d), setup(d)); }
+  const copy = async k => { const t = $("dueltext"); let ok = false; try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { t.focus(); t.select(); try { ok = document.execCommand("copy"); } catch (x) { /* selected, so he can copy it */ } } $("duelsaid").textContent = ok ? "Copied. Paste it into a chat." : "It's selected. Press ⌘C or Ctrl+C to copy it."; return get(k); };
+  const act = {
+    duelpick(v) { pick.t = v; pick.u = null; D.show(); }, duellen(v) { pick.len = +v; D.show(); }, duelcount(v) { pick.n = +v; D.show(); },
+    duelnew(v) { const k = make(chosen()); if (v === "play") { play(k); } else Runner.go("d-" + k); }, duelplay: play, duelcopy: copy,
+    duelshare(k) { navigator.share({ text: `${words(get(k))}\n${link(get(k))}` }).catch(() => { /* closed without sharing */ }); },
+    duelagain(k) { const d = get(k); Runner.go("d-" + make(d)); },
+    duelopen() { const m = /#c-([\w-]+)/.exec($("duelpaste").value), k = m && take(m[1]); if (k) Runner.go("d-" + k); else $("duelbad").textContent = "That doesn't look like a challenge link. Copy the whole message and try again."; },
+    /* from a topic, a test or a result: open the page with that one picked */
+    duelfrom(v) { const [t, n, u] = v.split("|"); const T = topic(t), l = u && T ? subsOf(T).map(x => x.id).filter(x => u.split(",").includes(x)) : []; pick = Object.assign(pick, { t, u: l.length && l.length < subsOf(T).length ? l : null }); if (+n) pick.n = COUNTS.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a)); Runner.go("challenge"); }
+  };
+  function input(t) {
+    if (t.id === "dueltest") { if (t.value) { pick.t = t.value; pick.u = null; D.show(); } return true; }
+    if (t.id === "duelname") { const p = Store.get("prefs"), k = location.hash.slice(3), d = get(k); p.name = clean(t.value, 20); Store.set("prefs", p); if (d) { if (d.me) d.me.n = p.name || "A friend"; if (d.own) d.by = p.name; put(d); if ($("dueltext")) $("dueltext").value = `${words(d)}\n${link(d)}`; } return true; }
+    return t.id === "duelpaste";
+  }
+  /* the button on a topic or a test */
+  const from = (t, n, u) => (can(t) ? `<button class="quiet" data-act="duelfrom" data-v="${esc([t, n || "", (u || []).join(",")].join("|"))}">${icon("challenge")}Challenge a friend</button>` : "");
+  return Object.assign(D, { dice, can, setup, sum, pack, unpack, take, done, make, get, link, All, One, act, input, from, subsOf });
+})();
