@@ -35,7 +35,7 @@ window.Side = (function () {
   /* ---------- which shape ---------- */
   function fit() {
     const m = mode(), wide = m === "full"; if (wide) out = false; document.body.dataset.menu = m; document.body.classList.toggle("out", out); $("shade").hidden = !out; $("menu").hidden = !wide && !out;
-    ["col", "dock"].forEach(k => { $(k).inert = out; }); const b = $("menubtn"), on = wide || out; b.setAttribute("aria-expanded", on); b.title = `${on ? "Hide" : "Show"} the menu (M)`;
+    ["col", "dock"].forEach(k => { $(k).inert = out; }); const b = $("menubtn"), on = wide || out; b.setAttribute("aria-expanded", on); b.title = `${on ? "Hide" : "Show"} the menu (M)`; requestAnimationFrame(more);
   }
   function toggle() {
     if (WIDE.matches && !out) { kept.slim = !kept.slim; keep(); return fit(); }
@@ -47,9 +47,11 @@ window.Side = (function () {
 
   /* ---------- where we are ---------- */
   const isOpen = g => g === auto || kept.open.includes(g);
-  function folds() { $("menu").querySelectorAll(".fold").forEach(f => { const on = isOpen(f.dataset.g); f.classList.toggle("on", on); f.querySelector("ul").hidden = !on; f.querySelector(".tw").setAttribute("aria-expanded", on); }); }
+  function folds() { requestAnimationFrame(more); $("menu").querySelectorAll(".fold").forEach(f => { const on = isOpen(f.dataset.g); f.classList.toggle("on", on); f.querySelector("ul").hidden = !on; f.querySelector(".tw").setAttribute("aria-expanded", on); }); }
   function fold(g) { const on = isOpen(g); if (auto === g) auto = ""; kept.open = kept.open.filter(x => x !== g); if (!on) kept.open.push(g); keep(); folds(); }
-  function reveal() { const a = $("menu").querySelector("[aria-current=page]"), box = $("menu").querySelector(".mlist"); if (!a || $("menu").hidden) return; const r = a.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top + 8 || r.bottom > b.bottom - 8) box.scrollTop += r.top - b.top - b.height / 3; }
+  /* the sidebar and the slim strip both scroll when the window is short. This shows there's more below */
+  const boxes = () => [$("dock"), $("menu").querySelector(".mlist")].filter(Boolean), more = () => boxes().forEach(b => b.classList.toggle("lower", document.body.dataset.menu !== "bar" || b !== $("dock") ? b.scrollHeight - b.scrollTop - b.clientHeight > 12 : false));
+  function reveal() { const slim = $("menu").hidden, box = slim ? $("dock") : $("menu").querySelector(".mlist"), a = box && box.querySelector("[aria-current]"); more(); if (!a || !box.clientHeight) return; const r = a.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top + 8 || r.bottom > b.bottom - 8) box.scrollTop += r.top - b.top - b.height / 3; }
   function mark(to, moved) {
     const t = /^t-/.test(to) ? Runner.testOf(to.slice(2)) : null, v = /^v(-|ideo)/.test(to), here = v ? "video" : /^a-/.test(to) ? "attempts" : to;
     const up = t || /^k-/.test(to) ? "tests" : /^p-|^mat$/.test(to) ? "practice" : /^firm/.test(to) ? "firms" : RESULTS.some(r => r[0] === here) ? "results" : Learn.mine(to) ? "learn" : /^prep/.test(to) ? "prep" : here, g = up; route = to;
@@ -76,7 +78,7 @@ window.Side = (function () {
     if (k === "Enter" && box) { const a = $("hits").querySelector("a"); e.preventDefault(); e.stopPropagation(); if ($("jump").value.trim() && a) a.click(); return; }
     if (k !== "ArrowDown" && k !== "ArrowUp") return; const l = [$("jump"), ...$("menu").querySelectorAll(".mlist a")].filter(a => a.offsetParent), i = l.indexOf(e.target) + (k === "ArrowDown" ? 1 : -1); if (l.indexOf(e.target) < 0 || !l[i]) return; e.preventDefault(); e.stopPropagation(); l[i].focus();
   }
-  $("menu").addEventListener("keydown", keys); $("menu").addEventListener("input", e => { if (e.target.id === "jump") { e.stopPropagation(); find(); } }); $("shade").addEventListener("click", close);
+  $("menu").addEventListener("keydown", keys); $("menu").addEventListener("input", e => { if (e.target.id === "jump") { e.stopPropagation(); find(); } }); $("shade").addEventListener("click", close); ["menu", "dock"].forEach(k => $(k).addEventListener("scroll", more, { capture: true, passive: true })); addEventListener("resize", () => requestAnimationFrame(more));
   [WIDE, MID].forEach(m => m.addEventListener("change", () => { out = false; fit(); }));
   return { draw, mark, toggle, close, search, fold, mode, get out() { return out; } };
 })();

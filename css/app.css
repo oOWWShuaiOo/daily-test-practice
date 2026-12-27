@@ -134,7 +134,11 @@ label { font-weight: 700; font-size: 15px; }
 .mfind .find kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--soft); pointer-events: none; }
 .mfind input:focus ~ kbd, .mfind input:not(:placeholder-shown) ~ kbd { display: none; }
 .mfind .shut { display: none; width: 44px; padding: 0; }
-.mlist { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 20px; }
+.mlist { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 20px; }
+.out .mlist { overscroll-behavior: contain; }
+/* there's more below: the last link fades out until you scroll to the end */
+.mlist.lower::after, #dock.lower::after { content: ""; display: block; position: sticky; bottom: -20px; z-index: 1; height: 56px; margin-top: -56px; background: linear-gradient(transparent, var(--deep-2)); pointer-events: none; }
+#dock.lower::after { bottom: -12px; }
 #tree { display: grid; gap: 18px; }
 #tree[hidden], #hits[hidden], #again[hidden] { display: none; }
 .lot { display: grid; gap: 2px; }
@@ -172,13 +176,15 @@ label { font-weight: 700; font-size: 15px; }
 #shade[hidden] { display: none; }
 @media (pointer: coarse) { #menu .mlist a, #menu .fold li a { min-height: 44px; } .mfind kbd { display: none; } }
 /* the slim rail, and the same links as a bar on phones */
-#dock { position: sticky; top: 60px; height: calc(100vh - 60px); height: calc(100dvh - 60px); padding: 12px 6px; background: linear-gradient(var(--deep), var(--deep-2)); display: grid; gap: 4px; align-content: start; }
+#dock { position: sticky; top: 60px; height: calc(100vh - 60px); height: calc(100dvh - 60px); padding: 12px 6px; background: linear-gradient(var(--deep), var(--deep-2)); display: grid; gap: 4px; align-content: start; overflow-y: auto; scrollbar-width: none; }
+#dock::-webkit-scrollbar { display: none; }
+@media (max-height: 830px) { [data-menu=rail] #dock { padding-block: 8px; gap: 2px; } [data-menu=rail] #dock a { min-height: 50px; gap: 1px; padding: 2px; } [data-menu=rail] #dock a > .ic { width: 27px; height: 27px; padding: 5px; } }
 [data-menu=full] #dock { display: none; }
 #dock a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; padding: 4px; border-radius: var(--r2); color: var(--soft); text-decoration: none; font-weight: 700; font-size: 13px; line-height: 1.3; transition: background var(--fast), color var(--fast); }
 #dock a:hover { background: var(--sunk); color: var(--text); }
 #dock a[aria-current] { color: var(--pick); background: var(--tint); font-weight: 800; }
 
-[data-menu=bar] #dock { position: fixed; inset: auto 0 0 0; top: auto; z-index: 6; height: auto; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--deep); grid-template-columns: repeat(6, 1fr); }
+[data-menu=bar] #dock { position: fixed; inset: auto 0 0 0; top: auto; z-index: 6; height: auto; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--deep); grid-template-columns: repeat(6, 1fr); overflow: visible; }
 [data-menu=bar] #dock a { min-height: 54px; }
 
 [data-menu=bar] #dock .extra { display: none; }
