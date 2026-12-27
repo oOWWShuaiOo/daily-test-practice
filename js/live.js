@@ -43,11 +43,12 @@ window.Race = (function () {
     const v = room.v; if (!v) return; if (!room.d) { const d = typeof v.set === "string" && Duel.unpack(v.set); let same = false; try { same = !!d && ok(d.t) && Duel.sum(d) === d.h; } catch (e) { /* another version of the app */ } if (!same) { room.bad = "old"; return; } d.p = []; room.d = d; room.k = Duel.keyOf(d); }
     const x = Duel.get(room.k), me = mine(); if (x && x.me && me && !me.d) finished(room.code, room.k); if (over()) settle();
   }
-  const players = () => Object.entries((room && room.v && room.v.players) || {}).slice(0, 40).map(([id, p]) => ({ id, me: !!net && id === net.uid, n: Duel.clean(p.n, 20) || "A friend", on: p.on === true, d: p.d === true, i: +p.i || 0, s: +p.s || 0, m: +p.m || 0, t: +p.t || 0, b: String(p.b || "") })), rivals = () => players().filter(p => !p.me);
+  /* a player's b is how their Pebble looks (six letters and digits, from wear.js), then which questions they got right */
+  const players = () => Object.entries((room && room.v && room.v.players) || {}).slice(0, 40).map(([id, p]) => ({ id, me: !!net && id === net.uid, n: Duel.clean(p.n, 20) || "A friend", on: p.on === true, d: p.d === true, i: +p.i || 0, s: +p.s || 0, m: +p.m || 0, t: +p.t || 0, k: String(p.b || "").slice(0, 6), b: String(p.b || "").slice(6) })), rivals = () => players().filter(p => !p.me);
   const begun = () => !!room && (!!room.done || [Runner.run].concat(Object.values(Runner.parked)).some(r => r && r.opt && r.opt.race === room.code) || !!(Duel.get(room.k) || {}).me);
   /* everyone has finished or gone */
   const over = () => { const me = mine(); return !!me && me.d && rivals().every(p => p.d || !p.on); };
-  function settle() { const d = Duel.get(room.k); if (!d || !d.me) return; const l = rivals(), p = l.filter(x => x.d).map(x => ({ id: Duel.hash(x.id), n: x.n, s: x.s, m: x.m, t: x.t, b: x.b })), left = l.filter(x => !x.d).map(x => x.n); if (JSON.stringify([p, left]) === JSON.stringify([d.p, d.left || []])) return; d.p = p; d.left = left; Duel.put(d); room.top = 1; }
+  function settle() { const d = Duel.get(room.k); if (!d || !d.me) return; const l = rivals(), p = l.filter(x => x.d).map(x => ({ id: Duel.hash(x.id), n: x.n, s: x.s, m: x.m, t: x.t, b: x.b, k: x.k })), left = l.filter(x => !x.d).map(x => x.n); if (JSON.stringify([p, left]) === JSON.stringify([d.p, d.left || []])) return; d.p = p; d.left = left; Duel.put(d); room.top = 1; }
   const at = () => location.hash === "#r-" + (room ? room.code : "");
   function changed() {
     if ($("rivals")) $("rivals").innerHTML = Bars(); if (!room || !at()) return;
@@ -60,7 +61,7 @@ window.Race = (function () {
   /* seconds since the start, which is the same moment for everyone */
   const gone = () => (room && room.v && room.v.start ? Math.max(0, (now() - room.v.start) / 1000) : 0);
   const did = () => { const P = Runner.part(), l = Runner.live(); if (!P) return 0; return P.kind === "sprint" ? (l && l.n) || 0 : P.qs.filter((q, i) => P.ans[i] && (P.ans[i].gone || Kinds.given(q, P.ans[i]))).length; };
-  function finished(code, key) { const d = Duel.get(key), m = d && d.me; if (!m || !room || room.code !== code) return; room.done = 1; if (!net) return; net.B.update(ref(of("players", net.uid)), { i: Math.min(999, d.q || Math.max(0, Math.round(m.s))), d: true, s: m.s, m: m.m, t: m.t, b: m.b }).catch(() => { /* tried again when the room is read */ }); }
+  function finished(code, key) { const d = Duel.get(key), m = d && d.me; if (!m || !room || room.code !== code) return; room.done = 1; if (!net) return; net.B.update(ref(of("players", net.uid)), { i: Math.min(999, d.q || Math.max(0, Math.round(m.s))), d: true, s: m.s, m: m.m, t: m.t, b: (Wear.code() + m.b).slice(0, 40) }).catch(() => { /* tried again when the room is read */ }); }
   function tick() {
     const r = Runner.run, code = r && r.opt && r.opt.race; if (!D.on) return; if (code && (!room || room.code !== code)) enter(code);      /* the page was reloaded in the middle */
     if (!room || !room.v || !room.d) return; const me = mine(), left = (room.v.start || 0) - now();
@@ -77,7 +78,7 @@ window.Race = (function () {
   function Bars() { if (!room || !room.v) return `<p class="tell">Connecting to the race…</p>`; const n = many(), l = players().sort((a, b) => b.me - a.me).slice(0, MOST), top = Math.max(10, ...l.map(p => p.i)); return `${l.map(p => { const i = p.me ? Math.max(p.i, sent) : p.i; return `<div class="${p.me ? "me" : ""} ${p.d ? "did" : !p.on ? "off" : ""}"><b>${p.me ? "You" : esc(p.n)}</b><i class="meter"><b style="width:${p.d ? 100 : Math.min(100, i / (n || top) * 100)}%"></b></i><em>${how(Object.assign({}, p, { i }), n)}</em></div>`; }).join("")}${up ? "" : `<p class="tell">You've lost connection. Keep going, and your score will be sent when it's back.</p>`}`; }
   const Strip = () => `<section class="rivals" id="rivals" aria-label="Everyone's progress">${Bars()}</section>`;
   const card = (mood, h, p, more) => `<section class="card mid">${Pebble.draw(...mood)}<h1>${h}</h1><p>${p}</p><p class="row">${more}</p></section>`, crumbs = t => Pages.crumbs([["Challenge a friend", "challenge"], [t || "Live race"]]), fresh = `<a class="btn go" href="#challenge">Start a new one</a>`;
-  const Who = () => { const l = players().filter(p => p.on || p.me).slice(0, MOST); return `<ul class="racers">${l.map(p => `<li>${icon("check")}<b>${p.me ? "You" : esc(p.n)}</b>${room.v.host === p.id ? "<small>Made the room</small>" : ""}</li>`).join("")}</ul>`; };
+  const Who = () => { const l = players().filter(p => p.on || p.me).slice(0, MOST); return `<ul class="racers">${l.map(p => `<li>${Duel.who(p.k, p.me ? "You" : esc(p.n))}${room.v.host === p.id ? "<small>Made the room</small>" : ""}</li>`).join("")}</ul>`; };
   const boss = () => { const p = players().find(x => x.id === room.v.host); return p ? esc(p.n) : "your friend"; };
   const Go = () => { const l = rivals().filter(p => p.on).length; return !mine() ? (players().length >= MOST ? `<p class="tell">This race is full.</p>` : `<button class="go" data-act="racejoin">I'm in <kbd>Enter</kbd></button>`) : host() ? (l ? `<button class="go" data-act="racestart">Start the race <kbd>Enter</kbd></button>` : `<p class="tell">You can start as soon as someone joins.</p>`) : `<p class="tell">Waiting for ${boss()} to press start. Keep this page open.</p>`; };
   const url = () => `${Duel.site()}#r-${room.code}`;
@@ -103,7 +104,7 @@ window.Race = (function () {
   function Done(d) {
     if (over()) return Duel.One(room.k); const n = d.q || 0, l = players().sort((a, b) => b.d - a.d || b.s - a.s || a.t - b.t), still = rivals().filter(p => !p.d && p.on).map(p => esc(p.n));
     return `${crumbs(Duel.title(d))}<section class="card result withpeb"><div><p class="mode">Live race</p><h1>You got ${Duel.score(d, d.me)}</h1><p class="lead">Waiting for ${still.length > 1 ? `${still.slice(0, -1).join(", ")} and ${still[still.length - 1]}` : still[0] || "the others"} to finish.</p></div>${Pebble.draw("happy", { up: 1 })}</section>
-    <section class="card"><h2>Live</h2><ol class="board">${l.map(p => `<li class="${p.me ? "me" : ""}"><i>${p.d ? icon("check") : ""}</i><b>${p.me ? "You" : esc(p.n)}</b><span>${p.me ? Duel.score(d, d.me) : p.d ? Duel.score(d, p) : how(p, n)}</span><em>${p.d && d.t !== "speed" ? clockText(p.t) : ""}</em></li>`).join("")}</ol></section>`;
+    <section class="card"><h2>Live</h2><ol class="board">${l.map(p => `<li class="${p.me ? "me" : ""}"><i>${p.d ? icon("check") : ""}</i>${Duel.who(p.k, p.me ? "You" : esc(p.n))}<span>${p.me ? Duel.score(d, d.me) : p.d ? Duel.score(d, p) : how(p, n)}</span><em>${p.d && d.t !== "speed" ? clockText(p.t) : ""}</em></li>`).join("")}</ol></section>`;
   }
   /* the buttons after a race, used by Duel.One */
   function next(d) {
@@ -118,12 +119,12 @@ window.Race = (function () {
     if (making || !ok(x.t)) return; making = 1; if ($("raceerr")) $("raceerr").textContent = "Making the race…";
     try {
       const d = { t: x.t, s: Duel.seed(), n: x.n, u: x.u || null, by: Duel.name(), p: [] }; d.h = Duel.sum(d); await connect(); const code = [...crypto.getRandomValues(new Uint32Array(8))].map(v => ABC[v % ABC.length]).join("");
-      await net.B.set(ref("rooms/" + code), { host: net.uid, set: Duel.pack(d), at: net.B.serverTimestamp(), players: { [net.uid]: { n: Duel.name() || "A friend", on: true, i: 0, d: false } } }); remember(code); if (old) await put(`rooms/${old}/next`, code); Runner.go("r-" + code);
+      await net.B.set(ref("rooms/" + code), { host: net.uid, set: Duel.pack(d), at: net.B.serverTimestamp(), players: { [net.uid]: { n: Duel.name() || "A friend", on: true, i: 0, d: false, b: Wear.code() } } }); remember(code); if (old) await put(`rooms/${old}/next`, code); Runner.go("r-" + code);
     } catch (e) { if ($("raceerr")) $("raceerr").textContent = "The race couldn't be made. Check your connection and try again."; } making = 0;
   }
   const act = {
     racenew: () => create(Duel.chosen()), raceagain: () => create(room.d, room.code),
-    racejoin() { if (!room || !room.v || mine() || players().length >= MOST) return; remember(room.code); net.B.set(ref(of("players", net.uid)), { n: Duel.name() || "A friend", on: true, i: 0, d: false }).then(here, () => { room.bad = "net"; changed(); }); },
+    racejoin() { if (!room || !room.v || mine() || players().length >= MOST) return; remember(room.code); net.B.set(ref(of("players", net.uid)), { n: Duel.name() || "A friend", on: true, i: 0, d: false, b: Wear.code() }).then(here, () => { room.bad = "net"; changed(); }); },
     racestart() { if (host() && !room.v.start && rivals().some(p => p.on)) put(of("start"), Math.round(now() + WAIT)); },
     raceretry(code) { room = null; opening = null; enter(code); D.show(); }, raceback() { const k = Object.keys(Runner.parked).find(x => Runner.parked[x].opt.race === room.code); if (k) Runner.resume(k); else Runner.go("session"); },
     racealone() { Duel.put(Object.assign({}, room.d, { p: [], at: Date.now() })); Runner.go("d-" + room.k); },

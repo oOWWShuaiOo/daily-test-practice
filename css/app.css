@@ -854,6 +854,7 @@ dialog dd { color: var(--soft); }
   .vlive .vbox { order: -1; max-height: 34vh; justify-self: center; }
 }
 @media (max-width: 960px) { .site .keys { display: none; } }
+@media (max-width: 350px) { .site .brand { font-size: 14px; gap: 5px; } .site .streak { padding: 0 1px; gap: 3px; } }
 @media (max-width: 1000px) { main { padding: 24px 22px 44px; } }
 @media (max-width: 560px) {
   h1 { font-size: 25px; }
@@ -991,7 +992,9 @@ dialog[open] { animation: rise var(--slow) var(--ease); }
 .board i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--card); font-style: normal; font-weight: 800; }
 .board li:first-child i { background: #f5d568; color: #493800; }
 .board b { overflow-wrap: anywhere; }
-.board span { font-weight: 800; }
+.board li > span { font-weight: 800; }
+.who { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 800; } .who > span { min-width: 0; overflow-wrap: anywhere; }
+.who .mini { width: 38px; flex: none; margin: 8px 4px 0 2px; } .who .mini * { animation: none; } .who .mini .sh { display: none; }
 .board em { font-style: normal; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
 .duelgrid { border-collapse: collapse; font-size: 14px; }
 .duelgrid th, .duelgrid td { position: relative; padding: 6px 4px; min-width: 32px; text-align: center; font-weight: 700; }
@@ -1021,7 +1024,6 @@ main > section > .sel-box { margin-top: 14px; font-weight: 700; }
 main.session:has(> .solo) > .rivals, main.session:has(> .sprint) > .rivals { max-width: 760px; width: 100%; margin-inline: auto; }
 .racers { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
 .racers li { display: flex; gap: 10px; align-items: center; min-height: 48px; padding: 8px 14px; border-radius: var(--r2); background: var(--sunk); }
-.racers .ic { width: 20px; height: 20px; color: var(--ok); flex: none; }
 .racers small { color: var(--soft); margin-left: auto; font-size: 14px; }
 .racewhat { margin-top: 12px; font-size: 18px; }
 #racego { margin-top: 14px; }

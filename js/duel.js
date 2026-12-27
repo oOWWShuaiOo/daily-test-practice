@@ -26,8 +26,8 @@ window.Duel = (function () {
 
   /* ---------- the link. Everything that comes in is checked, because anyone can write one ---------- */
   const clean = (x, n) => String(x === undefined || x === null ? "" : x).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n), numb = (x, a, b) => { const v = +x; return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : 0; };
-  const player = x => (Array.isArray(x) && /^[a-z0-9]{1,8}$/.test(x[0]) ? { id: x[0], n: clean(x[1], 20) || "A friend", s: numb(x[2], -999, 999), m: numb(x[3], 0, 999), t: Math.round(numb(x[4], 0, 86400)), b: /^[0-9a-f]{0,40}$/.test(x[5] || "") ? x[5] || "" : "" } : null);
-  const flat = p => [p.id, p.n, p.s, p.m, p.t, p.b];
+  const player = x => (Array.isArray(x) && /^[a-z0-9]{1,8}$/.test(x[0]) ? { id: x[0], n: clean(x[1], 20) || "A friend", s: numb(x[2], -999, 999), m: numb(x[3], 0, 999), t: Math.round(numb(x[4], 0, 86400)), b: /^[0-9a-f]{0,40}$/.test(x[5] || "") ? x[5] || "" : "", k: /^[0-9a-f]{6}$/.test(x[6] || "") ? x[6] : "" } : null);
+  const flat = p => [p.id, p.n, p.s, p.m, p.t, p.b, p.k || ""];
   function pack(d) { const l = [1, d.t, d.s, d.n || 0, d.u || 0, d.h, clean(d.by, 20), players(d).slice(0, 12).map(flat)], b = new TextEncoder().encode(JSON.stringify(l)); return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unpack(code) {
     try {
@@ -52,7 +52,7 @@ window.Duel = (function () {
   /* called when the run is finished. Only the first go counts */
   function done(r, e, res) {
     const d = get(r.opt.duel); if (!d || d.me) return; const sc = res.filter(x => x.max), fast = d.t === "speed", num = v => Math.round(v * 10) / 10;
-    d.me = { id: Math.floor(Math.random() * 1679616).toString(36), n: name() || "A friend", s: fast ? res[0].score : num(sc.reduce((n, x) => n + x.score, 0)), m: fast || r.parts.some(p => p.endless) ? 0 : sc.reduce((n, x) => n + x.max, 0), t: e.secs, b: bits(r) };
+    d.me = { id: Math.floor(Math.random() * 1679616).toString(36), n: name() || "A friend", s: fast ? res[0].score : num(sc.reduce((n, x) => n + x.score, 0)), m: fast || r.parts.some(p => p.endless) ? 0 : sc.reduce((n, x) => n + x.max, 0), t: e.secs, b: bits(r), k: Wear.code() };
     d.q = r.parts.filter(p => p.kind === "set" && !p.endless).reduce((n, p) => n + p.qs.length, 0); d.a = e.id; put(d); D.fresh = keyOf(d);
   }
 
@@ -66,7 +66,9 @@ window.Duel = (function () {
   /* ---------- pages ---------- */
   let pick = { t: "mix-mix", n: 10, len: 120, u: null }, said = "";
   const modeOf = d => (d.t === "speed" ? "practice" : "real"), parked = d => { const k = `${modeOf(d)}:${d.t}:${keyOf(d)}`; return Runner.parked[k] ? k : ""; };
-  const board = d => `<ol class="board">${rank(d).map((p, i, l) => { const me = d.me && p.id === d.me.id, at = l.findIndex(x => level(x, p)); return `<li class="${me ? "me" : ""}"><i>${at + 1}</i><b>${me ? "You" : esc(p.n)}</b><span>${score(d, p)}</span><em>${d.t === "speed" ? "" : clockText(p.t)}</em></li>`; }).join("")}</ol>`;
+  /* a name with that player's Pebble next to it. k is how it's dressed, from wear.js */
+  const who = (k, n) => `<b class="who">${Pebble.draw("happy", Object.assign({ cls: "mini" }, Wear.read(k)))}<span>${n}</span></b>`;
+  const board = d => `<ol class="board">${rank(d).map((p, i, l) => { const me = d.me && p.id === d.me.id, at = l.findIndex(x => level(x, p)); return `<li class="${me ? "me" : ""}"><i>${at + 1}</i>${who(me ? Wear.code() : p.k, me ? "You" : esc(p.n))}<span>${score(d, p)}</span><em>${d.t === "speed" ? "" : clockText(p.t)}</em></li>`; }).join("")}</ol>`;
   function grid(d) {
     const l = rank(d).filter(p => p.b), n = d.q || 0; if (!n || n > 40 || l.length < 2) return ""; const on = (p, i) => (parseInt(p.b[Math.floor(i / 4)] || "0", 16) >> (3 - i % 4)) & 1;
     return `<section class="card"><h2>Question by question</h2><div class="scroll"><table class="duelgrid"><thead><tr><th></th>${Array.from({ length: n }, (_, i) => `<th scope="col">${i + 1}</th>`).join("")}</tr></thead><tbody>${l.map(p => `<tr><th scope="row">${d.me && p.id === d.me.id ? "You" : esc(p.n)}</th>${Array.from({ length: n }, (_, i) => `<td class="${on(p, i) ? "y" : "n"}">${icon(on(p, i) ? "check" : "cross")}<span class="sr">${on(p, i) ? "Right" : "Missed"}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
@@ -117,5 +119,5 @@ window.Duel = (function () {
   }
   /* the button on a topic or a test */
   const from = (t, n, u) => (can(t) ? `<button class="quiet" data-act="duelfrom" data-v="${esc([t, n || "", (u || []).join(",")].join("|"))}">${icon("challenge")}Challenge a friend</button>` : "");
-  return Object.assign(D, { put, keyOf, modeOf, hash, clean, name, seed, site, title, score, pills, chosen, dice, can, setup, sum, pack, unpack, take, done, make, get, link, All, One, act, input, from, subsOf });
+  return Object.assign(D, { put, who, keyOf, modeOf, hash, clean, name, seed, site, title, score, pills, chosen, dice, can, setup, sum, pack, unpack, take, done, make, get, link, All, One, act, input, from, subsOf });
 })();

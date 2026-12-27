@@ -1,4 +1,4 @@
-/* The rocks Pebble can turn into. One turns up inside a stone at certain heights of the tower, and once found you can choose it on the tower page.
+/* The rocks Pebble can turn into. One turns up inside a stone at certain heights of the tower, and once found you can choose it on the "Dress up Pebble" page.
    Each is drawn in Pebble's own space, 220 across, and fills roughly the same room as the plain stone (29 to 190 and 70 to 203) so that every
    outfit in wear.js still fits. The face sits a little to the left, so the flat front of each cut stone does too. */
 window.Rocks = (function () {

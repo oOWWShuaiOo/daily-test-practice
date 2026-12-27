@@ -666,16 +666,37 @@ button.banner b { font-weight: 800; }
 .peb .q { font: 900 74px Nunito, sans-serif; text-anchor: middle; fill: light-dark(#fff, #14212c); }
 .peb .night + .q { fill: #1a1f4d; }
 
-/* the ones to pick from */
-.rocks { grid-column: 1 / -1; order: -1; }
-.rocks ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; margin: 4px -12px -8px; }
+/* ---------- "Dress up Pebble" (dress.js): the preview, and the things to pick from ---------- */
+.dress { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+.fitting { position: sticky; top: 78px; display: grid; gap: 12px; }
+.mirror { position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; align-items: end; height: 268px; margin: -6px -8px 0; border-radius: 22px; }
+.mirror > .peb { width: 158px; margin-bottom: -4px; }
+.fitting [role=status] { font-weight: 700; line-height: 1.45; } .fitting .row > button { flex: 1 1 auto; }
+.fitting button[aria-pressed=true] { background: var(--tint); border-color: var(--accent); }
+.wardrobe .tabs button[aria-pressed=true] { background: var(--tint); border-color: var(--accent); color: var(--accent); }
+.wardrobe .tabs small { font-size: 13px; font-weight: 700; color: var(--soft); }
+.rocks ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin: 4px -10px -8px; }
 .rocks li { display: grid; min-width: 0; }
-.rocks button, .rocks .lost { display: grid; gap: 4px; justify-items: center; align-content: start; min-height: 98px; padding: 10px 2px 8px; border: 2px solid transparent; border-radius: 18px; background: none; box-shadow: none; color: var(--text); font-size: 14px; line-height: 1.2; text-align: center; }
-.rocks button:hover { background: var(--sunk); }
-.rocks button[aria-pressed=true] { background: var(--tint); border-color: var(--accent); }
-.rocks .mini { width: 60px; } .rocks .mini .sh { display: none; } .rocks .mini * { animation: none; }
-.rocks b { font-weight: 800; } .rocks .lost > span { color: var(--soft); font-weight: 700; }
+.rocks li > button, .rocks .lost { display: grid; gap: 6px; justify-items: center; align-content: end; min-height: 128px; padding: 30px 4px 10px; border: 2px solid transparent; border-radius: 18px; background: none; box-shadow: none; color: var(--text); font-size: 15px; line-height: 1.2; text-align: center; }
+.wardrobe.t-rock :is(li > button, .lost) { min-height: 108px; padding-top: 12px; }
+.rocks li > button:hover { background: var(--sunk); }
+.rocks li > button[aria-pressed=true] { background: var(--tint); border-color: var(--accent); }
+.rocks .mini, .soon .mini { width: 66px; } :is(.rocks, .soon) .mini .sh { display: none; } :is(.rocks, .soon) .mini * { animation: none; }
+.rocks b { font-weight: 800; } .rocks .lost > span, .soon span { color: var(--soft); font-weight: 700; }
 .nowis { align-self: center; font-weight: 800; }
+.todress { grid-column: 1 / -1; order: -1; display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: center; justify-content: space-between; }
+.todress > div { display: grid; gap: 8px; justify-items: start; }
+.soon { display: flex; gap: 26px; padding: 22px 14px 0; } .soon li { display: grid; gap: 6px; justify-items: center; font-size: 14px; }
 .torocks { display: none; }
-@container main (max-width: 760px) { .torocks { display: inline-flex; } .rocks { order: 0; } .rocks ul { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); } }
+.w-steam { animation: steam 2.6s ease-in-out infinite; } .w-steam.d2 { animation-delay: -1.3s !important; }
+.w-float { transform-origin: 70% 100% !important; animation: wagg 3.6s ease-in-out infinite alternate; }
+@keyframes steam { 0% { translate: 0 6px; opacity: 0; } 40% { opacity: .95; } 100% { translate: 0 -8px; opacity: 0; } }
+@container main (max-width: 760px) { .torocks { display: inline-flex; } .todress { order: 0; } }
+@container main (max-width: 640px) {
+  .dress { grid-template-columns: minmax(0, 1fr); gap: 12px; } .rocks ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+  /* the picture stays in sight while you go through the things to pick */
+  .fitting { display: contents; } .mirror { position: sticky; top: 66px; z-index: 3; height: 196px; margin: 0; } .mirror > .peb { width: 116px; }
+  .fitting .row { order: 1; } .fitting .tell { order: 2; }
+  .wardrobe { padding-inline: 14px; } .wardrobe .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .wardrobe .tabs button { flex-direction: column; gap: 0; padding: 6px 2px; }
+}
 @container main (min-width: 761px) { .page:has(> .tools) { position: relative; } .tools { position: absolute; right: -6px; bottom: 4px; margin: 0; } .page:has(> .tools) > .lead { padding-right: 190px; } }

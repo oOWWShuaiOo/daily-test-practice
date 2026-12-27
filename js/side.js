@@ -9,7 +9,7 @@ window.Side = (function () {
   const { $, esc, icon } = UI, KEY = "daily-practice:menu", WIDE = matchMedia("(min-width: 760px)"), MID = matchMedia("(min-width: 560px)");
   const RESULTS = [["results", "Overview"], ["attempts", "Attempts"], ["weak", "Topics"], ["days", "Past days"], ["answers", "Interviews"]];
   /* [page, its name here, its short name in the rail and the bottom bar, 1 = not in the bottom bar] */
-  const LOTS = [["", [["home", "Home", "Home"], ["daily", "Daily practice", "Daily"], ["tower", "Your tower", "Tower", 1]]],
+  const LOTS = [["", [["home", "Home", "Home"], ["daily", "Daily practice", "Daily"], ["tower", "Your tower", "Tower", 1], ["dress", "Dress up Pebble", "Dress up", 1]]],
     ["Practise", [["practice", "Practice by topic", "Topics"], ["tests", "Tests", "Tests"], ["firms", "Tests by firm", "Firms", 1], ["video", "Video interview", "Video", 1], ["review", "Review mistakes", "Review", 1], ["challenge", "Challenge a friend", "Friends", 1]]],
     ["Get ready", [["learn", "Learn", "Learn"], ["prep", "Test planner", "Planner", 1], ["results", "Results", "Results"]]]], MAIN = LOTS.flatMap(l => l[1]);
   let kept = { slim: false, open: [] }, auto = "", route = "home", out = false, spots = [];
