@@ -99,7 +99,7 @@
       if (k === "Enter") { if (/^(BUTTON|A|SUMMARY)$/.test(t.tagName) && !/^(pick|slot|best|worst)$/.test(t.dataset.act || "")) return; return click(".nav .go") || click(".go"); }
       if (!set) return; const q = pt.qs[pt.i], low = k.toLowerCase();
       if (/^[1-9]$/.test(k)) { const b = main.querySelectorAll('.q [data-act="pick"]')[+k - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
-      if (low === "f") click('[data-act="flag"], .flagb'); else if (low === "s") click('[data-act="skip"]'); else if (low === "h") click('[data-act="hint"]');
+      if (low === "f") click('[data-act="flag"], .flagb'); else if (low === "s") click('[data-act="skip"]'); else if (low === "m") click('[data-act="clashsnd"]'); else if (low === "h") click('[data-act="hint"]');
       else if (k === "ArrowLeft" && t.type !== "range") R.jump(pt.i - 1); else if (k === "ArrowRight" && t.type !== "range" && (R.run.mode !== "real" || pt.back)) R.jump(pt.i + 1);
       return void q;
     }

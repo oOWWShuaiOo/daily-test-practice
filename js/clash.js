@@ -6,12 +6,14 @@ window.Clash = (function () {
   "use strict";
   const { $, esc, icon, exhibits } = UI, LENS = [60, 120, 180, 300], QUICK = /^(mc|tfc|type)$/, START = 30, UP = 10, D = {}, plural = (n, w) => `${n} ${n === 1 ? w : w + "s"}`, fine = () => matchMedia("(pointer:fine)").matches;
   /* the computer: how long it takes compared with a test's own pace, how often it's right, and how its rock is dressed */
-  const BOTS = { easy: { n: "Gravel", w: "Easy", pace: 1.3, ok: .7, k: "111000" }, mid: { n: "Boulder", w: "Medium", pace: .85, ok: .82, k: "930000" }, hard: { n: "Bedrock", w: "Hard", pace: .55, ok: .93, k: "687000" } };
+  const BOTS = { easy: { n: "Gravel", w: "Easy", s: "Four choices, slow rock", pace: 1.3, ok: .7, k: "111000" }, mid: { n: "Boulder", w: "Medium", s: "Four choices, faster rock", pace: .85, ok: .82, k: "930000" }, hard: { n: "Bedrock", w: "Hard", s: "Type the numbers, very fast rock", pace: .55, ok: .93, k: "687000" } };
 
   /* ---------- the questions: only the kinds you can answer with a tap or a number ---------- */
   const on = t => t === "speed" || t === "eighty" || (/^mix-/.test(t) && t !== "mix-excel" && Duel.can(t));
   const words = q => (JSON.stringify([q.q, q.say, q.lead, q.opts, q.ex, q.exs]).match(/[a-z]{2,}/gi) || []).length;
-  function deal(rng, o) {
+  /* with four choices, every typed number becomes something to tap. The few that can't are left out */
+  const deal = (rng, o) => { const l = dealt(rng, o); if (!o.tap) return l; const t = l.map(q => Choices.four(q, rng)).filter(Boolean); return t.length >= Math.min(8, l.length) ? t : l; };
+  function dealt(rng, o) {
     if (o.t === "speed") { const l = []; let s = null; for (let i = 0; i < 24; i++) { s = Runner.nextSum(rng, { level: "std", op: "" }, s); l.push({ k: "type", stat: "trade", type: s.op, q: s.q, val: s.a, exact: 1, ans: String(s.a), why: `${s.q} = ${s.a}.`, pace: 5 }); } return l; }
     if (o.t === "eighty") { const m = Runner.testOf("eighty").parts[0].make(rng, () => 1, {}); return (Array.isArray(m) ? m : m.qs).map(q => Object.assign({ stat: "trade", pace: 6 }, q)); }
     const T = Practice.get(o.t.slice(4)), out = [], long = [], seen = new Set(); for (let i = 0; i < 8 && out.length < 14; i++) { const p = Practice.plan(T, { subs: o.subs, all: false, n: 20, real: 1 }, rng), P = Practice.parts({ test: o.t, opt: p })[0], m = P && P.kind === "set" ? P.make(rng) : []; (Array.isArray(m) ? m : m.qs).forEach(q => { const id = JSON.stringify([q.q, q.opts, q.val, q.seq]); if (QUICK.test(q.k) && !q.bank && !seen.has(id)) { seen.add(id); (words(q) > 75 ? long : out).push(P.stat && !q.stat ? Object.assign({ stat: P.stat }, q) : q); } }); }
@@ -21,14 +23,14 @@ window.Clash = (function () {
   const TEST = { id: "clash", track: "drills", name: "Rock clash", firms: [], src: [], unsure: [], facts: [], parts: [{ kind: "set", name: "Rock clash", stat: "", endless: true, clash: true, skip: true, make: (rng, w, o) => deal(rng, o) }] };
   const more = (P, o) => Store.fair(() => deal(Duel.dice(o.seed, 100 + P.qs.length), o)), pace = l => l.reduce((a, q) => a + (q.pace || 45), 0) / (l.length || 1);
   /* about how many you'd get through, from the pace of the real tests. People go faster than that on slow questions when a rock is coming at them */
-  const known = {}, paceOf = d => { const k = d.t + (d.u || []).join(); if (!known[k]) { const l = Store.fair(() => deal(Duel.dice(4242, 0), Duel.setup(Object.assign({ s: 4242 }, d, { c: 60 })))); const p = pace(l); known[k] = l.length ? (p > 20 ? 20 + (p - 20) / 2 : p) : -1; } return known[k]; }, about = d => { const p = paceOf(d); return p < 0 ? 0 : Math.max(1, Math.round(d.c / (p + 1.5))); };
+  const known = {}, paceOf = d => { const k = (d.tap ? 1 : 0) + d.t + (d.u || []).join(); if (!known[k]) { const l = Store.fair(() => deal(Duel.dice(4242, 0), Duel.setup(Object.assign({ s: 4242 }, d, { c: 60 })))); const p = pace(l); known[k] = l.length ? (p > 20 ? 20 + (p - 20) / 2 : p) : -1; } return known[k]; }, about = d => { const p = paceOf(d); return p < 0 ? 0 : Math.max(1, Math.round(d.c / (p + 1.5))); };
 
   /* ---------- how fast each rock is going ---------- */
   function tally(P) { let v = 0, r = 0, w = 0; P.ans.forEach(a => { if (!a || !a.over || a.skipped) return; if (a.ok) { v++; r++; } else { v = Math.max(0, v - .5); w++; } }); return { v, r, w }; }
   const kmh = v => Math.round(START + UP * v), need = d => Math.max(2.5, about(d) * .45), heat = (d, v) => v / (v + need(d));
   /* everything the computer will do, worked out from the same number as the questions */
   const plans = {}; function bot(d) {
-    const id = [d.s, d.bot, d.t, d.c].join(); if (plans[id]) return plans[id]; const B = BOTS[d.bot], r = Duel.dice(d.s, 777), p = Math.max(2, paceOf(d)), l = [{ t: 0, v: 0, r: 0, w: 0 }]; let t = 0; for (let i = 0; i < 400 && t < d.c; i++) { const x = l[l.length - 1], ok = r() < B.ok; t += p * B.pace * (.55 + r() * .9); if (t < d.c) l.push(ok ? { t, v: x.v + 1, r: x.r + 1, w: x.w } : { t, v: Math.max(0, x.v - .5), r: x.r, w: x.w + 1 }); t += ok ? .7 : 3; } return (plans[id] = l);
+    const id = [d.s, d.bot, d.t, d.c, d.tap ? 1 : 0].join(); if (plans[id]) return plans[id]; const B = BOTS[d.bot], r = Duel.dice(d.s, 777), p = Math.max(2, paceOf(d)), l = [{ t: 0, v: 0, r: 0, w: 0 }]; let t = 0; for (let i = 0; i < 400 && t < d.c; i++) { const x = l[l.length - 1], ok = r() < B.ok; t += p * B.pace * (.55 + r() * .9); if (t < d.c) l.push(ok ? { t, v: x.v + 1, r: x.r + 1, w: x.w } : { t, v: Math.max(0, x.v - .5), r: x.r, w: x.w + 1 }); t += ok ? .7 : 3; } return (plans[id] = l);
   }
   const botAt = (d, s) => bot(d).filter(x => x.t <= s).pop() || bot(d)[0];
 
@@ -49,7 +51,7 @@ window.Clash = (function () {
   const KEYS = ["7", "8", "9", "del", "4", "5", "6", "-", "1", "2", "3", ".", "0", "/", "%", "ok"];
   const pad = () => `<div class="cpad">${KEYS.map(k => (k === "ok" ? `<button class="go" data-act="next">Go</button>` : `<button data-act="clashkey" data-v="${k}" aria-label="${{ del: "Delete", "-": "Minus", ".": "Point", "/": "Over", "%": "Percent" }[k] || k}">${k === "del" ? icon("del") : k === "-" ? "−" : k}</button>`)).join("")}</div>`;
   function Session(r, P) {
-    const g = game(), d = Duel.get(r.opt.duel) || {}, begun = g ? g.left <= g.total : !!P.shown, head = `<header class="bar clashbar"><div><p class="mode">Rock clash</p><h1>${esc(Duel.topicName(d))}</h1></div><button data-act="clashout">Stop here</button></header><div id="rollspot"></div>`;
+    const g = game(), d = Duel.get(r.opt.duel) || {}, begun = g ? g.left <= g.total : !!P.shown, head = `<header class="bar clashbar"><div><p class="mode">Rock clash</p><h1>${esc(Duel.topicName(d))}</h1></div>${Sound.button()}<button data-act="clashout">Stop here</button></header><div id="rollspot"></div>`;
     if (!begun) return `${head}<div class="solo"><section class="card mid clashready"><h2>Get ready</h2><p class="lead">A right answer makes your rock ${UP} km/h faster. A wrong one slows it by ${UP / 2}.</p><p>The questions start when the rocks do.</p></section></div>`;
     const q = P.qs[P.i], a = Runner.cur(), over = !!a.over, show = { open: !over, reveal: over, focus: fine() }, typed = q.k === "type", keys = typed && !over && !fine(), sum = (q.stat || P.stat) === "trade" ? "sum" : "";
     let body = Kinds.body(q, a, show); if (keys) body = body.replace('<input id="ans"', '<input id="ans" inputmode="none"');
@@ -61,18 +63,19 @@ window.Clash = (function () {
     return `${head}${ex ? `<div class="two"><div class="side">${ex}</div><div>${card}</div></div>` : `<div class="solo">${card}</div>`}`;
   }
   /* called by run.js as soon as an answer is marked */
-  function answered(P, a) { const was = tally({ ans: P.ans.filter(x => x !== a) }).v; a.slow = !a.ok && !a.skipped && was > 0 ? 1 : 0; a.hold = Date.now() + (a.ok ? 650 : 3000); if (Runner.run.opt.race) Race.tell(); }
+  function answered(P, a) { const was = tally({ ans: P.ans.filter(x => x !== a) }).v; a.slow = !a.ok && !a.skipped && was > 0 ? 1 : 0; Sound[a.ok ? "faster" : a.skipped ? "skip" : "slower"](); a.hold = Date.now() + (a.ok ? (Runner.run.opt.tap ? 480 : 650) : 3000); if (Runner.run.opt.race) Race.tell(); }
   function skip() { const P = Runner.part(), a = Runner.cur(); if (a.over) return; a.skipped = true; a.over = true; a.ok = false; a.s = 0; a.bad = ""; delete a.v; delete a.draft; answered(P, a); Runner.show(); }
 
   /* ---------- time ---------- */
-  let warm = "";
+  let warm = "", spot = null;
   function hand(P) { P.tally = tally(P); P.ans.forEach(a => { if (!a) return; if (a.skipped) a.over = false; delete a.hold; delete a.slow; }); Runner.act.handin(); }
   function tick() {
     const r = Runner.run, P = r && r.opt && r.opt.clash ? Runner.part() : null, g = game(); if (!g) return;
     if (g.left < 9 && g.left > 0 && warm !== Duel.keyOf(g.d) && (P || $("rollspot"))) { warm = Duel.keyOf(g.d); Roll.ready(g.me.k); Roll.ready(g.foe.k); }
+    if (g.left < 1 && g.left > 0 && $("rollspot")) spot = $("rollspot").getBoundingClientRect();
     if (P && Runner.view === "session") {
       P.spent = Math.max(0, Math.min(g.total, g.total - g.left));
-      if (g.left <= 0) { const race = r.opt.race, key = r.opt.duel; if (race) Race.room().show = 1; hand(P); if (race) return meet(); const d = Duel.get(key), f = d.p[0]; Roll.smash({ me: g.me, foe: Object.assign({}, g.foe, side(d, f.n, f.k, f.s)), final: () => Object.assign({ ok: true }, side(d, f.n, f.k, f.s)), done: () => Duel.show(1) }); return; }
+      if (g.left <= 0) { const race = r.opt.race, key = r.opt.duel; if (race) Race.room().show = 1; hand(P); if (race) return meet(); const d = Duel.get(key), f = d.p[0]; Roll.smash({ from: spot, me: g.me, foe: Object.assign({}, g.foe, side(d, f.n, f.k, f.s)), final: () => Object.assign({ ok: true }, side(d, f.n, f.k, f.s)), done: () => Duel.show(1) }); return; }
       if (g.left <= g.total && !P.shown) { P.shown = 1; P.qspent = 0; return Runner.show(1); }
       const a = P.ans[P.i]; if (P.shown && a && a.over && Date.now() >= (a.hold || 0)) Runner.step();
     } else if (!P) meet();
@@ -80,7 +83,7 @@ window.Clash = (function () {
   /* two friends: the ending waits a moment for the other one's last speed to arrive */
   function meet() {
     const R = Race.room(), g = game(); if (!R || !g || g.left > 0) return; if (!R.show || location.hash !== "#r-" + R.code) { if (Race.settled()) Duel.show(); return; } R.show = 0; const from = performance.now();
-    Roll.smash({ me: g.me, foe: g.foe, done: () => { Race.settled(); Duel.show(1); }, final: () => { const p = Race.rivals()[0], late = (performance.now() - from) / 1000, d = R.d; if (!p) return { ok: true, left: 1, kmh: START, heat: 0 }; const f = side(d, p.n, p.k, p.s); if (!p.d && !p.on) return Object.assign(f, { ok: late > 3, left: 1 }); return Object.assign(f, { ok: p.d || late > 8 }); } });
+    Roll.smash({ from: spot, me: g.me, foe: g.foe, done: () => { Race.settled(); Duel.show(1); }, final: () => { const p = Race.rivals()[0], late = (performance.now() - from) / 1000, d = R.d; if (!p) return { ok: true, left: 1, kmh: START, heat: 0 }; const f = side(d, p.n, p.k, p.s); if (!p.d && !p.on) return Object.assign(f, { ok: late > 3, left: 1 }); return Object.assign(f, { ok: p.d || late > 8 }); } });
   }
   setInterval(tick, 100);
 
@@ -97,10 +100,11 @@ window.Clash = (function () {
 
   /* ---------- buttons ---------- */
   function start(x, lv) {
-    const d = { t: x.t, s: Duel.seed(), n: x.n, u: x.u || null, c: x.c, bot: lv, by: "", p: [], own: 1, at: Date.now() }; if (about(d) < 1) return; d.h = Duel.sum(d); Duel.put(d); Runner.start("clash", "practice", Object.assign(Duel.setup(d), { at: Date.now() + 3600 }));
+    const d = { t: x.t, s: Duel.seed(), n: x.n, u: x.u || null, c: x.c, bot: lv, tap: lv === "hard" ? 0 : 1, by: "", p: [], own: 1, at: Date.now() }; if (about(d) < 1) return; d.h = Duel.sum(d); Duel.put(d); Runner.start("clash", "practice", Object.assign(Duel.setup(d), { at: Date.now() + 3600 }));
   }
   let sure = 0;
   const act = {
+    clashsnd() { Sound.toggle(); const b = document.querySelector(".clashbar .snd"); if (b) { b.outerHTML = Sound.button(); document.querySelector(".clashbar .snd").focus({ preventScroll: true }); } }, clashvol(v) { Sound.set(+v); if (+v) Sound.faster(); Duel.show(); },
     clashbot: (v, d) => start(d || Duel.chosen(), v), clashagain(k) { const d = Duel.get(k); start(d, d.bot); },
     clashwatch(k) { const d = Duel.get(k), f = d.p[0] || { n: (d.left || [])[0] || "Your friend", k: "", s: 0 }, s = side(d, f.n, f.k, f.s); Roll.smash({ me: side(d, "You", Wear.code(), d.me.s), foe: s, final: () => Object.assign({ ok: true, left: d.p[0] ? 0 : 1 }, s) }); },
     clashkey(v) { const b = $("ans"); if (!b || b.disabled) return; b.value = v === "del" ? b.value.slice(0, -1) : v === "-" ? (b.value.startsWith("-") ? b.value.slice(1) : "-" + b.value) : b.value + v; b.dispatchEvent(new Event("input", { bubbles: true })); },
@@ -114,7 +118,7 @@ window.Clash = (function () {
   function Card(x) {
     const ok = on(x.t), n = ok ? about(x) : 0; if (!ok || !n) return `<p class="tell">${ok ? "The parts you picked take too long for this one. Pick another topic." : `${esc(Duel.topicName(x))} doesn't work with this game. Pick quick sums, 80 in 8, or another topic.`}</p>`;
     return `<h2>3. How long is the roll?</h2><p class="chips">${LENS.map(v => `<button class="chip ${x.c === v ? "on" : ""}" data-act="clashlen" data-v="${v}" aria-pressed="${x.c === v}">${UI.spell(v)}</button>`).join("")}</p><p class="tell">${n < 4 ? `You'd only get through about ${n} in that time. ${x.c < 300 ? "Try a longer roll, or" : "Try"} a quicker topic.` : `That's about ${n} questions each.`}</p>
-    ${Race.on ? `<p class="row"><button class="go" data-act="racenew">Clash with a friend <kbd>Enter</kbd></button><span class="tell" id="raceerr" role="status"></span></p>` : ""}<h3>${Race.on ? "Or play the computer" : "Play the computer"}</h3><p class="row">${Object.entries(BOTS).map(([k, b]) => `<button ${!Race.on && k === "mid" ? `class="go"` : ""} data-act="clashbot" data-v="${k}">${b.w}</button>`).join("")}</p>${Race.away ? `<p class="tell">To play a friend, open <a href="${esc(Duel.site())}#challenge" target="_blank" rel="noopener">the website</a>. This version can't connect two people at once.</p>` : ""}`;
+    ${Race.on ? `<h3>With a friend</h3><p class="chips" role="group" aria-label="How you answer">${[[1, "Four choices"], [0, "Type the numbers"]].map(([v, w]) => `<button class="chip ${x.tap === v ? "on" : ""}" data-act="clashtap" data-v="${v}" aria-pressed="${x.tap === v}">${w}</button>`).join("")}</p><p class="row"><button class="go" data-act="racenew">Clash with a friend <kbd>Enter</kbd></button><span class="tell" id="raceerr" role="status"></span></p>` : ""}<h3>Against the computer</h3><div class="bots">${Object.entries(BOTS).map(([k, b]) => `<button data-act="clashbot" data-v="${k}"><b>${b.w}</b><small>${b.s}</small></button>`).join("")}</div>${Race.away ? `<p class="tell">To play a friend, open <a href="${esc(Duel.site())}#challenge" target="_blank" rel="noopener">the website</a>. This version can't connect two people at once.</p>` : ""}<h3>Sound</h3><p class="chips" role="group" aria-label="Sound">${[[2, "Music and sounds"], [1, "Sounds only"], [0, "Off"]].map(([v, w]) => `<button class="chip ${Sound.level() === v ? "on" : ""}" data-act="clashvol" data-v="${v}" aria-pressed="${Sound.level() === v}">${w}</button>`).join("")}</p>`;
   }
   /* while you wait for a friend who's still going */
   const Wait = d => { const f = Race.rivals()[0]; return `<section class="card mid clashready"><h2>You're rolling at ${line(d.me)}</h2><p>${f ? esc(f.n) : "Your friend"} is still answering. The rocks meet when the time runs out.</p></section>`; };

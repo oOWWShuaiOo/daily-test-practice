@@ -122,7 +122,7 @@ window.Race = (function () {
   async function create(x, old) {
     if (making || !(x.c ? Clash.on(x.t) : ok(x.t))) return; making = 1; if ($("raceerr")) $("raceerr").textContent = "Making the room…";
     try {
-      const d = { t: x.t, s: Duel.seed(), n: x.n, u: x.u || null, c: x.c || 0, by: Duel.name(), p: [] }; d.h = Duel.sum(d); await connect(); const code = [...crypto.getRandomValues(new Uint32Array(8))].map(v => ABC[v % ABC.length]).join("");
+      const d = { t: x.t, s: Duel.seed(), n: x.n, u: x.u || null, c: x.c || 0, tap: x.c && x.tap ? 1 : 0, by: Duel.name(), p: [] }; d.h = Duel.sum(d); await connect(); const code = [...crypto.getRandomValues(new Uint32Array(8))].map(v => ABC[v % ABC.length]).join("");
       await net.B.set(ref("rooms/" + code), { host: net.uid, set: Duel.pack(d), at: net.B.serverTimestamp(), players: { [net.uid]: { n: Duel.name() || "A friend", on: true, i: 0, d: false, b: Wear.code() } } }); remember(code); if (old) await put(`rooms/${old}/next`, code); Runner.go("r-" + code);
     } catch (e) { if ($("raceerr")) $("raceerr").textContent = "That didn't work. Check your connection and try again."; } making = 0;
   }

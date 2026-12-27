@@ -57,12 +57,29 @@ main.session:has(> .solo) > #rollspot { max-width: 760px; width: 100%; margin-in
 .clashboard li { grid-template-columns: auto minmax(0, 1fr) auto; }
 .clashboard em { grid-column: 2 / -1; text-align: left; }
 
+/* the speed is written in the colour of the fire */
+.rside i { transition: color .3s; }
+.rside[data-hot="1"] i { color: #ffb04a; }
+.rside[data-hot="2"] i { color: #ffe049; }
+.rside[data-hot="3"] i { color: #63d2ff; }
+.rside[data-hot="4"] i { color: #e6dcff; text-shadow: 0 0 10px #b07cff; }
+
+/* sound */
+.snd .ic { width: 22px; height: 22px; }
+.bots { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.bots button { display: grid; justify-items: start; justify-content: start; align-content: start; gap: 2px; padding: 12px 16px; text-align: left; }
+.bots b { font-size: 17px; font-weight: 900; }
+.bots small { font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--soft); }
+
 /* ---------- the ending ---------- */
-.smashing { overflow: hidden; }
+.smashing { overflow: hidden; background: #3b1235; }
+/* the scores are already on the page behind it, so they stay out of sight until it's over */
+.smashing .site, .smashing .shell { visibility: hidden; }
 :root:has(> .smashing) { background: #3b1235; }
 .smash { position: fixed; inset: 0; z-index: 90; background: #3b1235; color: #fff; overflow: hidden; }
 .smash canvas { position: absolute; inset: 0; display: block; }
-.smash .skip { position: absolute; right: 16px; top: 16px; background: rgb(22 10 24 / .6); border-color: rgb(255 255 255 / .5); box-shadow: none; color: #fff; }
+.smash .stop { position: absolute; right: 16px; top: 16px; z-index: 1; display: flex; gap: 8px; }
+.smash .stop button { background: rgb(22 10 24 / .6); border-color: rgb(255 255 255 / .5); box-shadow: none; color: #fff; }
 .skm { position: absolute; bottom: max(26px, 5vh); left: 5vw; display: grid; gap: 2px; padding: 10px 20px; border-radius: 18px; background: rgb(22 10 24 / .72); border-left: 6px solid #5cc4f4; font-size: 17px; line-height: 1.15; max-width: 42vw; }
 .skm.foe { left: auto; right: 5vw; border-left: 0; border-right: 6px solid #ffab5c; text-align: right; }
 .smash .skm { opacity: 0; transition: opacity .25s; }
@@ -75,7 +92,7 @@ main.session:has(> .solo) > #rollspot { max-width: 760px; width: 100%; margin-in
 .swords .go { margin-top: 4px; }
 @media (prefers-reduced-motion: no-preference) { :root:not(.still) .swords > * { animation: swords .42s cubic-bezier(.2, 1.4, .4, 1) both; } .swords p { animation-delay: .12s !important; } .swords .go { animation-delay: .3s !important; } }
 @keyframes swords { from { transform: scale(.6); opacity: 0; } }
-@media (max-width: 560px) { .skm { padding: 8px 14px; left: 12px; font-size: 15px; } .skm.foe { right: 12px; } .swords { inset-block-start: 70px; } }
+@media (max-width: 560px) { .snd span { display: none; } .snd { min-width: 46px; justify-content: center; } .skm { padding: 8px 14px; left: 12px; font-size: 15px; } .skm.foe { right: 12px; } .swords { inset-block-start: 70px; } }
 @media (prefers-reduced-motion: reduce) { .chold b, .rbal b { animation: none; transition: none; } }
 .still .chold b { animation: none; }
 @media not (pointer: fine) { .smash kbd, .ctop kbd { display: none; } }

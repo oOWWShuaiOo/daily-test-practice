@@ -14,9 +14,9 @@ window.Duel = (function () {
   const dice = (seed, k) => { let a = (seed ^ Math.imul((k || 0) + 1, 0x9E3779B1)) >>> 0; return Object.assign(() => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, { fair: true }); };
   const topic = t => (/^mix-/.test(t) ? Practice.get(t.slice(4)) : null), can = t => t === "speed" || TESTSOK.includes(t) || (/^mix-/.test(t) && !NOT.includes(t.slice(4)) && !!topic(t));
   const subsOf = T => T.subs.filter(x => !x.part && !x.hand && !(T.id === "mix" && ["sql", "excel"].includes(x.id)));
-  /* how the run is set up. d: t test, s seed, n how many (or how long, for sums), u parts picked, c how long the roll is in a rock clash */
+  /* how the run is set up. d: t test, s seed, n how many (or how long, for sums), u parts picked, c how long the roll is in a rock clash, tap 1 when every question in it has choices */
   function setup(d) {
-    const T = topic(d.t), o = { seed: d.s, duel: keyOf(d) }; if (d.c) { const l = T ? subsOf(T).map(x => x.id) : []; return Object.assign(o, { clash: d.c, t: d.t, subs: d.u ? d.u.filter(x => l.includes(x)) : l }); } if (d.t === "speed") return Object.assign(o, { len: d.n, level: "std", rounds: 1 }); if (!T) return o;
+    const T = topic(d.t), o = { seed: d.s, duel: keyOf(d) }; if (d.c) { const l = T ? subsOf(T).map(x => x.id) : []; return Object.assign(o, { clash: d.c, tap: d.tap ? 1 : 0, t: d.t, subs: d.u ? d.u.filter(x => l.includes(x)) : l }); } if (d.t === "speed") return Object.assign(o, { len: d.n, level: "std", rounds: 1 }); if (!T) return o;
     const all = subsOf(T).map(x => x.id), subs = d.u ? d.u.filter(x => all.includes(x)) : all; return Object.assign(o, Store.fair(() => Practice.plan(T, { subs, all: false, n: d.n, real: 1 }, dice(d.s, 99))), { fresh: 0 });
   }
   const keyOf = d => d.s.toString(36), testFor = d => (d.c ? "clash" : d.t);
@@ -28,12 +28,12 @@ window.Duel = (function () {
   const clean = (x, n) => String(x === undefined || x === null ? "" : x).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n), numb = (x, a, b) => { const v = +x; return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : 0; };
   const player = x => (Array.isArray(x) && /^[a-z0-9]{1,8}$/.test(x[0]) ? { id: x[0], n: clean(x[1], 20) || "A friend", s: numb(x[2], -999, 999), m: numb(x[3], 0, 999), t: Math.round(numb(x[4], 0, 86400)), b: /^[0-9a-f]{0,40}$/.test(x[5] || "") ? x[5] || "" : "", k: /^[0-9a-f]{6}$/.test(x[6] || "") ? x[6] : "" } : null);
   const flat = p => [p.id, p.n, p.s, p.m, p.t, p.b, p.k || ""];
-  function pack(d) { const l = [1, d.t, d.s, d.n || 0, d.u || 0, d.h, clean(d.by, 20), players(d).slice(0, 12).map(flat)].concat(d.c ? [d.c] : []), b = new TextEncoder().encode(JSON.stringify(l)); return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function pack(d) { const l = [1, d.t, d.s, d.n || 0, d.u || 0, d.h, clean(d.by, 20), players(d).slice(0, 12).map(flat)].concat(d.c ? [d.c, d.tap ? 1 : 0] : []), b = new TextEncoder().encode(JSON.stringify(l)); return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unpack(code) {
-    try {      /* the last thing in the list, when there is one, says it's a rock clash and how long the roll is */
+    try {      /* the last two things in the list, when they're there, say it's a rock clash, how long the roll is and whether every question has choices */
       const l = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); if (!Array.isArray(l) || l[0] !== 1 || !can(l[1]) || !Number.isInteger(l[2]) || l[2] < 1 || l[2] > 2147483647) return null;
       const T = topic(l[1]), u = Array.isArray(l[4]) && T ? subsOf(T).map(x => x.id).filter(x => l[4].includes(x)) : null, n = Math.round(numb(l[3], 0, 600)); const c = Clash.LENS.includes(l[8]) ? l[8] : 0; if (c && !Clash.on(l[1])) return null; if (l[1] === "speed" ? n < 30 : T && (n < 1 || n > 60)) return null;
-      return { t: l[1], s: l[2], n, c, u: u && u.length ? u : null, h: clean(l[5], 8), by: clean(l[6], 20), p: (Array.isArray(l[7]) ? l[7] : []).slice(0, 12).map(player).filter(Boolean) };
+      return { t: l[1], s: l[2], n, c, tap: c && l[9] ? 1 : 0, u: u && u.length ? u : null, h: clean(l[5], 8), by: clean(l[6], 20), p: (Array.isArray(l[7]) ? l[7] : []).slice(0, 12).map(player).filter(Boolean) };
     } catch (e) { return null; }
   }
   const site = () => (!window.claude && /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) ? location.origin + location.pathname : HOME), link = d => `${site()}#c-${pack(d)}`;
@@ -63,12 +63,12 @@ window.Duel = (function () {
   /* ---------- words ---------- */
   const topicName = d => { const T = topic(d.t); return d.t === "speed" ? "Quick sums" : T ? T.name : Runner.testOf(d.t).name; };
   const title = d => (d.c ? `Rock clash: ${topicName(d)}` : topicName(d)), score = (d, p) => (d.c ? `${Clash.kmh(p.s)} km/h` : d.t === "speed" ? plural(p.s, "sum") : p.m ? `${p.s} of ${p.m}` : `${p.s} right`);
-  function limits(d) { const T = topic(d.t); if (d.c) return [["tests", topicName(d)], ["clock", `${UI.spell(d.c)} to the bottom`]]; if (d.t === "speed") return [["clock", UI.spell(d.n)], ["bolt", "As many sums as you can"]]; if (T) { const S = { subs: d.u || subsOf(T).map(x => x.id), n: d.n }; return [["tests", plural(d.n, T.word)], ["clock", `About ${plural(Math.max(1, Math.round(Practice.secs(T, S) / 60)), "minute")}`]]; } return Runner.testOf(d.t).facts.slice(0, 2).map(f => ["check", f]); }
+  function limits(d) { const T = topic(d.t); if (d.c) return [["tests", topicName(d)], ["clock", `${UI.spell(d.c)} to the bottom`]].concat(d.tap ? [["check", "Four choices"]] : []); if (d.t === "speed") return [["clock", UI.spell(d.n)], ["bolt", "As many sums as you can"]]; if (T) { const S = { subs: d.u || subsOf(T).map(x => x.id), n: d.n }; return [["tests", plural(d.n, T.word)], ["clock", `About ${plural(Math.max(1, Math.round(Practice.secs(T, S) / 60)), "minute")}`]]; } return Runner.testOf(d.t).facts.slice(0, 2).map(f => ["check", f]); }
   const pills = d => `<ul class="limits">${limits(d).map(([i, t]) => `<li>${icon(i)}${esc(t)}</li>`).join("")}</ul>`;
   const words = d => (d.me ? `${d.t === "speed" ? `I did ${score(d, d.me)} in ${UI.spell(d.n)}` : `I got ${score(d, d.me)} on ${title(d)}${d.me.m ? ` in ${clockText(d.me.t)}` : ""}`}. You get the same questions. Can you beat me?` : `Race me on ${title(d)}. We both get the same questions and the same time.`);
 
   /* ---------- pages ---------- */
-  let pick = { g: "link", t: "mix-mix", n: 10, len: 120, c: 120, u: null }, said = "";
+  let pick = { g: "link", t: "mix-mix", n: 10, len: 120, c: 120, tap: 1, u: null }, said = "";
   const GAMES = [["link", "challenge", "Challenge link", "You play now and they play later. The higher score wins."], ["race", "bolt", "Live race", "You start together and see how far along the other one is."], ["clash", "clash", "Rock clash", "Two rocks roll down two mountains. Right answers make yours faster, and the faster one smashes the other."]];
   const modeOf = d => (d.t === "speed" || d.c ? "practice" : "real"), parked = d => { const k = `${modeOf(d)}:${d.t}:${keyOf(d)}`; return Runner.parked[k] ? k : ""; };
   /* a name with that player's Pebble next to it. k is how it's dressed, from wear.js */
@@ -90,7 +90,7 @@ window.Duel = (function () {
     ${l.length > 1 || (l.length && !d.me) ? `<section class="card"><h2>${d.live ? "Final scores" : "Scores so far"}</h2>${board(d)}</section>` : ""}${d.me ? grid(d) : ""}${d.old || d.live ? "" : d.me || d.own ? share(d) : ""}`;
   }
   const chip = (t, n) => `<button class="chip ${pick.t === t ? "on" : ""}" data-act="duelpick" data-v="${t}" aria-pressed="${pick.t === t}">${esc(n)}</button>`;
-  const chosen = () => (pick.g === "clash" ? { t: pick.t, n: pick.t === "speed" ? 60 : topic(pick.t) ? 20 : 0, u: pick.u, c: pick.c } : { t: pick.t, n: pick.t === "speed" ? pick.len : topic(pick.t) ? most(pick) : 0, u: pick.u });
+  const chosen = () => (pick.g === "clash" ? { t: pick.t, n: pick.t === "speed" ? 60 : topic(pick.t) ? 20 : 0, u: pick.u, c: pick.c, tap: pick.tap } : { t: pick.t, n: pick.t === "speed" ? pick.len : topic(pick.t) ? most(pick) : 0, u: pick.u });
   const most = p => { const T = topic(p.t), l = subsOf(T).filter(x => !p.u || p.u.includes(x.id)); return Math.min(p.n, l.some(x => !x.max) ? 60 : l.reduce((a, x) => a + x.max, 0)); };
   function All() {
     const T = topic(pick.t), tests = TESTSOK.filter(x => x !== "eighty").map(id => Runner.testOf(id)), d = chosen(), l = Object.entries(all()).sort((a, b) => b[1].at - a[1].at).slice(0, 12);
@@ -110,7 +110,7 @@ window.Duel = (function () {
   function play(k) { const d = get(k); if (!d || d.me || d.old) return; if (!parked(d) && sum(d) !== d.h) { d.old = 1; put(d); return Runner.go("d-" + k); } Runner.start(d.t, modeOf(d), setup(d)); }
   const copy = async k => { const t = $("dueltext"); let ok = false; try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { t.focus(); t.select(); try { ok = document.execCommand("copy"); } catch (x) { /* selected, so he can copy it */ } } $("duelsaid").textContent = ok ? "Copied. Paste it into a chat." : "It's selected. Press ⌘C or Ctrl+C to copy it."; return get(k); };
   const act = {
-    duelgame(v) { pick.g = v; D.show(); }, clashlen(v) { pick.c = +v; D.show(); }, duelpick(v) { pick.t = v; pick.u = null; D.show(); }, duellen(v) { pick.len = +v; D.show(); }, duelcount(v) { pick.n = +v; D.show(); },
+    duelgame(v) { pick.g = v; D.show(); }, clashlen(v) { pick.c = +v; D.show(); }, clashtap(v) { pick.tap = +v; D.show(); }, duelpick(v) { pick.t = v; pick.u = null; D.show(); }, duellen(v) { pick.len = +v; D.show(); }, duelcount(v) { pick.n = +v; D.show(); },
     duelnew(v) { const k = make(chosen()); if (v === "play") { play(k); } else Runner.go("d-" + k); }, duelplay: play, duelcopy: copy,
     duelshare() { navigator.share({ text: $("dueltext").value }).catch(() => { /* closed without sharing */ }); },
     duelagain(k) { const d = get(k); Runner.go("d-" + make(d)); },
