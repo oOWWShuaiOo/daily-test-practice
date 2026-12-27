@@ -79,7 +79,7 @@ main.session:has(> .solo) > #rollspot { max-width: 760px; width: 100%; margin-in
 .smashing { overflow: hidden; background: #3b1235; }
 /* the scores are already on the page behind it, so they stay out of sight until it's over */
 .smashing .site, .smashing .shell { visibility: hidden; }
-:root:has(> .smashing) { background: #3b1235; }
+:root:has(> .smashing) { background: #3b1235; scrollbar-gutter: auto; }
 .smash { position: fixed; inset: 0; z-index: 90; background: #3b1235; color: #fff; overflow: hidden; }
 .smash canvas { position: absolute; inset: 0; display: block; }
 .smash .stop { position: absolute; right: 16px; top: 16px; z-index: 1; display: flex; gap: 8px; }
@@ -97,6 +97,8 @@ main.session:has(> .solo) > #rollspot { max-width: 760px; width: 100%; margin-in
 @media (prefers-reduced-motion: no-preference) { :root:not(.still) .swords > * { animation: swords .42s cubic-bezier(.2, 1.4, .4, 1) both; } .swords p { animation-delay: .12s !important; } .swords .go { animation-delay: .3s !important; } }
 @keyframes swords { from { transform: scale(.6); opacity: 0; } }
 @media (max-width: 560px) { .snd span { display: none; } .snd { min-width: 46px; justify-content: center; } .skm { padding: 8px 14px; left: 12px; font-size: 15px; } .skm.foe { right: 12px; } .swords { inset-block-start: 70px; } }
+/* a phone on its side: everything smaller, so the rock and the crowd still show */
+@media (max-height: 520px) { .swords { inset-block-start: 12px; gap: 6px; } .swords h2 { font-size: 30px; max-width: none; -webkit-text-stroke-width: 7px; } .swords p { font-size: 15px; padding: 3px 12px; } .skm { bottom: 10px; padding: 5px 12px; font-size: 14px; } .skm i { font-size: 26px; } }
 @media (prefers-reduced-motion: reduce) { .chold b { animation: none; } }
 .still .chold b { animation: none; }
 @media not (pointer: fine) { .smash kbd, .ctop kbd { display: none; } }

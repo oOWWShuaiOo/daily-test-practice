@@ -11,3 +11,5 @@
 The Apache License 2.0 is at <https://www.apache.org/licenses/LICENSE-2.0>. The Mozilla Public License 2.0 is at <https://www.mozilla.org/MPL/2.0/>, and the Python licence is at <https://docs.python.org/3/license.html>.
 
 The font is Nunito, loaded from Google Fonts under the SIL Open Font License.
+
+The four dealers in `img/cheer.png` were made with Canva's image generator, then cut out and put together with a script.

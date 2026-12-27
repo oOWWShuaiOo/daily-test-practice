@@ -79,6 +79,8 @@ window.Sound = (function () {
       count(t, n) { if (n === 0) { [74, 81, 86].forEach(k => tone(t, { type: "square", f: hz(k), d: .5, v: .11, cut: 3400, wah: .5 })); hiss(t, { f: 500, f2: 5000, a: .1, d: .4, v: .22 }); tone(t, { f: 120, f2: 40, d: .5, v: .6 }); } else tone(t, { type: "square", f: hz(69), d: .16, v: .3, cut: 2800, wah: .3 }); },
       late(t, n) { const hot = n <= 3; tone(t, { type: "square", f: hz(hot ? 86 : 81), d: hot ? .16 : .07, v: hot ? .2 : .14, cut: 4200 }); tone(t, { f: 78, f2: 40, d: .16, v: .5 }); tone(t + .17, { f: 70, f2: 38, d: .16, v: .34 }); },
       thud(t, v) { tone(t, { type: "triangle", f: 150, f2: 60, d: .13, v: .42 * v, pan: -.3 }); hiss(t, { f: 1100, d: .06, v: .3 * v, q: 1.5, pan: -.3 }); },
+      /* off a ramp and into the air */
+      leap(t) { hiss(t, { f: 500, f2: 2600, a: .12, d: .32, v: .26, pan: -.3 }); tone(t, { type: "triangle", f: 180, f2: 420, slide: .22, d: .26, v: .16, pan: -.3 }); },
       /* the ending */
       rush(t, len) { hiss(t, { type: "bandpass", f: 180, f2: 2600, a: len * .92, d: .08, v: .6, q: .7 }); [[-.6, 52], [.6, 55]].forEach(([pan, f]) => tone(t, { type: "sawtooth", f, f2: f * 3.4, slide: len, a: len * .9, d: .1, v: .24, cut: 260, cut2: 2200, pan })); },
       hit(t, big) {
@@ -91,6 +93,16 @@ window.Sound = (function () {
       shatter(t) {
         tone(t, { f: 130, f2: 22, slide: 1, d: 1.7, v: 1 }); tone(t, { type: "sawtooth", f: 90, f2: 26, slide: .7, d: .8, v: .4, cut: 700, cut2: 90 }); hiss(t, { type: "lowpass", f: 8000, f2: 140, d: 1.5, v: 1, wah: 1 }); hiss(t, { type: "highpass", f: 2600, d: .3, v: .4, wah: .6 });
         for (let i = 0; i < 34; i++) { const w = .1 + 1.8 * (i / 34) ** 1.5 + rnd(0, .06), v = 1 - i / 40; hiss(t + w, { f: rnd(700, 4200), d: rnd(.02, .07), v: .22 * v, q: 5, pan: rnd(-.9, .9) }); if (i % 4 === 0) tone(t + w, { type: "triangle", f: rnd(1500, 3600), d: .12, v: .05 * v, pan: rnd(-.9, .9), wah: .5 }); }
+      },
+      /* time slows down just before they meet */
+      slow(t) { tone(t, { f: 130, f2: 34, slide: .5, a: .02, d: .75, v: .8 }); hiss(t, { type: "lowpass", f: 2400, f2: 160, a: .03, d: .6, v: .4, wah: .5 }); },
+      /* the wall of fire, then the crowd. big is when the winner stops between them: more voices, and clapping */
+      wipe(t) { hiss(t, { type: "bandpass", f: 260, f2: 2400, a: .34, d: .5, v: .62, q: .6 }); tone(t, { f: 58, f2: 104, slide: .4, a: .3, d: .4, v: .4 }); },
+      cheer(t, big) {
+        const len = big ? 2.3 : 1.5, v = big ? 2.6 : 2; hiss(t, { f: 900, f2: 1500, q: .7, a: .22, d: len, v: .17 * v, wah: .5 }); hiss(t, { f: 2400, f2: 1900, q: .9, a: .3, d: len * .8, v: .08 * v });
+        for (let i = 0; i < (big ? 11 : 6); i++) { const w = rnd(0, big ? .5 : .7), f = rnd(330, 560), pan = rnd(-.8, .8), d = rnd(.45, .95); tone(t + w, { type: "sawtooth", f: f * .8, f2: f * rnd(1.2, 1.5), slide: .16, a: .05, d, v: .05 * v, cut: 1500, cut2: 900, q: 3, spread: 9, pan, wah: .5 }); }
+        for (let i = 0; i < (big ? 46 : 14); i++) hiss(t + rnd(.1, len), { f: rnd(1100, 2300), d: rnd(.015, .035), v: rnd(.06, .15) * v, q: 1.6, pan: rnd(-.9, .9), wah: .2 });
+        if (!big) { hiss(t, { type: "lowpass", f: 420, f2: 240, a: .1, d: 1.3, v: .5 }); for (let i = 0; i < 26; i++) hiss(t + rnd(.1, 1.4), { f: rnd(600, 2200), d: rnd(.01, .04), v: rnd(.05, .14), q: 3, pan: rnd(-.4, .4) }); }
       },
       win(t) { const horn = (w, n, d, v) => tone(t + w, { type: "sawtooth", f: hz(n), a: .02, d, v, cut: 2600, cut2: 1100, spread: 6, wah: .5 }); [[0, 62], [.13, 66], [.26, 69]].forEach(([w, n]) => horn(w, n, .16, .2)); [62, 66, 69, 74, 78].forEach(n => horn(.4, n, 1.5, .13)); tone(t + .4, { f: 90, f2: 45, d: .4, v: .6 }); hiss(t + .4, { type: "highpass", f: 5200, d: 1.2, v: .16, wah: .4 }); [86, 90, 93, 98, 102].forEach((n, i) => tone(t + .55 + i * .08, { type: "triangle", f: hz(n), d: .4, v: .09, wah: .8 })); },
       lose(t) { [[0, 65, .26], [.3, 64, .26], [.6, 63, .26], [.9, 62, 1]].forEach(([w, n, d]) => { tone(t + w, { type: "sawtooth", f: hz(n) * .985, f2: hz(n) * (d > .5 ? .93 : 1), a: .03, d, v: .2, cut: 700, cut2: d > .5 ? 380 : 1500, q: 4, spread: 4, wah: .3 }); }); },
@@ -131,9 +143,9 @@ window.Sound = (function () {
   const api = {
     kit, band, tempo, level, run, quiet,
     /* a change in speed. n is how many right in a row you're on */
-    faster(far) { if (!far) row++; fx("right", far ? 0 : row - 1, far); }, slower(far) { if (!far) row = 0; fx("wrong", far); }, flare: (k, far) => fx("flare", k, far), thud: v => fx("thud", v),
+    faster(far) { if (!far) row++; fx("right", far ? 0 : row - 1, far); }, slower(far) { if (!far) row = 0; fx("wrong", far); }, flare: (k, far) => fx("flare", k, far), thud: v => fx("thud", v), leap: () => fx("leap"),
     count(n) { if (n) row = 0; fx("count", n); }, late: n => fx("late", n), skip: () => fx("skip"), rush: len => { quiet(); fx("rush", len); }, hit: big => fx("hit", big), crack: i => fx("crack", i),
-    push() { const k = wake(); if (k && !stopGrind) stopGrind = k.grind(ctx.currentTime + .01); }, ease() { if (stopGrind) { stopGrind(ctx.currentTime); stopGrind = null; } }, hold() { api.ease(); fx("hold"); }, shatter: () => fx("shatter"), over: r => fx(r > 0 ? "win" : r < 0 ? "lose" : "draw"),
+    push() { const k = wake(); if (k && !stopGrind) stopGrind = k.grind(ctx.currentTime + .01); }, ease() { if (stopGrind) { stopGrind(ctx.currentTime); stopGrind = null; } }, hold() { api.ease(); fx("hold"); }, shatter: () => fx("shatter"), slow: () => fx("slow"), wipe: () => fx("wipe"), cheer: big => fx("cheer", big), over: r => fx(r > 0 ? "win" : r < 0 ? "lose" : "draw"),
     /* the ending was closed or skipped: let what's ringing fade out */
     stop() { api.ease(); quiet(); if (!K) return; const g = K.master.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, .08); setTimeout(() => { if (ctx) g.setTargetAtTime(1, ctx.currentTime, .01); }, 500); },
     set(v) { const p = Store.get("prefs"); if (v) p.sndon = v; p.snd = v; Store.set("prefs", p); if (!v) api.stop(); else { wake(); if (v < 2) { seq = null; if (K) K.music.gain.setTargetAtTime(0, ctx.currentTime, .05); } } }, toggle() { api.set(level() ? 0 : Store.get("prefs").sndon || 2); }, button: () => { const on = level() > 0; return `<button class="snd" data-act="clashsnd" aria-pressed="${on}" aria-label="Sound" title="Sound (M)">${UI.icon(on ? "sound" : "mute")}<span>${on ? "Sound on" : "Sound off"}</span></button>`; }
