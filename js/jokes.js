@@ -1,4 +1,4 @@
-/* Avalanche's jokes: what gets said when somebody is hit, slips or goes out, and the silly awards at the end. Only words and counting in here; gags.js draws.
+/* The jokes in Avalanche and Drill Sergeant: what gets said when somebody is hit, slips or goes out, and the silly awards at the end. Only words and counting in here; gags.js and drill.js draw.
    Which line comes up depends only on the event itself, so everyone in a game reads the same joke. */
 window.Jokes = (function () {
   "use strict";
@@ -35,10 +35,37 @@ window.Jokes = (function () {
     ["wall", "Brick wall", f => f.blk, 1, n => `Blocked ${n === 1 ? "an attack" : `${n} attacks`}`], ["bag", "Punching bag", f => f.hit.reduce((a, l) => a.map((v, i) => v + l[i])), 2, n => `Got hit ${times(n)}`]
   ];
   /* up to five, and nobody gets two until everyone who has earned one has one. Gives [id, rock, number] */
-  function awards(f) {
-    if (!f) return []; const got = new Set(), all = PRIZES.map(([id, , of, least]) => { const l = of(f), v = Math.max(...l); return v < least ? null : [id, l.map((x, i) => (x === v ? i : -1)).filter(i => i >= 0), v]; }).filter(Boolean), won = [];
-    all.forEach(([id, l, v]) => { const i = l.find(x => !got.has(x)); if (i !== undefined && won.length < 5) { got.add(i); won.push([id, i, v]); } }); all.forEach(([id, l, v]) => { if (won.length < 3 && !won.some(w => w[0] === id)) won.push([id, l[0], v]); }); return won;
-  }
+  const awards = f => (f ? deal(PRIZES, f) : []);
   const nemesis = f => { if (!f) return null; const v = Math.max(...f.on); return v > 1 ? [f.on.indexOf(v), v] : null; }, prize = id => { const p = PRIZES.find(x => x[0] === id); return p ? { n: p[1], say: p[4] } : null; };
-  return { hit, block, out, blank, count, awards, nemesis, prize, times, pow: (k, id) => pick(POW[k] || POW[0], id + "p"), slip: id => pick(SLIP, id), ouch: (k, id) => pick(OUCH[k] || OUCH[0], id + "o"), test: { HIT, EVERYONE, BLOCK, OUT, fill } };
+
+  /* ---------- Drill Sergeant. News is about the rocks, and shouts are what the sergeant himself says. {Bs} is "Your" or "Priya's" ---------- */
+  const NEWS = {
+    hit: ["{Bis} a donut now", "{B} got drilled", "{B} got a new window", "{B} sprung a leak", "{Bis} holier than before", "{B} got turned into a whistle", "{B} got a free ear piercing"],
+    late: ["{B} fell asleep standing up", "{B} blinked and got drilled", "{B} took the scenic route", "{B} waited for a bus", "{B} got drilled mid-thought"],
+    out: ["{Bis} gravel now", "{B} went home in a bucket", "{Bis} somebody's driveway now", "{B} got drilled out of the circle", "{Bis} a wind chime now", "{B} went through the window"],
+    clang: ["{Bs} hat took it for the team", "{Bs} hat died a hero", "Clang! {Bs} hat saved the day", "{Bs} hat has retired"],
+    hat: ["{B} got a hard hat", "{B} dressed for work", "Safety first! {B} got a hat"],
+    aim: ["{A} pointed at {b}", "{A} volunteered {b}", "{A} snitched on {b}", "{A} woke up and picked {b}", "{A} would like {b} to go next"],
+    back: ["Revenge! {A} picked {b}", "{A} never forgot about {b}", "Payback time for {b}", "{A} held a grudge against {b}"],
+    heart: ["{B} won a heart back", "{B} learned something! One heart back", "{B} got it this time. Heart back"], left: ["{B} went home early", "{B} ran away from the drill"]
+  }, SHOUT = {
+    you: ["YOU! Answer me!", "Eyes on the drill!", "Your turn, pebble!", "You there! Think!", "Front and centre!", "Dazzle me, rock!"], turn: ["{B}! Look at me!", "{B}! Step up!", "What's the answer, {b}?", "{B}! On the double!", "I smell fear, {b}"],
+    two: ["FINAL TWO!", "Only one goes home!", "Last rock standing!"], again: ["Remember this one?", "Did you learn it?", "Second chance!"], ok: ["Hmph. Correct.", "Lucky.", "Fine. NEXT!", "Not bad, for gravel", "I'll allow it", "Who told you?", "Ugh. Right."], heart: ["You actually learned!", "I'm not crying"],
+    hit: ["WRONG!", "DRILL TIME!", "Nope! BZZZT!", "Hold still!", "This may tickle"], late: ["TOO SLOW!", "Time's up, pebble!", "My gran is faster!", "Zzz. DRILL!"], clang: ["OW! My nose!", "Who gave you a hat?!", "My good nose!", "Hats are cheating!"], quick: ["Whoa. Who's next?", "Quick! Point at someone", "Fast! Who's next?"], end: ["We have a winner!", "At ease, soldier!", "I'm out of rocks!"]
+  };
+  /* what to say about one thing that happened in the circle: w is the news line, say is the shout, how is good or bad when it's about you. nm gives a rock's name, or "you" */
+  function drill(m, k, nm) {
+    const b = nm(m.i), mine = b === "you", put = (l, a, c) => fill(pick(l, k), a, c).replace("{Bs}", () => (c === "you" ? "Your" : `${up(c || "")}'s`)), one = (n, how) => put(NEWS[n], "", b) && { w: put(NEWS[n], "", b), how: mine ? how : "" }, late = (m.r & 3) === 2;
+    if (m.k === "turn") return { say: m.two && m.first ? put(SHOUT.two) : m.again ? put(SHOUT.again) : put(SHOUT[mine ? "you" : "turn"], "", b) };
+    if (m.k === "ok") return m.back ? Object.assign(one("heart", "good"), { say: put(SHOUT.heart) }) : { say: put(SHOUT.ok) }; if (m.k === "quick") return { say: put(SHOUT.quick) }; if (m.k === "hat") return one("hat", "good"); if (m.k === "left") return one("left", "bad");
+    if (m.k === "clang") return Object.assign(one("clang", "good"), { say: put(SHOUT.clang) }); if (m.k === "hit") return Object.assign(one(m.out ? "out" : late ? "late" : "hit", "bad"), { say: put(SHOUT[late ? "late" : "hit"]) });
+    if (m.k === "aim") { const to = nm(m.to); return { w: put(NEWS[m.back ? "back" : "aim"], b, to), how: to === "you" ? "bad" : mine ? "good" : "" }; } return {};
+  }
+  const MEDALS = [
+    ["donut", "Donut of the day", f => f.hit, 2, n => `Got drilled ${times(n)}`], ["quick", "Fastest in the circle", f => f.quick, 2, n => `Quick enough to pick ${times(n)}`], ["target", "Sergeant's favourite", f => f.got, 2, n => `Got picked ${times(n)}`],
+    ["slow", "Slowcoach", f => f.late, 1, n => `Ran out of time ${times(n)}`], ["hat", "Safety first", f => f.hat, 1, n => `Saved by a hat ${times(n)}`], ["comeback", "Comeback rock", f => f.back, 1, () => "Learned one and won a heart back"], ["brain", "Biggest brain", f => f.ok, 2, n => `Got ${n} right under the drill`]
+  ];
+  function deal(list, f) { const got = new Set(), all = list.map(([id, , of, least]) => { const l = of(f), v = Math.max(...l); return v < least ? null : [id, l.map((x, i) => (x === v ? i : -1)).filter(i => i >= 0), v]; }).filter(Boolean), won = []; all.forEach(([id, l, v]) => { const i = l.find(x => !got.has(x)); if (i !== undefined && won.length < 5) { got.add(i); won.push([id, i, v]); } }); all.forEach(([id, l, v]) => { if (won.length < 3 && !won.some(w => w[0] === id)) won.push([id, l[0], v]); }); return won; }
+  const medals = f => (f ? deal(MEDALS, f) : []), medal = id => { const p = MEDALS.find(x => x[0] === id); return p ? { n: p[1], say: p[4] } : null; };
+  return { hit, block, out, blank, count, awards, nemesis, prize, drill, medals, medal, times, pow: (k, id) => pick(POW[k] || POW[0], id + "p"), slip: id => pick(SLIP, id), ouch: (k, id) => pick(OUCH[k] || OUCH[0], id + "o"), test: { HIT, EVERYONE, BLOCK, OUT, fill, NEWS, SHOUT } };
 })();

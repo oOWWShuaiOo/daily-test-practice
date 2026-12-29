@@ -19,13 +19,13 @@ window.Roll = (function () {
 
   /* ---------- Pebble as a picture to draw with. k is how it's dressed (wear.js). Its middle is at MX, MY in a square BOX across, and the stone is RAD from
      middle to edge. o: bare (no hat), hat (only the hat), crown ---------- */
-  const BOX = 340, MX = 170, MY = 237, RAD = 82, kept = new Map();
+  const BOX = 340, MX = 170, MY = 237, RAD = 82, kept = new Map(); let loads = 0;
   function sprite(k, mood, px, o) {
-    o = o || {}; const id = [k, mood, px, Object.keys(o)].join(); if (kept.has(id)) return kept.get(id); if (kept.size > 70) kept.clear();
+    o = o || {}; const id = [k, mood, px, Object.keys(o)].join(); const had = kept.get(id); if (had) { if (kept.size > 60) { kept.delete(id); kept.set(id, had); } return had; } if (kept.size > 110) kept.delete(kept.keys().next().value);      /* the one that hasn't been used for longest goes first */
     const w = Wear.read(k), look = o.bare || o.crown ? Object.assign({}, w.look, { hat: "" }) : w.look, W = Wear.layers({ hat: w.look.hat, coat: "", more: [] });
     const body = o.hat ? W.under + W.over : Pebble.draw(mood, { rock: w.rock, look, free: 1, prop: o.crown ? "crown" : "" }).replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/<ellipse[^>]*class="sh"\/>/, "");
     const s = { c: pen(px, px), hots: {}, hat: !!w.look.hat, ok: false }, im = new Image(); kept.set(id, s);
-    im.onload = () => { s.c.getContext("2d").drawImage(im, 0, 0, px, px); s.ok = true; };
+    im.onload = () => { s.c.getContext("2d").drawImage(im, 0, 0, px, px); s.ok = true; loads++; };
     im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="-60 -100 ${BOX} ${BOX}">${body}</svg>`); return s;
   }
   /* the same rock lit up by its own fire. k is which colour, 0 to 3 */
@@ -443,6 +443,6 @@ window.Roll = (function () {
   /* get the pictures ready a little early, so the ending starts without a wait */
   const ready = k => { ["fierce", "scared", "oops"].forEach(m => sprite(k, m, 768)); ["scared", "oops"].forEach(m => sprite(k, m, 768, { bare: 1 })); sprite(k, "", 768, { hat: 1 }); sprite(k, "happy", 768, { crown: 1 }); };
   /* the drawing tools, for the other games (plunge.js) */
-  const kit = { TAU, FONT, RAD, rnd, mix, lim, ease, calm, pace, pen, hue, sprite, rock, glow, tint, blaze, bits, zap, bolt, tongue, pine, lump, toneOf };
+  const kit = { TAU, FONT, RAD, rnd, mix, lim, ease, calm, pace, pen, hue, sprite, loaded: () => loads, rock, glow, tint, blaze, bits, zap, bolt, tongue, pine, lump, toneOf };
   return { scene, smash, ready, calm, kit };
 })();

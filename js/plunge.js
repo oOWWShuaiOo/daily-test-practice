@@ -3,7 +3,7 @@
    With less movement switched on, the strip is a still picture and the full-screen parts are left out. The drawing tools come from roll.js. */
 window.Plunge = (function () {
   "use strict";
-  const { TAU, FONT, RAD, rnd, mix, lim, ease, calm, pace, hue, sprite, rock, glow, tint, blaze, bits, zap, bolt, pine, lump } = Roll.kit, PACE = pace(), N = 8;
+  const { TAU, FONT, RAD, rnd, mix, lim, ease, calm, pace, hue, sprite, loaded, rock, glow, tint, blaze, bits, zap, bolt, pine, lump } = Roll.kit, PACE = pace(), N = 8;
   /* the same "random" number every time for the same i and k, so scenery stays where it is */
   const R = (i, k) => { const v = Math.sin((i + 1) * 12.9898 + (k || 0) * 78.233) * 43758.5453; return v - Math.floor(v); }, wrap = (v, n) => ((v % n) + n) % n;
   const SKY = [["#05061a", "#1a1247", "#4a2a78"], ["#2b3767", "#7d86c0", "#f2bda6"], ["#4d9bd8", "#a9d6f2", "#eef8ff"], ["#7fc48a", "#c9e7a8", "#f4f3c8"], ["#241a4d", "#a8446f", "#ffb066"]];
@@ -243,7 +243,7 @@ window.Plunge = (function () {
     function loop(t) {
       raf = 0; if (!stage.isConnected) { last = 0; return; } const v = state(); raf = requestAnimationFrame(loop); if (!v || document.hidden) { last = t; return; } size(); if (!W) return; const dt = last ? Math.min(.05, (t - last) / 1000) : .016; if (last && !calm()) PACE.see((t - last) / 1000); last = t; clk += dt;
       const me = v.rocks[v.me], roll = v.r > 1 ? 60 + me.d : 0; if (v.ph === "play") Sound.run({ left: v.left < 7 ? v.left : Math.max(10.5, 100 * (1 - Math.min(.86, .12 + v.r * .16 + v.p * .12))), total: 100, me: v.out ? 0 : roll, foe: 0, hot: lim(me.row / 5, 0, 1), foehot: 0 });
-      if (calm()) { const now = JSON.stringify([v.ph, v.r, Math.ceil(v.left), v.rocks, v.ev.length, W, sprite(me.k, "happy", px()).ok]); if (now !== drawn) { drawn = now; before(v); S.forEach(s => { s.gone = s.up = 0; }); draw(v, 0); } return; } drawn = ""; draw(v, dt);
+      if (calm()) { const now = JSON.stringify([v.ph, v.r, Math.ceil(v.left), v.rocks, v.ev.length, W, loaded()]); if (now !== drawn) { drawn = now; before(v); S.forEach(s => { s.gone = s.up = 0; }); draw(v, 0); } return; } drawn = ""; draw(v, dt);
     }
     const go = () => { if (!raf) raf = requestAnimationFrame(loop); };
     /* the picture goes over the whole page and comes back again. Same canvas, so nothing starts over */

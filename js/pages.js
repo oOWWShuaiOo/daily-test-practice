@@ -185,7 +185,7 @@ window.Pages = (function () {
   }
 
   /* ---------- the dashboard ---------- */
-  const scored = l => [...new Set(l.map(a => a.test))].filter(id => !["weak", "review", "retry", "clash", "fall"].includes(id)).map(id => { const t = Runner.testOf(id); return t && { id, t, l: tries(id).filter(a => val(a) !== undefined && counts(t, a) && !a.part) }; }).filter(x => x && x.l.length).sort((a, b) => b.l[b.l.length - 1].at - a.l[a.l.length - 1].at);
+  const scored = l => [...new Set(l.map(a => a.test))].filter(id => !["weak", "review", "retry", "clash", "fall", "sarge"].includes(id)).map(id => { const t = Runner.testOf(id); return t && { id, t, l: tries(id).filter(a => val(a) !== undefined && counts(t, a) && !a.part) }; }).filter(x => x && x.l.length).sort((a, b) => b.l[b.l.length - 1].at - a.l[a.l.length - 1].at);
   const kindIds = t => (t.track === "firms" ? "firms" : t.track), KINDS = () => TRACKS.map(k => [k.id, k.name]).concat([["firms", "Full firm runs"]]);
   function Overview(l, days) {
     if (!l.length && !days.length) return none("Nothing here yet. Take a test and your scores, times and wrong answers are kept here.", "tests", "Pick a test");
@@ -268,6 +268,7 @@ window.Pages = (function () {
     else if (e.mine) next = `<a class="btn go" href="#s-${e.mine}">Back to your story</a><a class="btn" href="#stories">Pick another one</a>`;
     else if (e.test === "b-talk") next = `<button class="go" data-act="again" data-v="practice:b-talk">Another question</button><a class="btn" href="#stories">Your stories</a>`;
     else if (e.test === "fall") next = `<a class="btn go" href="#challenge">Play Avalanche again</a>`;
+    else if (e.test === "sarge") next = `<a class="btn go" href="#challenge">Play Drill Sergeant again</a>`;
     else if (e.test === "clash") next = `<a class="btn go" href="#challenge">Start another clash</a>`;
     else if (t && t.mix) next = `<button class="go" data-act="again" data-v="${e.mode}:${e.test}">${e.opt && e.opt.ids ? "Do these again" : "Same again, new questions"}</button><a class="btn" href="#p-${t.topic}">${e.opt && e.opt.ids ? "Back to every question" : "Change what's in it"}</a>`;
     else if (t && t.firm) next = `<a class="btn go" href="#firm-${t.slug}">Back to ${esc(t.firms[0])}</a>`;

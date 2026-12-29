@@ -15,6 +15,7 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Challenge a friend.** Pick a topic, a test or quick sums, then send a link. You both get the same questions and the same time, and the link carries the scores. There's no account, and nothing is stored on a server.
 - **Race live.** Make a race, send the link, and everyone starts the same questions at the same moment. You see how far along the others are, and who won at the end.
 - **Rock clash.** A race for two, or against the computer. Your rocks start on two mountains and roll towards each other. Right answers make yours faster and its fire hotter, from orange to gold to blue to white, wrong ones slow it down, and the faster rock smashes the other at the bottom. Then it rolls through the ashes between four cheering dealers. You can't see the other rock's speed until they hit. The music speeds up on the way. If your device is set to show less movement the rocks stay still, and a button turns the animation on. You can tap one of four answers or type them.
+- **Drill Sergeant.** Up to eight rocks stand in a circle with a drill in the middle. When it points at you, you have one question and a few seconds. Wrong or too slow and it drills you, which costs a heart, and the last rock left wins. Answer quickly and you pick who's next. Answer along while you wait, and three right in a row gets you a hard hat that takes one hit. Every miss tells you why, the first one comes back later so you can win the heart back, and the result lists what to learn. Computer rocks fill the empty spots, and every rock you outlast counts towards your next army rank.
 - **Avalanche.** Up to eight rocks fall from space to a village, with a new place and a new danger each round: meteors in space, lightning in the clouds, an avalanche on the peaks, a wave of slime in the forest, and a gate that only one rock gets through. Right answers move you on, and the rocks at the back are out. Three right in a row gives you a power-up to throw or a shield, and five turns it gold. Computer rocks fill the empty spots, so you can play with friends or on your own. It doesn't take itself seriously: rocks get squashed flat, fried, frozen and slimed, slip on banana skins when they get one wrong, and collect silly awards at the end. Knocked out means out, and you watch the rest until someone wins.
 - **Leaderboard.** Everything you finish is a stone, and a link puts your friends' towers next to yours, all time and this week. A board only holds nicknames, stone counts and which rock you ride.
 - **Type it, or pick from four.** Anything where you'd type a number can give you four choices instead: tests, practice by topic, quick sums and challenges. It's handy when you're out and don't have a calculator or paper. Change it whenever you like, even in the middle of a set. The app keeps your best scores for each way apart. Daily practice doesn't ask, and the app decides.
@@ -43,7 +44,11 @@ A web app for practising the online tests and interviews used by trading firms, 
 | **Test planner** | **Code box** |
 | ![Planner](pictures/planner.png) | ![Code box with arrow buttons](pictures/code.png) |
 | **Challenge a friend** | **Who won** |
-| ![Picking a game: challenge link, live race, rock clash or Avalanche](pictures/challenge.png) | ![Scores side by side, with each question ticked or crossed](pictures/challenge-result.png) |
+| ![Picking a game: challenge link, live race, Drill Sergeant, rock clash or Avalanche](pictures/challenge.png) | ![Scores side by side, with each question ticked or crossed](pictures/challenge-result.png) |
+
+| **Drill Sergeant** | **Wrong answer** |
+| --- | --- |
+| ![Five rocks in a circle round an angry drill in a sergeant's hat, two seconds left, and a sum with four answers](pictures/drill-sergeant.jpg) | ![The drill's long nose reaching across the circle to a rock that got it wrong](pictures/drill-sergeant-hit.jpg) |
 
 | **Avalanche** | **Two rocks are out** |
 | --- | --- |
@@ -85,6 +90,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/live.js`, `js/race-config.js`, `firebase/` | Live races, which database they use, and the rules that protect it |
 | `js/clash.js`, `js/roll.js`, `css/clash.css` | Rock clash: the rules and the computer player, and the drawing of the mountains and the ending |
 | `js/board.js`, `css/board.css` | The leaderboard |
+| `js/sarge.js`, `js/drill.js`, `css/drill.css` | Drill Sergeant: the rules, the computer rocks and playing with friends, and the drawing |
 | `js/fall.js`, `js/plunge.js`, `js/gags.js`, `js/jokes.js`, `css/fall.css` | Avalanche: the rules, the computer rocks and playing with friends, the drawing of the five places, and the jokes |
 | `js/crowd.js`, `img/cheer.png` | The four dealers who cheer at the end, and how they jump |
 | `js/sound.js`, `js/choices.js` | The games' music and sounds, which the browser makes itself, and the turning of a typed answer into four choices |
