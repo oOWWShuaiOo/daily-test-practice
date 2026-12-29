@@ -27,12 +27,12 @@ window.Runner = (function () {
   function start(id, mode, opt) {
     opt = opt || {}; if (!testOf(id)) return;
     park(); const key = keyOf({ test: id, mode, block: opt.block, opt }); let old = R.parked[key]; if (old && mode === "daily" && old.date !== today()) old = null;
-    if (old && !opt.fresh) { delete R.parked[key]; R.run = old; return R.go("session"); }
+    if (old && !opt.fresh) { delete R.parked[key]; R.run = reopen(old); return R.go("session"); }
     delete R.parked[key];
     R.run = { v: 2, test: id, mode, block: opt.block, date: today(), at: Date.now(), opt, p: -1, parts: [], results: [], stage: "" };
     nextPart(); const P = part(); if (P && P.kind === "set" && !P.qs.length) { R.run = null; return R.go("review"); } R.go("session");
   }
-  const resume = key => { const r = R.parked[key]; if (!r) return R.go("home"); park(); delete R.parked[key]; R.run = r; R.go("session"); };
+  const resume = key => { const r = R.parked[key]; if (!r) return R.go("home"); park(); delete R.parked[key]; R.run = reopen(r); R.go("session"); };
   const discard = key => { delete R.parked[key]; keep(); R.show(); };
   const leave = () => { const t = R.run.test, d = R.run.mode === "daily", c = R.run.opt.duel; park(); R.go(c ? "d-" + c : d ? "daily" : homeOf(t)); };
   const homeOf = id => ({ weak: "weak", review: "review", retry: "review", video: "video", clash: "challenge", fall: "challenge" }[id] || (id.startsWith("f-") ? "firm-" + id.slice(2) : id === "mix-mat1" ? "mat" : id.startsWith("mix-") ? "p-" + id.slice(4) : "t-" + id));
@@ -40,19 +40,23 @@ window.Runner = (function () {
 
   /* the questions for part k. In a challenge everyone gets the same ones, whatever they have done before */
   const deal = (s, k, opt) => (opt.seed ? Store.fair(() => s.make(Duel.dice(opt.seed, k), () => 1, s.clash ? opt : opt.mem || (opt.mem = {}))) : s.make(rng, weightFor(s.stat), opt));
+  /* four choices in place of typing? Whoever made the challenge picks for everyone, and daily practice always asks each question the way it was written */
+  const fourWays = r => (r.opt.seed ? !!r.opt.tap : r.mode !== "daily" && Choices.on());
+  const swapTo = (P, to) => { P.tap = to; if (P.kind === "set") P.qs = P.qs.map((q, i) => { const a = P.ans[i] || {}; if (a.over || !(Choices.typed(q) || Choices.turned(q)) || !!to === Choices.turned(q)) return q; ["v", "draft", "bad"].forEach(k => { delete a[k]; }); return to ? Choices.turn(q, rng) : Choices.back(q); }); };
+  const reopen = r => { const P = r.parts[r.p]; if (r.mode === "daily" && P && P.tap) swapTo(P, 0); return r; };
   function nextPart() {
     const r = R.run, specs = partsOf(r); r.p++;
     if (r.p >= specs.length) return finishRun();
     const s = specs[r.p], P = r.parts[r.p] = { ans: [], i: 0, spent: 0, qspent: 0, stage: "go" };
     ["kind", "name", "secs", "per", "first", "rest", "back", "skip", "mark", "quick", "endless", "clash", "stat", "calc", "nocalc", "chat", "sqlpad", "game", "rounds", "from"].forEach(k => { if (s[k] !== undefined) P[k] = s[k]; });
     if (P.kind === "set") {
-      const m = deal(s, r.p, r.opt), g = r.opt.seed ? Duel.dice(r.opt.seed, 50 + r.p) : rng, o = Array.isArray(m) ? { qs: m } : m; P.qs = o.qs.map(Choices.back); P.tap = !s.clash && (r.opt.seed ? !!r.opt.tap : Choices.on()) ? 1 : 0; if (P.tap) P.qs = P.qs.map(q => Choices.turn(q, r.opt.seed ? P.dice || (P.dice = Duel.dice(r.opt.seed, 60 + r.p)) : rng)); delete P.dice; if (o.secs) P.secs = o.secs; ["tabs", "exs", "title", "intro"].forEach(k => { if (o[k]) P[k] = o[k]; });
+      const m = deal(s, r.p, r.opt), g = r.opt.seed ? Duel.dice(r.opt.seed, 50 + r.p) : rng, o = Array.isArray(m) ? { qs: m } : m; P.qs = o.qs.map(Choices.back); P.tap = !s.clash && fourWays(r) ? 1 : 0; if (P.tap) P.qs = P.qs.map(q => Choices.turn(q, r.opt.seed ? P.dice || (P.dice = Duel.dice(r.opt.seed, 60 + r.p)) : rng)); delete P.dice; if (o.secs) P.secs = o.secs; ["tabs", "exs", "title", "intro"].forEach(k => { if (o[k]) P[k] = o[k]; });
       P.qs.forEach(q => { if (q.k === "order" && q.a.every((x, i) => x === i)) { const mix = Gen.kit(g).shuffle(q.items.map((_, i) => i)), was = q.items; q.items = mix.map(i => was[i]); q.a = q.a.map(x => mix.indexOf(x)); } });
       P.pace = paceOf(P);
       if (o.pick) { const A = Store.get("attempts"); A.seen = A.seen || {}; A.seen[o.pick] = (A.seen[o.pick] || 0) + 1; Store.set("attempts", A); }
       if (P.sqlpad || P.qs.some(q => q.k === "sql" || q.pad)) needSql(P);
     }
-    if (P.kind === "sprint") { P.stage = "ready"; P.tap = (r.opt.seed ? !!r.opt.tap : Choices.on()) ? 1 : 0; P.done = []; P.count = r.opt.rounds || P.rounds || 1; P.level = r.opt.level || Store.get("prefs").level || "std"; P.op = r.opt.op || ""; P.len = +r.opt.len || 120; }
+    if (P.kind === "sprint") { P.stage = "ready"; P.tap = fourWays(r) ? 1 : 0; P.done = []; P.count = r.opt.rounds || P.rounds || 1; P.level = r.opt.level || Store.get("prefs").level || "std"; P.op = r.opt.op || ""; P.len = +r.opt.len || 120; }
     if (P.kind === "code") { P.id = s.id || r.opt.id || pickProblem(s.pool, r.opt.redo, r.date, r.parts.map(x => x.id)); P.tries = 0; if (r.opt.trail) P.trail = r.opt.trail.slice(); if (r.opt.redo) P.text = problem(P.id).starter; }
     if (P.kind === "talk") { P.id = !r.p && talkOf(r.opt.id) ? r.opt.id : pickTalk(s.only || r.opt.only, r.parts.map(x => x.id)); P.stage = r.p && r.parts[r.p - 1].kind === "talk" ? "prep" : "ready"; P.film = r.p ? r.parts[r.p - 1].film : true; P.notes = (!r.p && r.opt.notes) || ""; P.text = ""; P.ticks = []; P.said = 0; P.tries = !r.p && r.opt.prior ? [r.opt.prior] : []; P.fix = P.tries.length ? P.tries[0].fix : ""; P.story = (!r.p && r.opt.mine) || ""; }
     if (P.kind === "game") P.stage = "how";
@@ -248,7 +252,7 @@ window.Runner = (function () {
     if (P.stage === "self") return `<section class="card"><h2>${P.qs.some(q => q.k === "self") ? "Mark your answers" : "Mark your written answers"}</h2><p>The clock has stopped. Compare each one with the ${P.qs.some(q => q.k === "self") ? "solution and be honest. The ones you don't mark count as blank." : "model answer and be honest with the ticks."}</p>${P.qs.map((q, i) => (q.k === "self" ? (toMark(q, P.ans[i] || {}) ? `<div class="self"><h3>${i + 1}. ${esc(q.q)}</h3>${Mat.ask(q)}${P.ans[i].draft ? `<p>You wrote <b>${esc(P.ans[i].draft)}</b></p>` : ""}<details class="qa"><summary><span>Show the solution</span></summary><div class="inside">${Mat.work(q)}</div></details>${how(P.ans[i], i)}</div>` : "") : q.k === "write" && Kinds.given(q, P.ans[i] || {}) ? `<div class="self"><h3>${esc(q.q)}</h3><div class="two even"><div><h4>Yours</h4><p class="pre">${esc((P.ans[i].draft ? P.ans[i].draft + "\n" : "") + (P.ans[i].text || ""))}</p></div><div><h4>One good answer</h4>${q.ans ? `<p><b>${esc(q.ans)}</b></p>` : ""}${paras(q.model)}</div></div>${Kinds.ticks(q, P.ans[i], i)}</div>` : "")).join("")}<p class="row"><button class="go" data-act="selfdone">Finish <kbd>Enter</kbd></button></p></section>`;
 
     const q = P.qs[P.i], a = cur(), prac = !real(), over = locked(P, a), show = { open: !over, reveal: prac && a.over, focus: fine(), help: prac };
-    const way = prac && !a.over && !R.run.opt.seed && (Choices.typed(q) || Choices.turned(q)) ? `<span class="answay chips small" role="group" aria-label="How you answer">${Choices.buttons(+Choices.turned(q), "tapflip")}</span>` : "", head = `<p class="count"><span>Question ${P.i + 1}${P.endless ? "" : ` of ${P.qs.length}`}</span>${way}${prac && a.over ? `<b>Type: ${esc(typeName(q.stat || P.stat, q.type))}</b>` : ""}</p>`;
+    const way = prac && !a.over && !R.run.opt.seed && R.run.mode !== "daily" && (Choices.typed(q) || Choices.turned(q)) ? `<span class="answay chips small" role="group" aria-label="How you answer">${Choices.buttons(+Choices.turned(q), "tapflip")}</span>` : "", head = `<p class="count"><span>Question ${P.i + 1}${P.endless ? "" : ` of ${P.qs.length}`}</span>${way}${prac && a.over ? `<b>Type: ${esc(typeName(q.stat || P.stat, q.type))}</b>` : ""}</p>`;
     const sum = (q.stat || P.stat) === "trade" ? "sum" : "", say = q.say ? `<p class="bubble">${esc(q.say)}</p>` : "";
     const ask = `${q.lead ? `<p class="tell">${esc(q.lead)}</p>` : ""}<div class="ask ${sum}">${q.q.split("\n").filter(Boolean).map(x => `<p>${esc(x)}</p>`).join("")}</div>`;
     const bad = a.bad && !a.over ? `<p class="say" role="status">${esc(a.bad)}</p>` : "", hint = prac && a.hint && !a.over && q.hint ? (q.bank ? Mat.hints(q, a) : `<div class="hint"><b>Hint</b>${paras(q.hint)}</div>`) : "";
@@ -289,7 +293,7 @@ window.Runner = (function () {
   function Sprint(P) {
     if (P.stage === "ready") {
       const n = P.done.length, l = P.done[n - 1];
-      const fast = testOf(R.run.test).speed, way = R.run.opt.seed || n ? "" : Choices.Pick("", "tapflip", P.tap ? 1 : 0);
+      const fast = testOf(R.run.test).speed, way = R.run.opt.seed || R.run.mode === "daily" || n ? "" : Choices.Pick("", "tapflip", P.tap ? 1 : 0);
       if (fast) return `<section class="card mid">${Pebble.draw("open")}<h2>${UI.spell(P.len)}${P.op ? `, ${Gen.OPS[P.op].toLowerCase()} only` : ""}</h2><p class="lead">${P.tap ? "Pick the right answer. A wrong one takes one off your score." : "Type the answer. It moves on by itself as soon as you're right."} No calculator, no paper.</p>${way}<button class="go" data-act="sprint" data-focus>Start <kbd>Enter</kbd></button></section>`;
       return `<section class="card mid">${Pebble.draw(l ? "happy" : "open", { up: !!l })}${l ? `<p class="score">${l.n}</p><p class="lead">Round ${n} of ${P.count}.${l.slow ? ` Slowest: ${Gen.OPS[l.slow].toLowerCase()}, ${l.secs.toFixed(1)} seconds each.` : ""}</p>` : `<p class="lead">${P.tap ? "Pick the right answer. A wrong one takes one off your score." : "Type the answer. It moves on by itself as soon as you're right."} Aim for ${TARGET} in 2 minutes.</p>${way}<fieldset class="pick"><legend>Level</legend>${[["std", "Whole numbers"], ["hard", "Decimals, percentages, fractions"]].map(([v, x]) => `<label><input type="radio" name="level" value="${v}" ${P.level === v ? "checked" : ""}> ${x}</label>`).join("")}</fieldset>`}<button class="go" data-act="sprint" data-focus>Start round ${n + 1} <kbd>Enter</kbd></button></section>`;
     }
@@ -511,9 +515,7 @@ window.Runner = (function () {
     fpick(v) { const [i, j] = v.split(":").map(Number), P = part(), a = cur(); if (locked(P, a)) return; a.v = a.v || []; a.v[i] = P.qs[P.i].fields[i].opts[j]; a.bad = ""; delete a.skipped; R.show(); },
     /* change how you answer in the middle of a set: this question and every one you haven't answered yet */
     tapflip(v) {
-      const P = part(), to = +v ? 1 : 0; if (!P || real() || R.run.opt.seed) return; Choices.set(to); P.tap = to;
-      if (P.kind === "set") P.qs = P.qs.map((q, i) => { const a = P.ans[i] || {}; if (a.over || !(Choices.typed(q) || Choices.turned(q)) || !!to === Choices.turned(q)) return q; ["v", "draft", "bad"].forEach(k => { delete a[k]; }); return to ? Choices.turn(q, rng) : Choices.back(q); });
-      keep(); R.show();
+      const P = part(), to = +v ? 1 : 0; if (!P || real() || R.run.opt.seed || R.run.mode === "daily") return; Choices.set(to); swapTo(P, to); keep(); R.show();
     },
     pick(v) {
       const P = part(), q = P.qs[P.i], a = cur(); if (q.k === "self" && a.over && !real()) { a.v = +v; a.bad = ""; mark(q, a); return R.show(); } if (locked(P, a)) return; a.bad = "";
