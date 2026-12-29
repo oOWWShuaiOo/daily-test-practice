@@ -15,6 +15,8 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Challenge a friend.** Pick a topic, a test or quick sums, then send a link. You both get the same questions and the same time, and the link carries the scores. There's no account, and nothing is stored on a server.
 - **Race live.** Make a race, send the link, and everyone starts the same questions at the same moment. You see how far along the others are, and who won at the end.
 - **Rock clash.** A race for two, or against the computer. Your rocks start on two mountains and roll towards each other. Right answers make yours faster and its fire hotter, from orange to gold to blue to white, wrong ones slow it down, and the faster rock smashes the other at the bottom. Then it rolls through the ashes between four cheering dealers. You can't see the other rock's speed until they hit. The music speeds up on the way. If your device is set to show less movement the rocks stay still, and a button turns the animation on. You can tap one of four answers or type them.
+- **Avalanche.** Up to eight rocks fall from space to a village, with a new place and a new danger each round: meteors in space, lightning in the clouds, an avalanche on the peaks, a flood in the forest, and a gate that only one rock gets through. Right answers move you on, and the rocks at the back are out. Three right in a row gives you a power-up to throw or a shield, and five turns it gold. Computer rocks fill the empty spots, so you can play with friends or on your own. Knocked out means out, and you watch the rest until someone wins.
+- **Type it, or pick from four.** Anything where you'd type a number can give you four choices instead: tests, practice by topic, daily practice, quick sums and challenges. Change it whenever you like, even in the middle of a set. The app keeps your best scores for each way apart.
 - **Test planner.** Pick a firm or a kind of test, the due date, how deep to go and how long you have each day. The app plans every day up to the date and changes the plan as your results come in.
 - **Learn.** 32 short lessons with worked examples, 25 example answers with a weak and a strong version side by side, and a formula sheet.
 - **Your stories.** Eighteen common interview questions, from “tell me about yourself” to a time you got something wrong. For each one you read an example answer, write your own in four steps with help, then say it out loud. The app suggests one of your stories while you think, and tells you when you've used the same one too often.
@@ -40,7 +42,11 @@ A web app for practising the online tests and interviews used by trading firms, 
 | **Test planner** | **Code box** |
 | ![Planner](pictures/planner.png) | ![Code box with arrow buttons](pictures/code.png) |
 | **Challenge a friend** | **Who won** |
-| ![Picking a game: challenge link, live race or rock clash](pictures/challenge.png) | ![Scores side by side, with each question ticked or crossed](pictures/challenge-result.png) |
+| ![Picking a game: challenge link, live race, rock clash or Avalanche](pictures/challenge.png) | ![Scores side by side, with each question ticked or crossed](pictures/challenge-result.png) |
+
+| **Avalanche** | **Two rocks are out** |
+| --- | --- |
+| ![Eight rocks on fire in space with a moon behind them, a power-up button, and a sum with four answers](pictures/avalanche.jpg) | ![Four rocks on fire racing ahead of a storm cloud with lightning, after the cloud caught the last two](pictures/avalanche-fall.jpg) |
 
 ![Three people racing on number sequences, with a bar showing how far along each one is](pictures/race.png)
 
@@ -77,8 +83,9 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/duel.js` | Challenge links: the same questions for both people, and the scores |
 | `js/live.js`, `js/race-config.js`, `firebase/` | Live races, which database they use, and the rules that protect it |
 | `js/clash.js`, `js/roll.js`, `css/clash.css` | Rock clash: the rules and the computer player, and the drawing of the mountains and the ending |
+| `js/fall.js`, `js/plunge.js`, `css/fall.css` | Avalanche: the rules, the computer rocks and playing with friends, and the drawing of the five places |
 | `js/crowd.js`, `img/cheer.png` | The four dealers who cheer at the end, and how they jump |
-| `js/sound.js`, `js/choices.js` | Rock clash's music and sounds, which the browser makes itself, and the turning of a typed answer into four choices |
+| `js/sound.js`, `js/choices.js` | The games' music and sounds, which the browser makes itself, and the turning of a typed answer into four choices |
 | `js/prep.js`, `js/prep-bank.js` | The planner |
 | `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
 | `js/stories.js`, `js/guides.js`, `css/stories.css` | Your stories: the page, and the questions, steps and examples behind it |

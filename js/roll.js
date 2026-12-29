@@ -442,5 +442,7 @@ window.Roll = (function () {
   }
   /* get the pictures ready a little early, so the ending starts without a wait */
   const ready = k => { ["fierce", "scared", "oops"].forEach(m => sprite(k, m, 768)); ["scared", "oops"].forEach(m => sprite(k, m, 768, { bare: 1 })); sprite(k, "", 768, { hat: 1 }); sprite(k, "happy", 768, { crown: 1 }); };
-  return { scene, smash, ready, calm };
+  /* the drawing tools, for the other games (plunge.js) */
+  const kit = { TAU, FONT, RAD, rnd, mix, lim, ease, calm, pace, pen, hue, sprite, rock, glow, tint, blaze, bits, zap, bolt, tongue, pine, lump, toneOf };
+  return { scene, smash, ready, calm, kit };
 })();

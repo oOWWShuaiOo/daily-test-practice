@@ -65,6 +65,7 @@ window.Kinds = (function () {
       return `<div class="fields">${q.fields.map((f, i) => {
         const ok = show.reveal && fieldOk(f, v[i]), end = show.reveal ? `<p class="${ok ? "good" : "bad"}">${icon(ok ? "check" : "cross")}<span>${ok ? "Right. " : `It's ${num(f.val)}. `}${esc(f.why || "")}</span></p>` : "";
         if (f.min !== undefined) return `<div><label for="f${i}">${esc(f.l)}</label><div class="slide"><input type="range" id="f${i}" data-in="v" data-i="${i}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v[i] === undefined ? f.min : v[i]}" ${show.open ? "" : "disabled"}><output>${v[i] === undefined ? f.min : esc(v[i])}${f.unit || ""}</output></div>${end}</div>`;
+        if (f.opts) return `<div class="fourbox"><b id="fl${i}">${esc(f.l)}</b><div class="opts" role="group" aria-labelledby="fl${i}">${f.opts.map((o, j) => { const hit = String(v[i] || "") === o, r = show.reveal && fieldOk(f, o); return `<button data-act="fpick" data-v="${i}:${j}" ${show.open ? "" : "disabled"} aria-pressed="${hit}" class="${show.reveal ? (r ? "right" : hit ? "wrong" : "") : hit ? "sel" : ""}"><span>${esc(o)}</span></button>`; }).join("")}</div>${end}</div>`;
         return `<div><label for="f${i}">${esc(f.l)}</label>${CodeKeys.digits("f" + i, `<input id="f${i}" data-in="v" data-i="${i}" ${i === 0 && show.focus && show.open ? "data-focus" : ""} ${show.open ? "" : "disabled"} autocomplete="off" value="${esc(v[i] || "")}">`, !!show.open)}${end}</div>`;
       }).join("")}</div>`;
     },
@@ -184,6 +185,6 @@ window.Kinds = (function () {
 
   return {
     body: (q, a, show) => (DRAW[q.k] || DRAW.mc)(q, a, show), picture, given, grade, problem, answer, after, ticks, title, pad, schema, shown, said, value, LBO, near,
-    TFC, needsCheck: q => !["mc", "tfc"].includes(q.k), text: q => ["type", "self", "interval", "fields", "write", "sql", "sheet", "model"].includes(q.k)
+    TFC, fieldOk, needsCheck: q => !["mc", "tfc"].includes(q.k), text: q => ["type", "self", "interval", "fields", "write", "sql", "sheet", "model"].includes(q.k)
   };
 })();
