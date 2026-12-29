@@ -9,19 +9,19 @@
    throw, and says who's out. All of it travels in the letters and digits of each player's own line in the room (write and read, below). */
 window.Fall = (function () {
   "use strict";
-  const { $, esc, icon, exhibits } = UI, LENS = [180, 300, 480], N = 8, GAP = 6, SHARE = [.24, .22, .2, .18, .16], CUT = [2, 2, 1, 1, 1], ALL = 15, WARN = 2, SWALLOW = 2.3, mix = (a, b, t) => a + (b - a) * t, fine = () => matchMedia("(pointer:fine)").matches;
+  const { $, esc, icon, exhibits } = UI, LENS = [180, 300, 480], N = 8, GAP = 6, SHARE = [.24, .22, .2, .18, .16], CUT = [2, 2, 1, 1, 1], ALL = 15, WARN = 2, SWALLOW = 2.9, mix = (a, b, t) => a + (b - a) * t, fine = () => matchMedia("(pointer:fine)").matches;
   const PLACES = [
     { id: "space", n: "Space", rule: "Every right answer in a row floats you further, up to 20 m.", back: "The meteors", to: "into the clouds" },
     { id: "clouds", n: "The clouds", rule: "A wrong answer gets you struck by lightning, and you lose 10 m.", back: "The storm", to: "onto the peaks" },
     { id: "peaks", n: "The snowy peaks", s: "Snowy peaks", rule: "The snow hides everyone else, so you won't know if you're safe.", back: "The avalanche", to: "into the forest" },
-    { id: "forest", n: "The forest", rule: "A quick right answer rides the flood for 15 m. A slow one gets 10 m.", back: "The flood", to: "into the village" },
+    { id: "forest", n: "The forest", rule: "A quick right answer surfs the slime for 15 m. A slow one gets 10 m.", back: "The slime", to: "into the village" },
     { id: "village", n: "The village", rule: "The gate is closing, and only the rock in front gets through.", back: "The gate", to: "" }
   ];
   /* a power-up is the place's own, whichever place you use it in. Kind 5 is one that bounced back off a gold shield, 6 says something was blocked, 7 that a computer rock has a shield */
-  const POWERS = [["Meteor", "Hits the rock just ahead of you", "Hits every other rock"], ["Lightning", "Hits whoever's in front", "Hits every other rock"], ["Ice wall", "Stops the rock closest to you", "Stops every other rock"], ["Vine", "Swings you 15 m past the rock ahead", "Swings you 15 m and knocks everyone back"], ["Rocket", "Shoots you forward", "Shoots you forward and knocks them back"]], SHIELD = ["Shield", "Blocks the next attack", "Sends the next attack back"], SAY = ["Meteor", "Lightning", "Ice wall", "Vine", "Rocket", "Your attack bounced back"];
+  const POWERS = [["Meteor", "Hits the rock just ahead of you", "Hits every other rock"], ["Lightning", "Hits whoever's in front", "Hits every other rock"], ["Ice wall", "Stops the rock closest to you", "Stops every other rock"], ["Slime", "Slimes the rock ahead, and you slide 15 m", "Slimes everyone, and you slide 15 m"], ["Rocket", "Shoots you forward", "Shoots you forward and knocks them back"]], SHIELD = ["Shield", "Blocks the next attack", "Sends the next attack back"], SAY = ["Meteor", "Lightning", "Ice wall", "Slime", "Rocket", "Your attack bounced back"];
   /* the computer: how long the best and the worst of its rocks take compared with a test's own pace, how often they're right, and how often they use what they earn */
   const LV = { easy: { w: "Easy", s: "Four choices, slow rocks", pace: [1.15, 2.3], ok: [.86, .6], use: .5 }, mid: { w: "Medium", s: "Four choices, faster rocks", pace: [.8, 1.6], ok: [.92, .7], use: .75 }, hard: { w: "Hard", s: "Type the numbers, very fast rocks", pace: [.5, 1], ok: [.96, .82], use: 1 } }, LVS = Object.keys(LV);
-  const NAMES = ["Gravel", "Boulder", "Bedrock", "Flint", "Cobble", "Shale", "Granite", "Slate", "Marble", "Pumice"], LOOKS = ["111000", "930000", "687000", "222000", "433000", "544000", "755000", "866000", "a20000", "360000"];
+  const NAMES = ["Chunk", "Crumbles", "Sir Rolls", "Lumpy", "Dusty", "Kevin", "Boulder", "Wobbles", "Nugget", "Gravel"], LOOKS = ["111000", "930000", "687000", "222000", "433000", "544000", "755000", "866000", "a20000", "360000"];
   const th = n => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th"), plural = (n, w) => `${n} ${n === 1 ? w : w + "s"}`, hex = v => (v & 15).toString(16);
 
   /* ---------- the timetable ---------- */
@@ -43,7 +43,9 @@ window.Fall = (function () {
 
   /* ---------- the game that's on now. st is the part that's saved with the run ---------- */
   let G = null;
-  const blank = () => ({ n: 0, r: 0, d: Array(N).fill(0), m: Array(N).fill(0), row: Array(N).fill(0), sh: Array(N).fill(0), out: Array(N).fill(0), ev: [], my: { row: 0, hold: null, q: 0 } });
+  const blank = () => ({ n: 0, r: 0, d: Array(N).fill(0), m: Array(N).fill(0), row: Array(N).fill(0), sh: Array(N).fill(0), out: Array(N).fill(0), ev: [], my: { row: 0, hold: null, q: 0 }, fun: Jokes.blank() });
+  /* something worth a joke: the picture draws it, and it counts for the silly awards */
+  const note = (g, m) => { g.log.push(m); Jokes.count(g.st.fun || (g.st.fun = Jokes.blank()), m, g.me); };
   /* people first, in an order everyone's app agrees on, then the computer */
   function seats(d, people) {
     const T = table(d.f), l = people.slice(0, N).map((p, i) => Object.assign({ i }, p)), free = N - l.length, dice = Duel.dice(d.s, 499), names = NAMES.map((n, i) => [n, LOOKS[i], dice()]).sort((a, b) => a[2] - b[2]), taken = new Set(l.map(p => p.n)), order = Array.from({ length: free }, (_, i) => [(i + .5) / Math.max(1, free), dice()]).sort((a, b) => a[1] - b[1]);
@@ -63,8 +65,8 @@ window.Fall = (function () {
   /* something was used. mine says it happened in this app, so the others need to hear about it */
   function add(g, e, mine) {
     const id = idOf(e), st = g.st; if (st.ev.some(x => x.id === id)) return; Object.assign(e, { id, r: st.r }); st.ev.push(e); if (st.ev.length > 30) st.ev.shift(); if (mine && !g.solo) { g.pub.push(e); g.pub = g.pub.slice(-3); } const s = g.seats[e.from]; if (!s) return;
-    if (e.kind === 7) { st.sh[e.from] = e.gold ? 2 : 1; e.done = 1; return; } if (e.kind === 6) { e.done = 1; const x = st.ev.filter(y => !y.done && strikes(g, y, e.from)); x.forEach(y => { y.safe = (y.safe || []).concat(e.from); }); g.log.push({ k: "block", i: e.from, t: e.t }); return; }
-    if ((e.kind === 3 || e.kind === 4) && (s.bot || e.from === g.me)) st.d[e.from] += e.kind === 3 ? 15 : e.big ? 20 : 10; g.log.push({ k: "throw", e, t: e.t }); if (e.from === g.me) Sound.throwing(e.kind, e.gold); else if (strikes(g, e, g.me)) Sound.warn();
+    if (e.kind === 7) { st.sh[e.from] = e.gold ? 2 : 1; e.done = 1; return; } if (e.kind === 6) { e.done = 1; const x = st.ev.filter(y => !y.done && strikes(g, y, e.from)); x.forEach(y => { y.safe = (y.safe || []).concat(e.from); }); note(g, { k: "block", i: e.from, t: e.t }); return; }
+    if ((e.kind === 3 || e.kind === 4) && (s.bot || e.from === g.me)) st.d[e.from] += e.kind === 3 ? 15 : e.big ? 20 : 10; note(g, { k: "throw", e, t: e.t }); if (e.from === g.me) Sound.throwing(e.kind, e.gold); else if (strikes(g, e, g.me)) Sound.warn();
   }
   const strikes = (g, e, i) => i !== e.from && e.kind < 6 && !g.st.out[i] && (e.to === ALL || e.to === i);
   const coming = (g, t) => g.st.ev.filter(e => !e.done && strikes(g, e, g.me) && !(e.safe || []).includes(g.me) && t < e.t + WARN && e.r === g.st.r);
@@ -72,8 +74,8 @@ window.Fall = (function () {
     e.done = 1; if (e.r !== g.st.r || !live) return; const st = g.st;
     g.seats.forEach(s => {
       const i = s.i; if (!strikes(g, e, i)) return; if ((e.safe || []).includes(i)) return;
-      if (s.bot && st.sh[i] && Duel.dice(g.d.s, 900 + Math.round(e.t * 10) + i)() < .85) { const back = st.sh[i] > 1; st.sh[i] = 0; g.log.push({ k: "block", i, t: e.t + WARN }); if (back && e.kind !== 5) add(g, { from: i, kind: 5, gold: 0, big: 0, to: e.from, t: Math.round((e.t + WARN) * 10) / 10 }); return; }
-      if (s.bot || i === g.me) st.d[i] = Math.max(0, st.d[i] - hurts(e)); g.log.push({ k: "hit", i, e, t: e.t + WARN }); if (i === g.me) Sound.struck(e.kind);
+      if (s.bot && st.sh[i] && Duel.dice(g.d.s, 900 + Math.round(e.t * 10) + i)() < .85) { const back = st.sh[i] > 1; st.sh[i] = 0; note(g, { k: "block", i, t: e.t + WARN }); if (back && e.kind !== 5) add(g, { from: i, kind: 5, gold: 0, big: 0, to: e.from, t: Math.round((e.t + WARN) * 10) / 10 }); return; }
+      if (s.bot || i === g.me) st.d[i] = Math.max(0, st.d[i] - hurts(e)); note(g, { k: "hit", i, e, t: e.t + WARN }); if (i === g.me) Sound.struck(e.kind);
     });
   }
 
@@ -82,7 +84,7 @@ window.Fall = (function () {
     const st = g.st, n = ++st.n, t = n / 10, ph = phase(g.T, t), live = ph.k === "play"; if (live && ph.r !== st.r) { st.r = ph.r; st.d.fill(0); st.my.q = t; if (ph.r === 4 && st.my.hold) st.my.hold.sh = 0; g.fresh = 1; }
     if (live) (g.at[n] || []).forEach(([i, x]) => {
       if (st.out[i]) return; if (x.use) { if (!g.boss) return; if (shields(g, i, x.x)) add(g, { from: i, kind: 7, gold: x.gold, big: 0, to: i, t }, 1); else fire(g, i, x.gold, t); return; }
-      st.d[i] = Math.max(0, st.d[i] + x.add); if (x.ok) { st.m[i]++; st.row[i]++; } else st.row[i] = st.sh[i] = 0;
+      st.d[i] = Math.max(0, st.d[i] + x.add); if (x.ok) { st.m[i]++; st.row[i]++; } else { st.row[i] = st.sh[i] = 0; note(g, { k: st.r === 1 ? "bolt" : "slip", i, t }); }
     });
     st.ev.forEach(e => { if (!e.done && t >= e.t + WARN) land(g, e, live); }); if (g.solo && (ph.k === "gap" || ph.k === "end")) judge(g, ph.r);
   }
@@ -103,7 +105,7 @@ window.Fall = (function () {
     const st = g.st, by = Object.fromEntries(Race.players().map(p => [p.id, p])); let first = 1, ahead = 0, all = 1; const ph = phase(g.T, t);
     people(g).forEach(s => {
       if (s.i === g.me) { first = 0; return; } const p = by[s.id]; if (!p) return; s.on = p.on; s.did = p.d; const x = read(p.b); if (first && p.on) ahead++; if (!x) return;
-      st.d[s.i] = x.r === st.r ? Math.max(0, p.s) : 0; st.m[s.i] = p.m; if (p.on && !p.d && !st.out[s.i] && !(x.fin && x.r === ph.r)) all = 0;
+      st.d[s.i] = x.r === st.r ? Math.max(0, p.s) : 0; st.m[s.i] = p.m; if (p.t > (s.t || 0)) { if (s.t !== undefined && ph.k === "play" && !st.out[s.i]) note(g, { k: st.r === 1 ? "bolt" : "slip", i: s.i, t }); } s.t = p.t; if (p.on && !p.d && !st.out[s.i] && !(x.fin && x.r === ph.r)) all = 0;
       /* you can only be told about things that person did, or that a computer rock did */
       x.ev.forEach(e => { if ((e.from === s.i || (g.seats[e.from] || {}).bot) && Math.abs(t - e.t) < 12 && (e.kind > 4 || e.kind === st.r)) { if (e.t + WARN < t - 1) e.done = 1; add(g, e); } });
       const mine = st.out.filter(Boolean).length; if (x.out.filter(Boolean).length > mine && (ph.k !== "play" || x.out.filter(Boolean).length <= due(ph.r) - CUT[ph.r]) && st.out.every((v, i) => !v || v === x.out[i])) { st.out = x.out; g.told = 0; }
@@ -132,7 +134,7 @@ window.Fall = (function () {
   let pic = null, bar = "", lastSay = "", sayT = 0;
   const here = g => (run() ? Runner.view === "session" : location.hash === "#d-" + g.key || location.hash === "#r-" + g.code);
   function tick() {
-    const g = find(); if (!g) { if (pic) { pic.big(0); pic = null; } return; } const st = g.st, now = Date.now(), r = run(), P = play();
+    if (/^#[dr]-/.test(location.hash)) Gags.paint(document); const g = find(); if (!g) { if (pic) { pic.big(0); pic = null; } return; } const st = g.st, now = Date.now(), r = run(), P = play();
     if (g.solo) { if (st.seen && now - st.seen > 2500) { g.start += now - st.seen; if (r) r.opt.at = g.start; } st.seen = now; }      /* against the computer, closing the page stops the clock */
     const t = clock(g), ph = phase(g.T, t); for (let i = 0; i < 900 && st.n < Math.floor(t * 10); i++) step(g);
     if (!g.solo) { listen(g, t); if (t > 0) tell(g); } if (over(g) && !g.kept) keepResult(g); if (!here(g)) { if (pic) pic.big(0); return; }
@@ -148,23 +150,25 @@ window.Fall = (function () {
   function hand(g, P) { P.tally = Clash.tally(P); P.ans.forEach(a => { if (!a) return; if (a.skipped) a.over = false; delete a.hold; delete a.slow; delete a.add; }); delete P.fall; Runner.act.handin(); }
   function finish() { if (!G) return; const g = G; g.seen = 1; if (pic) pic.big(0); if (!over(g) && !g.solo) return; if (g.solo) { G = null; pic = null; } Duel.show(1); }
   /* called by duel.js when the run is handed in */
-  function done(d, r, e) { const x = r.parts[0].tally || Clash.tally(r.parts[0]), g = G && G.key === Duel.keyOf(d) ? G : null, st = g ? (g.solo ? rest(g) : g.st) : blank(); d.me = { id: Math.floor(Math.random() * 1679616).toString(36), n: Duel.name() || "A friend", s: g && st.out[g.me] ? 9 - st.out[g.me] : 0, m: x.r, t: x.w, b: "", k: Wear.code() }; d.a = e.id; if (g && g.solo) d.p = others(g, st); Duel.put(d); }
+  function done(d, r, e) { const x = r.parts[0].tally || Clash.tally(r.parts[0]), g = G && G.key === Duel.keyOf(d) ? G : null, st = g ? (g.solo ? rest(g) : g.st) : blank(); d.me = { id: Math.floor(Math.random() * 1679616).toString(36), n: Duel.name() || "A friend", s: g && st.out[g.me] ? 9 - st.out[g.me] : 0, m: x.r, t: x.w, b: "", k: Wear.code() }; d.a = e.id; if (g && g.solo) { d.p = others(g, st); d.fun = prizes(g, st); } Duel.put(d); }
   const others = (g, st) => g.seats.filter(s => s.i !== g.me).map(s => ({ id: s.bot ? "bot" + s.i : Duel.hash(s.id), n: s.n, s: st.out[s.i] ? 9 - st.out[s.i] : 0, m: st.m[s.i], t: 0, b: "", k: s.k, bot: s.bot ? 1 : 0 }));
-  function keepResult(g) { const d = Duel.get(g.key); if (!d || !d.me) return; g.kept = 1; if (g.solo) return; if (!d.p.length || !d.p.concat(d.me).some(p => p.s === 8)) { d.p = others(g, g.st); d.me.s = 9 - g.st.out[g.me]; Duel.put(d); } if (g.old) Duel.show(1); }
+  /* the silly awards that go with the result: which one, whose, their rock and how many times. The last one can be the rock that kept getting you */
+  function prizes(g, st) { const one = (a, i, v) => ({ a, v, me: i === g.me ? 1 : 0, n: g.seats[i].n, k: g.seats[i].k }), l = Jokes.awards(st.fun).map(x => one(...x)), foe = Jokes.nemesis(st.fun); if (foe) l.push(one("nemesis", ...foe)); return l; }
+  function keepResult(g) { const d = Duel.get(g.key); if (!d || !d.me) return; g.kept = 1; if (g.solo) return; if (!d.p.length || !d.p.concat(d.me).some(p => p.s === 8)) { d.p = others(g, g.st); d.me.s = 9 - g.st.out[g.me]; d.fun = prizes(g, g.st); Duel.put(d); } if (g.old) Duel.show(1); }
 
   /* ---------- answering ---------- */
   function answered(P, a) {
     const g = find(); if (!g) return; const st = g.st, my = st.my, t = clock(g), ok = a.ok && !a.skipped, was = st.d[g.me]; a.add = 0;
     if (!a.skipped) { const v = worth(st.r, ok, my.row, t - my.q < fast(g.d)); st.d[g.me] = Math.max(0, was + v); a.add = st.d[g.me] - was; a.quick = ok && st.r === 3 && v > 10 ? 1 : 0; }
     if (ok) { st.m[g.me]++; my.row++; if (my.row === 3 && !my.hold) { my.hold = { sh: shields(g, g.me, Math.random()) ? 1 : 0, gold: 0 }; Sound.prize(0); } else if (my.row === 5 && my.hold && !my.hold.gold) { my.hold.gold = 1; Sound.prize(1); } }
-    else if (!a.skipped) { my.row = 0; if (my.hold) { a.lost = my.hold.sh ? "shield" : "power-up"; my.hold = null; } if (st.r === 1) g.log.push({ k: "bolt", i: g.me, t }); }
-    st.row[g.me] = my.row; Sound[ok ? "faster" : a.skipped ? "skip" : "slower"](); if (!ok && !a.skipped && st.r === 1) Sound.struck(1); a.hold = Date.now() + (ok ? (Runner.run.opt.tap ? 480 : 650) : 2600); if (!g.solo) { when = 0; tell(g); }
+    else if (!a.skipped) { my.row = 0; if (my.hold) { a.lost = my.hold.sh ? "shield" : "power-up"; my.hold = null; } note(g, { k: st.r === 1 ? "bolt" : "slip", i: g.me, t }); }
+    st.row[g.me] = my.row; Sound[ok ? "faster" : a.skipped ? "skip" : "slower"](); if (!ok && !a.skipped) { if (st.r === 1) Sound.struck(1); else Sound.banana(); } a.hold = Date.now() + (ok ? (Runner.run.opt.tap ? 480 : 650) : 2600); if (!g.solo) { when = 0; tell(g); }
   }
   /* the power button */
   const hold = g => { const h = g.st.my.hold; if (!h) return null; const x = h.sh ? SHIELD : POWERS[g.st.r]; return { n: x[0], s: h.gold ? x[2] : x[1], sh: h.sh, gold: h.gold }; };
   function use() {
     const g = find(); if (!g) return; const t = clock(g), ph = phase(g.T, t), my = g.st.my, h = my.hold; if (!h || ph.k !== "play" || g.st.out[g.me]) return;
-    if (h.sh) { const l = coming(g, t); if (!l.length) return say("Nothing's coming for you yet."); l.forEach(e => { e.safe = (e.safe || []).concat(g.me); }); const from = l[0].from, at = Math.round(t * 10) / 10; if (h.gold) add(g, { from: g.me, kind: 5, gold: 0, big: 0, to: from, t: at }, 1); else add(g, { from: g.me, kind: 6, gold: 0, big: 0, to: from, t: at }, 1); if (h.gold) g.log.push({ k: "block", i: g.me, t }); Sound.block(); say(h.gold ? "Blocked, and sent back!" : "Blocked!"); }
+    if (h.sh) { const l = coming(g, t); if (!l.length) return say("Nothing's coming for you yet."); l.forEach(e => { e.safe = (e.safe || []).concat(g.me); }); const from = l[0].from, at = Math.round(t * 10) / 10; if (h.gold) add(g, { from: g.me, kind: 5, gold: 0, big: 0, to: from, t: at }, 1); else add(g, { from: g.me, kind: 6, gold: 0, big: 0, to: from, t: at }, 1); if (h.gold) note(g, { k: "block", i: g.me, t }); Sound.block(); say(h.gold ? "Blocked, and sent back!" : "Blocked!"); }
     else { if (ph.left < WARN + .3) return say("Too late here. Use it in the next place."); const e = fire(g, g.me, h.gold, t), to = g.seats[e.to]; say(e.kind === 4 || (e.kind === 3 && (!to || e.to === g.me)) ? `${POWERS[e.kind][0]}! +${e.kind === 3 ? 15 : e.big ? 20 : 10} m` : e.to === ALL ? `${POWERS[e.kind][0]} at everyone!` : st2(g) ? `${POWERS[e.kind][0]} thrown!` : `${POWERS[e.kind][0]} at ${to.n}!`); }
     my.hold = null; my.row = 0; g.st.row[g.me] = 0; bar = ""; if (!g.solo) { when = 0; tell(g); }
   }
@@ -172,11 +176,19 @@ window.Fall = (function () {
   function say(w) { lastSay = w; sayT = Date.now(); bar = ""; }
 
   /* ---------- what the picture needs to know ---------- */
+  /* what has just happened to each rock. A hit counts over a slip */
+  function hurts2(g, t) { const l = []; for (let j = g.log.length - 1, n = 0; j >= 0 && n < 60; j--, n++) { const m = g.log[j], k = m.k === "hit" ? m.e.kind : m.k === "slip" ? 6 : m.k === "bolt" ? 7 : -1; if (k < 0 || t < m.t || t - m.t > Gags.LEN[k]) continue; const o = l[m.i]; if (!o || (o.k === 6 && k !== 6)) l[m.i] = { k, u: t - m.t, id: `${m.i},${Math.round(m.t * 10)}` }; } return l; }
+  /* the joke about it, or nothing if it isn't worth one. how is good or bad when it's about you. In the snow you aren't told who did what */
+  function joke(g, m) {
+    const hid = st2(g) && !g.st.out[g.me], nm = i => (i === g.me ? "you" : hid ? "someone" : (g.seats[i] || {}).n || "someone"); if (m.k === "block") return hid && m.i !== g.me ? null : { id: "b" + m.i + Math.round(m.t * 10), w: Jokes.block(m.i + "," + Math.round(m.t * 10), nm(m.i)), how: m.i === g.me ? "good" : "" };
+    if (m.k !== "hit") return null; const e = m.e, all = e.to === ALL && e.kind < 5, mine = m.i === g.me || (all && e.from !== g.me && !g.st.out[g.me] && !(e.safe || []).includes(g.me)); if (hid && !mine && !(all && e.from === g.me)) return null;
+    return { id: e.id, w: Jokes.hit(e, nm(e.from), nm(m.i), all), how: mine ? "bad" : e.from === g.me ? "good" : "" };
+  }
   function view() {
-    const g = G; if (!g) return null; const st = g.st, t = clock(g), ph = phase(g.T, t), l = order(g), out = st.out[g.me], hide = ph.k === "play" && ph.r === 2; return {
+    const g = G; if (!g) return null; const st = g.st, still = Roll.calm(), hurt = hurts2(g, clock(g)), t = clock(g), ph = phase(g.T, t), l = order(g), out = st.out[g.me], hide = ph.k === "play" && ph.r === 2; return {
       key: g.code || g.key, t, ph: ph.k, r: ph.r, u: ph.u, p: ph.p, left: ph.left, hide: hide && !out, me: g.me, cut: CUT[ph.r], out, rank: l.indexOf(g.me) + 1, n: l.length, over: over(g), swallow: SWALLOW, gap: GAP, last: gone(g) >= due(ph.r), place: PLACES[ph.r], next: PLACES[ph.r + 1],
-      rocks: g.seats.map(s => ({ i: s.i, n: s.n, k: s.k, me: s.i === g.me, d: st.d[s.i], out: st.out[s.i], off: !s.bot && s.i !== g.me && s.on === false, row: st.row[s.i], sh: s.i === g.me ? (st.my.hold && st.my.hold.sh ? 1 + st.my.hold.gold : 0) : st.sh[s.i] })),
-      ev: st.ev.filter(e => e.r === st.r && e.kind < 6 && t < e.t + WARN + 1), log: g.log, warn: WARN, who: i => g.seats[i], th
+      rocks: g.seats.map(s => ({ i: s.i, n: s.n, k: s.k, me: s.i === g.me, d: st.d[s.i], out: st.out[s.i], off: !s.bot && s.i !== g.me && s.on === false, row: st.row[s.i], fx: hurt[s.i] && (still ? { k: hurt[s.i].k, u: .9, id: "" } : hurt[s.i]), sh: s.i === g.me ? (st.my.hold && st.my.hold.sh ? 1 + st.my.hold.gold : 0) : st.sh[s.i] })),
+      ev: st.ev.filter(e => e.r === st.r && e.kind < 6 && t < e.t + WARN + 1), log: g.log, warn: WARN, who: i => g.seats[i], th, joke: m => joke(g, m), bye: (r, names) => Jokes.out(r, g.key, names)
     };
   }
   /* the row under the picture: how many in a row, and what you're holding. While something is on its way, it says so */
@@ -184,7 +196,7 @@ window.Fall = (function () {
     const my = g.st.my, h = hold(g), l = ph.k === "play" ? coming(g, t) : [], e = l[0], who = e && (st2(g) || !g.seats[e.from] ? "Someone" : g.seats[e.from].n), note = Date.now() - sayT < 2200 ? lastSay : "";
     const pips = `<span class="fpips" role="img" aria-label="${plural(my.row, "right answer")} in a row">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= my.row ? "on" : ""} ${i === 3 || i === 5 ? "at" : ""} ${i === 5 ? "au" : ""}"></i>`).join("")}</span>`;
     const text = note ? esc(note) : e ? (h && h.sh ? `<b>${e.kind === 5 ? SAY[5] : `${SAY[e.kind]} from ${esc(who)}`}!</b> Block it now` : `<b>${e.kind === 5 ? SAY[5] : `${SAY[e.kind]} from ${esc(who)}`}!</b>`) : h ? (h.gold || (h.sh && g.st.r === 4) ? esc(h.s) : `${esc(h.s)}<span class="fmore">. Get ${5 - my.row} more right and it turns gold</span>`) : my.row ? `${plural(3 - my.row, "more right answer")} for a power-up` : "3 right in a row gets you a power-up";
-    return `<div class="fbar ${e && !note ? "red" : ""}">${pips}<p>${text}</p>${h ? `<button class="fpow ${h.gold ? "au" : ""} ${h.sh ? "sh" : ""} ${e && h.sh ? "now" : ""}" data-act="falluse">${icon(h.sh ? "shield" : "p" + g.st.r)}<span>${h.gold ? "Gold " : ""}${h.gold ? h.n.toLowerCase() : h.n}</span><kbd>Space</kbd></button>` : ""}</div>`;
+    return `<div class="fbar ${e && !note ? "red" : ""}">${pips}<p>${text}</p>${h ? `<button class="fpow ${h.gold ? "au" : ""} ${h.sh ? "sh" : ""} ${e && h.sh ? "now" : ""}" data-act="falluse">${icon(h.sh ? "shield" : ["p0", "p1", "ice", "slime", "rocket"][g.st.r])}<span>${h.gold ? "Gold " : ""}${h.gold ? h.n.toLowerCase() : h.n}</span><kbd>Space</kbd></button>` : ""}</div>`;
   }
   function paintBar(g, t, ph) { const b = $("fallbar"); if (!b) return; const s = barOf(g, t, ph); if (s === bar && b.firstChild) return; bar = s; b.innerHTML = s; }
   function place() { const box = $("rollspot"), g = box && find(); if (!g || (run() ? !run().opt.fall : !here(g))) return false; const key = g.code || g.key; if (!pic || pic.key !== key) { if (pic) pic.big(0); pic = Object.assign(Plunge.scene(view, finish), { key }); } pic.into(box); bar = ""; paintBar(g, clock(g), phase(g.T, clock(g))); const c = document.querySelector(".clashq.yes, .clashq.nope"); if (c) { const y = c.getBoundingClientRect().top; if (y < box.getBoundingClientRect().bottom - 8 || y > innerHeight - 90) c.scrollIntoView({ block: "start" }); } return true; }
@@ -206,8 +218,8 @@ window.Fall = (function () {
   /* who went out in this place, and what's next */
   const list = l => (l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}` : l[0] || ""), left = (g, r) => { const hi = N - due(r) + CUT[r]; return g.seats.filter(s => g.st.out[s.i] && g.st.out[s.i] <= hi && g.st.out[s.i] > hi - CUT[r]); };
   function Between(g, ph) {
-    if (!g) return ""; const l = left(g, ph.r), out = g.st.out[g.me], names = list(l.map(s => (s.i === g.me ? "you" : esc(s.n)))), one = names && `${names[0].toUpperCase() + names.slice(1)} ${l.length > 1 || names === "you" ? "are" : "is"} out.`;
-    if (!l.length) return `<h2>Who's out?</h2><p class="lead">The rocks at the back don't make it.</p>`; if (out) return `<h2>${out === 1 ? "You win!" : "You're out"}</h2><p class="lead">You came ${th(out)} of ${N}.</p>`; return `<h2>${one}</h2><p class="lead">You're through. Next: ${PLACES[ph.r + 1].n.replace(/^The/, "the")}.</p><p>${PLACES[ph.r + 1].rule}</p>`;
+    if (!g) return ""; const l = left(g, ph.r), out = g.st.out[g.me], bye = esc(Jokes.out(ph.r, g.key, l.map(s => (s.i === g.me ? "you" : s.n)).sort((a, b) => (b === "you") - (a === "you")))), names = list(l.map(s => (s.i === g.me ? "you" : esc(s.n)))), one = names && `${names[0].toUpperCase() + names.slice(1)} ${l.length > 1 || names === "you" ? "are" : "is"} out.`;
+    if (!l.length) return `<h2>Who's out?</h2><p class="lead">The rocks at the back don't make it.</p>`; if (out) return `<h2>${out === 1 ? "You win!" : "You're out"}</h2><p class="lead">${out === 1 ? "" : `${bye}. `}You came ${th(out)} of ${N}.</p>`; return `<h2>${one}</h2><p>${bye}.</p><p class="lead">You're through. Next: ${PLACES[ph.r + 1].n.replace(/^The/, "the")}.</p><p>${PLACES[ph.r + 1].rule}</p>`;
   }
 
   /* ---------- once you're out: watch ---------- */
@@ -221,13 +233,14 @@ window.Fall = (function () {
 
   /* ---------- the result ---------- */
   const Crumbs = () => Pages.crumbs([["Challenge a friend", "challenge"], ["Avalanche"]]);
+  const Awards = l => (l && l.length ? `<section class="card"><h2>Silly awards</h2><ul class="fawards">${l.map(x => { const p = Jokes.prize(x.a), foe = x.a === "nemesis"; return p || foe ? `<li class="${x.me ? "me" : ""}">${Gags.portrait(x.a, x.me ? Wear.code() : x.k)}<b>${foe ? "Your nemesis" : p.n}</b><span>${x.me ? "You" : esc(x.n)}</span><small>${foe ? `Got you ${Jokes.times(x.v)}` : p.say(x.v)}</small></li>` : ""; }).join("")}</ul></section>` : "");
   function Result(d, k) {
     const crumbs = Crumbs(), me = d.me, g = G && G.key === k && !run() ? G : null; if (g && !g.seen && !(over(g) && g.shut)) return Watch(g, crumbs); if (!me) return `${crumbs}<section class="card mid">${Pebble.draw("think")}<h1>This game wasn't finished</h1><p>Start a new one and you'll get new questions.</p><p class="row"><a class="btn go" href="#challenge">Start a new one</a></p></section>`;
     const o = me.s ? 9 - me.s : 0, l = [[me, 1]].concat(d.p.map(p => [p, 0])).filter(x => x[0].s).sort((a, b) => b[0].s - a[0].s), top = l[0] && !l[0][1] && l[0][0].s === 8 ? l[0][0] : null, beat = d.p.filter(p => p.s && p.s < me.s).length;
     const head = o === 1 ? "You won!" : o ? `You came ${th(o)} of ${N}` : "You left before the end", lead = o === 1 ? "You made it from space to the village, and the gate shut behind you." : o ? `You went out ${where(o)}.${top ? ` ${esc(top.n)} won.` : ""}` : top ? `${esc(top.n)} won.` : "";
     const again = d.bot ? `<p class="row"><button class="go" data-act="fallagain" data-v="${k}">Play again <kbd>Enter</kbd></button><a class="btn" href="#a-${d.a}">See every answer</a></p>` : Race.next(d);
     return `${crumbs}<section class="card result withpeb" ${o === 1 && Date.now() - d.at < 9e5 ? "data-party" : ""}><div><p class="mode">Avalanche${d.bot ? `, against the computer (${LV[d.bot].w.toLowerCase()})` : ""}</p><h1>${head}</h1><p class="lead">${lead}</p><p>${me.m + me.t ? `${me.m} right, ${me.t} wrong.` : "You didn't answer anything."}${beat && o > 1 ? ` You lasted longer than ${beat === 1 ? "one other rock" : `${beat} other rocks`}.` : ""}</p>${Duel.pills(d)}${again}</div>${Pebble.draw(...(o === 1 ? ["happy", { prop: "crown", up: 1, cls: "hop" }] : ["think", { prop: "glasses" }]))}</section>
-    ${l.length > 1 ? `<section class="card"><h2>How far everyone got</h2><ol class="board fallboard">${l.map(([p, mine]) => Row(9 - p.s, mine ? Wear.code() : p.k, mine ? "You" : esc(p.n), mine, p.s === 8 ? "Made it through the gate" : `Out ${where(9 - p.s)}`)).join("")}</ol></section>` : ""}${d.a ? Tower.landed(d.a, Date.now() - d.at < 9e5) : ""}`;
+    ${Awards(d.fun)}${l.length > 1 ? `<section class="card"><h2>How far everyone got</h2><ol class="board fallboard">${l.map(([p, mine]) => Row(9 - p.s, mine ? Wear.code() : p.k, mine ? "You" : esc(p.n), mine, p.s === 8 ? "Made it through the gate" : `Out ${where(9 - p.s)}`)).join("")}</ol></section>` : ""}${d.a ? Tower.landed(d.a, Date.now() - d.at < 9e5) : ""}`;
   }
 
   /* the page of a game with friends, once you've handed in */
