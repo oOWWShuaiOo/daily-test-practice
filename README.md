@@ -16,11 +16,15 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Race live.** Make a race, send the link, and everyone starts the same questions at the same moment. You see how far along the others are, and who won at the end.
 - **Rock clash.** A race for two, or against the computer. Your rocks start on two mountains and roll towards each other. Right answers make yours faster and its fire hotter, from orange to gold to blue to white, wrong ones slow it down, and the faster rock smashes the other at the bottom. Then it rolls through the ashes between four cheering dealers. You can't see the other rock's speed until they hit. The music speeds up on the way. If your device is set to show less movement the rocks stay still, and a button turns the animation on. You can tap one of four answers or type them.
 - **Test planner.** Pick a firm or a kind of test, the due date, how deep to go and how long you have each day. The app plans every day up to the date and changes the plan as your results come in.
-- **Learn.** 32 short lessons with worked examples, 14 example answers with a weak and a strong version side by side, and a formula sheet.
+- **Learn.** 32 short lessons with worked examples, 25 example answers with a weak and a strong version side by side, and a formula sheet.
+- **Your stories.** Eighteen common interview questions, from “tell me about yourself” to a time you got something wrong. For each one you read an example answer, write your own in four steps with help, then say it out loud. The app suggests one of your stories while you think, and tells you when you've used the same one too often.
+- **Fix it and go again.** After a spoken answer is marked, you get one thing to fix. Answer the same question again and see both tries side by side. The marks need Claude, but the comparison works without it.
 - **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. It checks that it can hear you before the clock starts, and if the window can't turn speech into words, your computer's own dictation can type them. Videos stay in your browser.
 - **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
 - **Your tower.** One stone for everything you finish, coloured by what it was. It starts on the grass and passes the treetops, snowy peaks, clouds, open sky, the edge of space, space, the moon and the planets on the way to the stars. Pebble changes outfit in each place, and the places move: the ski lift runs, balloons drift and stars twinkle. You can look round any place before you reach it, and turn the movement off.
 - **Dress up Pebble.** Every new place unlocks a hat, some clothes and an extra, and some stones have a rock hidden inside, such as an emerald or a diamond. Mix anything you've unlocked. What's still to come only shows as shapes, and friends see your Pebble in challenges and races.
+
+![Writing a story step by step, with the example beside it](pictures/stories.png)
 
 ![The same tower on the grass, in the clouds, in space and among the stars](pictures/tower.png)
 
@@ -77,6 +81,8 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/sound.js`, `js/choices.js` | Rock clash's music and sounds, which the browser makes itself, and the turning of a typed answer into four choices |
 | `js/prep.js`, `js/prep-bank.js` | The planner |
 | `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
+| `js/stories.js`, `js/guides.js`, `css/stories.css` | Your stories: the page, and the questions, steps and examples behind it |
+| `js/marks.js` | How each kind of interview answer is marked, and two tries side by side |
 | `js/hire.js`, `js/hire-bank.js`, `js/ears.js` | The video interview, and turning speech into words |
 | `js/store.js`, `js/study.js` | Saving, streaks and the review list |
 | `js/pages.js`, `js/app.js`, `js/side.js`, `js/ui.js`, `js/keys.js` | Pages, menus, and the buttons for moving along code and numbers |

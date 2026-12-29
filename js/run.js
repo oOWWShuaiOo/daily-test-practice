@@ -7,7 +7,7 @@ window.Runner = (function () {
   const R = { run: null, parked: {}, caps: {}, show: () => {}, go: () => {} };
   let live = null;
   const testOf = id => SPECIAL[id] || TESTS.find(t => t.id === id) || Practice.testOf(id) || Firms.testOf(id), partsOf = r => (/^mix-/.test(r.test) ? Practice.parts(r) : testOf(r.test).parts).filter(p => !p.from || !(r.opt.leave || []).includes(p.from)), part = () => R.run && R.run.parts[R.run.p], cur = () => { const P = part(); return P.ans[P.i] || (P.ans[P.i] = {}); }, real = () => R.run.mode === "real";
-  const keyOf = r => (r.mode === "daily" ? `daily:${r.block}` : `${r.mode}:${r.test}${r.opt && r.opt.duel ? ":" + r.opt.duel : ""}`);
+  const keyOf = r => (r.mode === "daily" ? `daily:${r.block}` : `${r.mode}:${r.test}${r.opt && r.opt.duel ? ":" + r.opt.duel : ""}${r.test === "b-talk" && r.opt && r.opt.id ? ":" + r.opt.id : ""}`);
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ run: R.run, parked: R.parked })); } catch (e) { /* private window or full */ } };
   const fine = () => matchMedia("(pointer:fine)").matches;
 
@@ -54,7 +54,7 @@ window.Runner = (function () {
     }
     if (P.kind === "sprint") { P.stage = "ready"; P.done = []; P.count = r.opt.rounds || P.rounds || 1; P.level = r.opt.level || Store.get("prefs").level || "std"; P.op = r.opt.op || ""; P.len = +r.opt.len || 120; }
     if (P.kind === "code") { P.id = s.id || r.opt.id || pickProblem(s.pool, r.opt.redo, r.date, r.parts.map(x => x.id)); P.tries = 0; if (r.opt.trail) P.trail = r.opt.trail.slice(); if (r.opt.redo) P.text = problem(P.id).starter; }
-    if (P.kind === "talk") { P.id = pickTalk(s.only || r.opt.only, r.parts.map(x => x.id)); P.stage = r.p && r.parts[r.p - 1].kind === "talk" ? "prep" : "ready"; P.film = r.p ? r.parts[r.p - 1].film : true; P.notes = ""; P.text = ""; P.ticks = []; P.said = 0; }
+    if (P.kind === "talk") { P.id = !r.p && talkOf(r.opt.id) ? r.opt.id : pickTalk(s.only || r.opt.only, r.parts.map(x => x.id)); P.stage = r.p && r.parts[r.p - 1].kind === "talk" ? "prep" : "ready"; P.film = r.p ? r.parts[r.p - 1].film : true; P.notes = (!r.p && r.opt.notes) || ""; P.text = ""; P.ticks = []; P.said = 0; P.tries = !r.p && r.opt.prior ? [r.opt.prior] : []; P.fix = P.tries.length ? P.tries[0].fix : ""; P.story = (!r.p && r.opt.mine) || ""; }
     if (P.kind === "game") P.stage = "how";
     if (P.kind === "case") P.id = Plan.caseNo(r.date) % CASES.length;
     if (r.mode === "real" && r.p > 0 && !["game", "talk"].includes(P.kind)) P.wait = true;
@@ -193,7 +193,7 @@ window.Runner = (function () {
       o.qs = P.qs.slice(0, n).map(q => { const c = Object.assign({}, q); if (c.ex) { c.x = [].concat(c.ex).map(at); delete c.ex; } if (c.exs) { c.x = c.exs.map(at); delete c.exs; } return c; });
       o.ans = o.qs.map((_, i) => { const a = Object.assign({}, P.ans[i] || {}); ["bad", "gone", "saying", "sel", "help"].forEach(k => delete a[k]); if (a.out) delete a.out; if (a.t) a.t = Math.round(a.t * 10) / 10; return a; }); o.pool = pool.map(s => JSON.parse(s));
     }
-    ["done", "id", "text", "said", "deaf", "reply", "ticks", "notes", "level"].forEach(k => { if (P[k] !== undefined && P.kind !== "set") o[k] = P[k]; });
+    ["done", "id", "text", "said", "deaf", "reply", "ticks", "notes", "level", "mark", "fix", "story"].forEach(k => { if (P[k] !== undefined && P.kind !== "set") o[k] = P[k]; }); if (P.kind === "talk" && (P.tries || []).length) o.tries = keepTries(P);
     return JSON.parse(JSON.stringify(o));
   }
   const addUp = l => { const x = l.filter(o => o.tq).reduce((o, y) => ({ n: o.n + y.tq.n, t: o.t + y.tq.t, lim: o.lim + y.tq.lim }), { n: 0, t: 0, lim: 0 }); return x.n ? { n: x.n, t: Math.round(x.t * 10) / 10, lim: Math.round(x.lim * 10) / 10 } : undefined; };
@@ -203,13 +203,14 @@ window.Runner = (function () {
     const e = { id: A.n, slot: "att-" + (A.n % SLOTS), test: r.test, mode: r.mode, at: Date.now(), secs: Math.round(secs), text: res.length === 1 ? res[0].text : max ? `${pct}% overall` : "Done", pct };
     if (res.length === 1 && res[0].count !== undefined) e.count = res[0].count; if (r.block) e.block = r.block; if (res.some(x => x.of && x.total < x.of)) e.part = 1;
     const sets = res.filter(x => x.kind === "set"); if (sets.length) { e.n = sets.reduce((n, x) => n + x.right + x.wrong, 0); e.ok = sets.reduce((n, x) => n + x.right, 0); }
-    const tq = addUp(res); if (tq) e.tq = tq; if (r.opt.from) e.from = r.opt.from; if (r.opt.duel) e.duel = r.opt.duel; if (/^mix-/.test(r.test)) e.opt = r.opt.ids ? { ids: r.opt.ids } : { subs: r.opt.subs, n: r.opt.n, real: r.opt.real };
+    const tq = addUp(res); if (tq) e.tq = tq; if (r.opt.from) e.from = r.opt.from; if (r.opt.mine) e.mine = r.opt.mine; if (r.opt.duel) e.duel = r.opt.duel; if (/^mix-/.test(r.test)) e.opt = r.opt.ids ? { ids: r.opt.ids } : { subs: r.opt.subs, n: r.opt.n, real: r.opt.real };
     /* a firm's full run also counts as an attempt at each test inside it */
     const inner = t.firm ? [...new Set(r.parts.map(p => p.from))].map((from, k) => { const l = res.filter((x, i) => r.parts[i].from === from), m = l.filter(x => x.max), mx = m.reduce((n, x) => n + x.max, 0), p = mx ? Math.max(0, Math.round(m.reduce((n, x) => n + x.score, 0) / mx * 100)) : undefined, o = { id: e.id + (k + 1) / 100, in: e.id, slot: e.slot, test: from, mode: r.mode, at: e.at, secs: Math.round(r.parts.filter(x => x.from === from).reduce((n, x) => n + x.spent, 0)), text: l.length === 1 ? l[0].text : mx ? `${p}% overall` : "Done", pct: p }, q = addUp(l); if (l.length === 1 && l[0].count !== undefined) o.count = l[0].count; if (q) o.tq = q; if (l.some(x => x.of && x.total < x.of)) o.part = 1; return o; }) : [];
     A.list = A.list.concat(inner, e).slice(-500); Store.set("attempts", A);
     Store.set(e.slot, { id: e.id, test: r.test, mode: r.mode, at: e.at, parts: r.parts.map((p, i) => detail(p, res[i])) });
     if (t.mock) { const d = Plan.dayDoc(r.date); if (UI.fromIso(r.date).getDay() === 6 || !d.blocks.mock) d.blocks.mock = { kind: t.mock, parts: res.map(x => x.text), at: Date.now() }; Store.set("day-" + r.date, d); }
-    if (t.drill) { const P = r.parts[0], x = res[0], id = r.block || t.drill; Plan.save(r.date, id, P.kind === "sprint" ? { score: x.score, rounds: P.done.map(y => y.n), slow: x.slow, level: P.level } : P.kind === "code" ? { id: P.id, right: P.solved ? 1 : 0, total: 1, tries: P.tries, secs: Math.round(P.spent) } : P.kind === "talk" ? { id: P.id, said: Math.round(P.said), text: (P.text || "").slice(0, 6000), reply: (P.reply || "").slice(0, 3000), ticks: P.ticks } : P.kind === "case" ? { id: P.id } : { right: x.score, total: x.max, secs: x.secs }, r.mode === "daily"); }
+    if (t.drill) { const P = r.parts[0], x = res[0], id = r.block || t.drill; Plan.save(r.date, id, P.kind === "sprint" ? { score: x.score, rounds: P.done.map(y => y.n), slow: x.slow, level: P.level } : P.kind === "code" ? { id: P.id, right: P.solved ? 1 : 0, total: 1, tries: P.tries, secs: Math.round(P.spent) } : P.kind === "talk" ? { id: P.id, said: Math.round(P.said), text: (P.text || "").slice(0, 6000), reply: (P.reply || "").slice(0, 3000), ticks: P.ticks, mark: P.mark || undefined, tries: (P.tries || []).length ? keepTries(P) : undefined, story: P.story || undefined } : P.kind === "case" ? { id: P.id } : { right: x.score, total: x.max, secs: x.secs }, r.mode === "daily"); }
+    r.parts.forEach((P, i) => { if (P.kind !== "talk") return; const k = { slot: e.slot, id: e.id, i, day: t.drill ? r.date : "", block: r.mode === "daily" }; if (judging && judging.P === P) judging.saved = k; if (P.story) Stories.tell(`a${e.id}:${i}`, P.story, P.id, P.mark && P.mark.score); });
     Prep.finished(r, e); if (r.opt.duel) Duel.done(r, e, res); if (r.opt.race) Race.finished(r.opt.race, r.opt.duel); R.run = null; keep(); R.go(r.opt.race ? "r-" + r.opt.race : r.opt.duel ? "d-" + r.opt.duel : "a-" + e.id);
   }
 
@@ -370,24 +371,61 @@ window.Runner = (function () {
   }
   function saveCode(id, text) { const c = Store.get("code"); c.codes = c.codes || {}; c.codes[id] = text; Store.set("code", c); }
 
-  /* ---------- interview answers ---------- */
+  /* ---------- interview answers ----------
+     After the marks: one thing to fix, and the same question again, with the tries side by side.
+     P is the newest try. P.tries holds the ones before it, and P.fix is what this one is meant to fix. */
+  const talkOf = id => TALK.find(q => q.id === id), LIMIT = 120, FEW = 15;
   function pickTalk(only, used) { const seen = Store.get("talk").asked || {}, l = TALK.filter(q => (!only || q.t === only) && !used.includes(q.id)); return (l.length ? l : TALK).map((q, i) => [q, i]).sort((a, b) => (seen[a[0].id] || "").localeCompare(seen[b[0].id] || "") || a[1] - b[1])[0][0].id; }
-  const CHECKS = ["I said “I” more than “we”", "I gave one real example", "I gave a number or a clear result", "I finished on the result", "I could say it again without notes"], CHECKT = ["I gave the short answer first", "My steps were in the right order", "I used the right words, and simply", "I covered the main points", "I could say it again without notes"];
-  const checks = q => (q.t === "tech" ? CHECKT : CHECKS);
+  const inRun = () => R.run.parts.slice(0, R.run.p).map(x => x.story).filter(Boolean);      /* the stories already told in this one */
+  const tryOf = P => ({ text: (P.text || "").slice(0, 6000), said: Math.round(P.said || 0), mark: P.mark || undefined, reply: P.reply || undefined, story: P.story || undefined, at: Date.now() });
+  const keepTries = P => (P.tries.length > 4 ? [P.tries[0]].concat(P.tries.slice(-3)) : P.tries);
+  /* a try as the table wants it */
+  const side = t => ({ score: t.score || (t.mark && t.mark.score), said: t.said, text: t.text, fixed: t.mark && t.mark.fixed, change: t.mark && t.mark.change, fix: t.fix, redone: t.redone });
+  const fixOf = (P, q) => (P.mark ? P.mark.fix : Marks.count(P.text).words >= FEW ? Marks.guess(q, P.text, P.said, LIMIT) : null);
   function Talk(P) {
-    const q = TALK.find(x => x.id === P.id), type = TALK_TYPES[q.t], more = R.run.p + 1 < partsOf(R.run).length;
-    if (P.stage === "ready") return `<section class="card mid"><p class="lead">You get 30 seconds to think, then up to 2 minutes to speak, like a recorded video interview. The question shows when you start.</p><label class="tick"><input type="checkbox" id="film" ${P.film ? "checked" : ""}> <span>Film me so I can watch it back. The video stays on this page and isn't saved.</span></label><button class="go" data-act="prep" data-focus>Show me the question <kbd>Enter</kbd></button></section>`;
-    const head = `<p class="count"><span>${type.name}</span></p><div class="ask"><p>${esc(q.q)}</p></div>`;
-    if (P.stage === "prep") return `<div class="solo"><section class="card q">${head}<label for="notes">Quick notes: situation, what you did, result</label><textarea id="notes" rows="4" ${fine() ? "data-focus" : ""}>${esc(P.notes)}</textarea><p class="row"><button class="go" data-act="speak">Start speaking</button></p></section></div>`;
+    const q = talkOf(P.id), type = TALK_TYPES[q.t], n = (P.tries || []).length;
+    if (P.stage === "ready") return `<section class="card mid">${R.run.opt.id ? `<h2>${esc(q.q)}</h2>` : ""}<p class="lead">You get 30 seconds to think, then up to 2 minutes to speak, like a recorded video interview. ${R.run.opt.id ? "The clock starts when you press the button." : "The question shows when you start."}</p>${n ? Marks.box({ do: P.fix }, "This time, fix one thing") : ""}<label class="tick"><input type="checkbox" id="film" ${P.film ? "checked" : ""}> <span>Film me so I can watch it back. The video stays on this page and isn't saved.</span></label><button class="go" data-act="prep" data-focus>${R.run.opt.id ? "Start the clock" : "Show me the question"} <kbd>Enter</kbd></button></section>`;
+    const head = `<p class="count"><span>${type.name}</span>${n ? `<b>Try ${n + 1}</b>` : ""}</p><div class="ask"><p>${esc(q.q)}</p></div>`, aim = n && P.fix ? `<p class="aimed">${icon("practice")}<span>${esc(P.fix)}</span></p>` : "";
+    if (P.stage === "prep") return `<div class="solo"><section class="card q">${head}${n ? Marks.box({ do: P.fix }, "This time, fix one thing") : ""}${R.run.opt.blind || (R.run.opt.mine && P.notes) ? "" : Stories.hint(q, inRun())}<label for="notes">Quick notes: ${Marks.F(q).jot}</label><textarea id="notes" rows="4" ${fine() ? "data-focus" : ""}>${esc(P.notes)}</textarea><p class="row"><button class="go" data-act="speak">Start speaking</button>${n && !R.run.opt.prior ? `<button class="quiet" data-act="talkback">Keep my last answer instead</button>` : ""}</p></section></div>`;
     if (P.stage === "mic") return `<div class="solo"><section class="card q">${head}<p class="lead">Checking that I can hear you. The clock starts after this.</p>${Ears.box(false, "speakon|Carry on in this window")}<p class="row"><button class="quiet" data-act="prep">Back to my notes</button></p></section></div>`;
-    if (P.stage === "speak") return `<div class="solo"><section class="card q">${head}${live && live.stream ? `<video id="cam" muted autoplay playsinline></video>` : ""}${P.notes ? `<div class="hint">${paras(P.notes)}</div>` : ""}${live && live.nocam ? `<p class="tell">The camera isn't available here, so this one is without video.</p>` : ""}${live && live.deaf ? Ears.own() : Ears.box(true)}<p class="row"><button class="go" data-act="stopspeak" data-focus>I've finished</button></p></section></div>`;
-    return `<div class="two even"><div class="side"><section class="card q">${head}<p><b>What they look for:</b> ${type.look}</p>${q.pts ? `<p><b>A good answer covers:</b> ${esc(q.pts)}</p>` : ""}${live && live.clip ? `<video controls playsinline src="${live.clip}"></video>` : ""}<fieldset class="pick col"><legend>Be honest</legend>${checks(q).map((c, i) => `<label class="tick"><input type="checkbox" data-said="${i}" ${P.ticks.includes(i) ? "checked" : ""}> <span>${c}</span></label>`).join("")}</fieldset></section></div>
-      <section class="card q">${P.deaf ? `<div class="say">${icon("cross")}<div><b>I didn't get any words from that one</b><p>${esc(P.deaf)} Add your main points below and Claude can still mark it.</p></div></div>` : ""}<label for="mine">What you said (${clockText(P.said)}). Fix anything it misheard, or type the main points.</label><textarea id="mine" rows="9">${esc(P.text)}</textarea>${Ears.mic("mine")}<div id="quick">${quick(P.text, P.said, q)}</div><p class="row needs-claude"><button data-act="feedback">${P.reply ? "Get feedback again" : "Get feedback from Claude"}</button><span class="tell">Fix anything it misheard first.</span></p><div id="reply" class="reply" aria-live="polite">${esc(P.reply || (R.caps.sample ? "" : "Claude can't be reached from this window, so there's no feedback here. Open this page in Claude, signed in, and press Get feedback."))}</div><p class="row"><button class="go" data-act="talkdone">${more ? "Next question" : "Save and finish"}</button>${real() ? "" : `<button data-act="prep">Try it again</button>`}</p></section></div>`;
+    if (P.stage === "speak") return `<div class="solo"><section class="card q">${head}${aim}${live && live.stream ? `<video id="cam" muted autoplay playsinline></video>` : ""}${P.notes ? `<div class="hint">${paras(P.notes)}</div>` : ""}${live && live.nocam ? `<p class="tell">The camera isn't available here, so this one is without video.</p>` : ""}${live && live.deaf ? Ears.own() : Ears.box(true)}<p class="row"><button class="go" data-act="stopspeak" data-focus>I've finished</button></p></section></div>`;
+    return `<div id="verdict">${Verdict(P)}</div><div class="two even"><section class="card q">${P.deaf ? `<div class="say">${icon("cross")}<div><b>I didn't get any words from that one</b><p>${esc(P.deaf)} Add your main points below and Claude can still mark it.</p></div></div>` : ""}<label for="mine">What you said (${clockText(P.said)}). Fix anything it misheard, or type the main points.</label><textarea id="mine" rows="9">${esc(P.text)}</textarea>${Ears.mic("mine")}<div id="quick">${quick(P.text, P.said, q)}</div><p class="row needs-claude"><button data-act="feedback">${P.mark ? "Mark it again" : "Mark it"}</button><span class="tell">If you've changed any words, get it marked again.</span></p></section>
+      <div class="side"><section class="card q">${head}<p><b>What they look for:</b> ${type.look}</p>${q.pts ? `<p><b>A good answer covers:</b> ${esc(q.pts)}</p>` : ""}${live && live.clip ? `<video controls playsinline src="${live.clip}"></video>` : ""}<fieldset class="pick col"><legend>Be honest</legend>${Marks.F(q).checks.map((c, i) => `<label class="tick"><input type="checkbox" data-said="${i}" ${P.ticks.includes(i) ? "checked" : ""}> <span>${c}</span></label>`).join("")}</fieldset></section></div></div>`;
   }
+  /* the top of the page after an answer: the score, the one thing to fix, and what to do next */
+  function Verdict(P) {
+    const q = talkOf(P.id), m = P.mark, tries = P.tries || [], all = tries.map(side).concat(side(P)), last = R.run.p + 1 >= partsOf(R.run).length, words = Marks.count(P.text).words, wait = judging && judging.P === P, f = fixOf(P, q);
+    const enough = real() || !words || (m && m.score === 5) || tries.length >= 4, done = `<button class="${enough || !f ? "go" : ""}" data-act="talkdone">${last ? "Save and finish" : "Next question"}</button>`, more = real() ? "" : `<button class="${enough || !f ? "" : "go"}" data-act="talkagain">${icon("review")}Answer it again</button>`;
+    const row = `<p class="row starts">${more}${done}</p>`, story = `${Stories.chooser(q, P.story)}<div id="toldtwice">${Stories.warn(P.story, q, inRun())}</div>`, table = Marks.compare(all, { fam: Marks.family(q) });
+    if (wait) return `<section class="card marked"><p class="lead waiting">${icon("clock")}Claude is marking it. This takes a few seconds.</p><p class="row">${done}</p></section>`;
+    if (m) return `<section class="card marked"><div class="top"><p><b class="n">${m.score}<small> of 5</small></b>${Marks.chip(m.score)}</p></div>${table}${m.note ? `<p>${esc(m.note)}</p>` : ""}${m.worked ? `<p><b>What worked</b> ${esc(m.worked)}</p>` : ""}${Marks.box(f, m.score === 5 ? "One more thing you could add" : "Fix this one thing")}${m.opening ? `<details class="qa"><summary><span>A stronger way to start</span></summary><p>${esc(m.opening)}</p></details>` : ""}${story}${row}${tries.length >= 4 ? `<p class="tell">That's enough for one day. Come back to this question tomorrow.</p>` : ""}</section>`;
+    const why = { few: "Add what you said first, even just the main points. Then get it marked.", wait: "Claude is busy. Try again in a minute.", off: "Claude isn't allowed on this page yet, so there's no score. Open the page's Permissions menu in Claude to allow it.", error: "Claude couldn't mark it just now. Press Mark it to try again." }[P.miss] || (R.caps.sample ? (words < FEW ? "Add what you said below, then press Mark it." : "Not marked yet. Press Mark it below.") : "There's no score in this window, because Claude can't be reached. Open this page in Claude, signed in, to get one.");
+    return `<section class="card marked"><p class="lead">${why}</p>${table}${f && (!R.caps.sample || P.miss) ? Marks.box(f, "One thing to work on, from what the app can count") : ""}${story}${row}</section>`;
+  }
+  const paintVerdict = P => { if (part() === P && P.stage === "review" && $("verdict") && R.view === "session") $("verdict").innerHTML = Verdict(P); };
+  /* the answer Claude is marking right now. It isn't kept: after a reload it can be marked again */
+  let judging = null;
+  async function judge(P) {
+    const q = talkOf(P.id), sample = R.caps.sample, tries = P.tries || (P.tries = []); if (judging && judging.P === P) return;
+    if (Marks.count(P.text).words < FEW) { P.miss = "few"; return paintVerdict(P); } if (!sample) { P.miss = ""; return paintVerdict(P); }
+    const job = judging = { P, n: tries.length }, b = tries[tries.length - 1], l = Stories.brief(), o = { text: P.text, said: P.said, limit: LIMIT, stories: l, before: b && Marks.count(b.text || "").words >= 8 ? { text: b.text, score: b.score || (b.mark && b.mark.score), fix: b.fix, redo: b.redo } : null };
+    P.miss = ""; paintVerdict(P); let m = null, bad = "error";
+    try { for (let i = 0; i < 2 && !m; i++) m = Marks.clean(await sample.json(Marks.ask(q, o), { cache: false }), l); } catch (e) { bad = e && e.code === "rate_limited" ? "wait" : e && e.code === "not_granted" ? "off" : "error"; if (bad === "off") document.body.classList.remove("claude"); }
+    if (judging === job) judging = null; const to = job.n < P.tries.length ? P.tries[job.n] : P;
+    if (m) { if (b && b.redo && m.before) { b.score = m.before; b.redone = 1; delete b.redo; } to.mark = m; to.reply = Marks.plain(m); if (m.story && !to.story) to.story = m.story; } else to.miss = bad;
+    if (job.saved) return m ? patch(job.saved, P) : undefined; keep(); paintVerdict(P); const k = document.querySelector('#verdict ~ .two [data-act="feedback"]'); if (k && part() === P) k.textContent = P.mark ? "Mark it again" : "Mark it";
+  }
+  /* the mark came back after the answer was saved: add it to what was saved */
+  function patch(k, P) {
+    const more = { mark: P.mark, reply: P.reply, story: P.story || undefined, tries: P.tries.length ? keepTries(P) : undefined }, text = talkText(P), d = Store.get(k.slot);
+    if (d.id === k.id && d.parts[k.i]) { Object.assign(d.parts[k.i], more); d.parts[k.i].res.text = text; Store.set(k.slot, d); const A = Store.get("attempts"), e = (A.list || []).find(x => x.id === k.id); if (e && d.parts.length === 1) { e.text = text; Store.set("attempts", A); } }
+    if (k.day && k.block) { const y = Plan.dayDoc(k.day), b = y.blocks.talk; if (b && b.id === P.id) { Object.assign(b, more); Store.set("day-" + k.day, y); } }
+    if (P.story) Stories.tell(`a${k.id}:${k.i}`, P.story, P.id, P.mark.score); if (location.hash === "#a-" + k.id || location.hash === "#daily") R.show();
+  }
+  function talkText(P) { const s = P.mark && P.mark.score, was = (P.tries || []).map(t => t.score || (t.mark && t.mark.score)).filter(Boolean)[0]; return s ? `${s} of 5${was ? (s > was ? `, up from ${was}` : s < was ? `, down from ${was}` : `, same as before`) : ""}` : P.said ? `Spoke for ${clockText(P.said)}` : "Done"; }
   function quick(t, said, q) {
-    const w = (t.match(/\S+/g) || []).length; if (w < 15) return "";
-    const c = re => (t.match(re) || []).length, i = c(/\bI(?:'m|'ve|'d|'ll|’m|’ve|’d|’ll)?\b/g), we = c(/\b(?:we|our|us)\b/gi), num = c(/\d+|\b(?:two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|fifty|hundred|thousand|percent|per cent|half|double)\b/gi), f = c(/\b(?:um+|uh+|kind of|kinda|sort of|you know|basically|gotta|stuff|like,)/gi), li = (ok, s) => `<li class="${ok ? "yes" : "nope"}">${s}</li>`;
-    return `<ul class="checks">${q.t === "tech" ? "" : li(i >= we, `“I” ${i}, “we” or “our” ${we}${i < we ? ". Say what you did yourself." : ""}`) + li(num > 0, num ? `${num} number${num > 1 ? "s" : ""} in it` : "No numbers. Add one result you can count.")}${li(f < 3, `${f} filler word${f === 1 ? "" : "s"}`)}${said > 20 ? li(w / said * 60 > 100 && w / said * 60 < 175, `${Math.round(w / said * 60)} words a minute (130 to 160 is easy to follow)`) : ""}</ul>`;
+    const c = Marks.count(t), w = c.words, f = Marks.family(q); if (w < FEW) return ""; const li = (ok, x) => `<li class="${ok ? "yes" : "nope"}">${x}</li>`, own = ["story", "self"].includes(f), num = ["story", "you", "why", "view"].includes(f), i = c.i, we = c.we;
+    return `<ul class="checks">${own ? li(i >= we, `“I” ${i}, “we” or “our” ${we}${i < we ? ". Say what you did yourself." : ""}`) : ""}${num ? li(c.nums > 0, c.nums ? `${c.nums} number${c.nums > 1 ? "s" : ""} in it` : f === "view" ? "No numbers. Add one fact with a figure." : "No numbers. Add one result you can count.") : ""}${li(c.fill < 3, `${c.fill} filler word${c.fill === 1 ? "" : "s"}`)}${said > 20 ? li(w / said * 60 > 100 && w / said * 60 < 175, `${Math.round(w / said * 60)} words a minute (130 to 160 is easy to follow)`) : ""}</ul>`;
   }
   /* listening has to start straight from the click, and nothing is recorded until it can hear him */
   function speak() {
@@ -405,6 +443,8 @@ window.Runner = (function () {
     }
     if (live !== me) return; me.start = me.ears.t0 = performance.now(); P.stage = "speak"; R.show();
   }
+  /* a video that has just been on the page may still be loading */
+  const letGo = clip => { if (clip) setTimeout(() => URL.revokeObjectURL(clip), 4000); };
   const quietly = me => { if (me.stream) me.stream.getTracks().forEach(t => t.stop()); me.stream = null; if (me.ctx) me.ctx.close().catch(() => {}); me.ctx = me.level = null; };
   async function stopSpeak() {
     const me = live, P = part(); if (!me || me.kind !== "talk" || me.stopping) return; me.stopping = true; P.said = me.start ? Math.min(120, (performance.now() - me.start) / 1000) : 0;
@@ -413,8 +453,8 @@ window.Runner = (function () {
     /* the last few words can land a moment later */
     me.ears.on = s => { const b = $("mine"); if (b && part() === P && b.value === me.put && Ears.words(s)) { P.text = me.put = b.value = Ears.words(s); } }; P.stage = "review"; R.show(1);
     /* mark it straight away, the way the real one is marked, so there is no button to miss. The video lands a moment later and redraws the page, so wait for that first */
-    const mark = n => { if (me.rec && !me.clip && n < 20) return setTimeout(mark, 100, n + 1); if (live === me && part() === P && P.stage === "review" && !P.reply && $("mine")) act.feedback(); };
-    if (R.caps.sample && Ears.count(P.text) >= 15) setTimeout(mark, 0, 0);
+    const mark = n => { if (me.rec && !me.clip && n < 20) return setTimeout(mark, 100, n + 1); if (live === me && part() === P && P.stage === "review" && !P.mark && $("mine")) act.feedback(); };
+    if (R.caps.sample && Ears.count(P.text) >= FEW) setTimeout(mark, 0, 0);
   }
 
   /* ---------- games and cases ---------- */
@@ -427,7 +467,7 @@ window.Runner = (function () {
   function stopLive(soft) {
     Games.stop(); if (!live) return; const me = live;
     quietly(me); if (me.ears) Ears.drop(me.ears);
-    if (me.clip) URL.revokeObjectURL(me.clip); live = null; if (!soft && part()) calm(part());
+    letGo(me.clip); live = null; if (!soft && part()) calm(part());
   }
 
   /* ---------- asking Claude ---------- */
@@ -475,13 +515,16 @@ window.Runner = (function () {
       const me = live = { kind: "say", start: 0 }; a.saying = true; me.ears = Ears.start({ text: a.text || "", go: () => { if (live === me) me.start = performance.now(); }, on: s => { const b = $("said"), t = Ears.words(s); if (t && cur() === a) { a.text = t; P.touched = 1; if (b) b.value = t; } } }); R.show();
     },
     sprint: sprintStart,
-    prep() { const P = part(); if ($("film")) P.film = $("film").checked; if (live && live.clip) URL.revokeObjectURL(live.clip); if (live && live.ears) Ears.drop(live.ears); live = null; P.stage = "prep"; P.prepAt = P.spent; P.reply = ""; P.deaf = ""; R.show(1); },
+    prep() { const P = part(); if ($("film")) P.film = $("film").checked; letGo(live && live.clip); if (live && live.ears) Ears.drop(live.ears); live = null; P.stage = "prep"; P.prepAt = P.spent; P.mark = null; P.reply = P.deaf = P.miss = ""; R.show(1); },
     speak, speakon: () => roll(1), stopspeak: stopSpeak,
-    feedback() {
-      const P = part(), q = TALK.find(x => x.id === P.id); P.text = $("mine").value; if (P.text.trim().split(/\s+/).length < 15) { $("reply").textContent = "Add what you said first, even just the main points."; return; }
-      askClaude($("reply"), `The student practised this interview question out loud: "${q.q}"\nThe interviewer looks for: ${TALK_TYPES[q.t].look}\n${q.pts ? `A good answer covers: ${q.pts}\n` : ""}They spoke for ${Math.round(P.said)} seconds. What they said (from speech, so ignore small transcription slips):\n"""${P.text.slice(0, 5000)}"""\n\nScore it the way HireVue does: only the words count, never voice, pauses, filler words or grammar, and the question tests one competency, rated on a behaviourally anchored scale. ${q.t === "tech" ? "Anchors: 1 wrong or no answer, 2 partly right and vague, 3 right with a basic explanation, 4 right in clear steps with a correct number or example, 5 right, precise and showing judgement." : "Anchors: 1 no example or off the question, 2 general or \"what I would do\", mostly \"we\", 3 one real example with some of their own actions but a vague result, 4 a specific example, their own actions in order and a clear or counted result, 5 all of that plus judgement in a hard situation and what they learned."} Most applicants get 2 or 3, and give 4 or more only when you can quote the words that earned it. Give feedback in under 170 words. Start with one line like "Score: 3 out of 5, likely middle third.", where 4 or 5 is likely top third, 3 likely middle third and 1 or 2 likely bottom third. Then say which anchor their words met and what the next one up needs. Then one thing that worked, quoting a few of their words. Then the one change that would help most, with a reason. ${q.t === "tech" ? "If something is technically wrong or missing, say what." : "Then rewrite just their opening one or two sentences in their own relaxed voice, using only facts they gave. Check whether they say \"I\" rather than \"we\", and whether there is a clear result."} If a fact is missing, ask for it. Never make up facts or numbers.`, t => { P.reply = t; keep(); });
+    feedback() { const P = part(); if ($("mine")) P.text = $("mine").value; judge(P); },
+    /* the same question again. What was said and marked is kept, to compare with */
+    talkagain() {
+      const P = part(), q = talkOf(P.id); if (real()) return; if ($("mine")) P.text = $("mine").value; const f = fixOf(P, q), words = Marks.count(P.text).words;
+      if (words >= 5) { P.tries = (P.tries || []).concat(Object.assign(tryOf(P), { fix: f ? f.do : "" })); P.fix = f ? f.do : ""; } P.text = ""; P.said = 0; P.ticks = []; act.prep();
     },
-    talkdone() { const P = part(); if ($("mine")) P.text = $("mine").value; const t = Store.get("talk"); t.asked = t.asked || {}; t.asked[P.id] = R.run.date; Store.set("talk", t); R.run.results.push({ name: P.name, kind: "talk", text: P.said ? `Spoke for ${clockText(P.said)}` : "Done" }); stopLive(true); nextPart(); if (R.run) R.show(1); },
+    talkback() { const P = part(), t = P.tries.pop(); if (!t) return; if (live && live.ears) Ears.drop(live.ears); live = null; Object.assign(P, { text: t.text, said: t.said, mark: t.mark || null, reply: t.reply || "", story: t.story || "", stage: "review" }); P.fix = P.tries.length ? P.tries[P.tries.length - 1].fix : ""; R.show(1); },
+    talkdone() { const P = part(); if ($("mine")) P.text = $("mine").value; const t = Store.get("talk"); t.asked = t.asked || {}; t.asked[P.id] = R.run.date; Store.set("talk", t); R.run.results.push({ name: P.name, kind: "talk", text: talkText(P) }); stopLive(true); nextPart(); if (R.run) R.show(1); },
     casedone() { R.run.results.push({ name: "Case", kind: "case", text: "Done" }); nextPart(); },
     play() { const P = part(); P.stage = "play"; R.show(1); Games.play(P.game, $("game"), r => { if (part() !== P) return; R.run.results.push({ name: P.name, kind: "game", score: r.score, max: r.max, text: r.text, notes: r.notes, count: r.max ? undefined : r.score }); nextPart(); if (R.run) R.show(1); }); },
     codehint() { const P = part(); P.shown = P.shown === "hint" ? "" : "hint"; R.show(); }, codeanswer() { const P = part(); P.shown = P.shown === "answer" ? "" : "answer"; R.show(); },
@@ -529,6 +572,7 @@ window.Runner = (function () {
     const P = part(); if (!P) return false;
     if (t.id === "calc") { const v = Gen.calc(t.value); $("calcout").textContent = v === null ? "" : "= " + Gen.commas(Math.round(v * 1e6) / 1e6); return true; }
     if (t.id === "notes") P.notes = t.value; else if (t.id === "mine") { P.text = t.value; $("quick").innerHTML = quick(t.value, P.said, TALK.find(x => x.id === P.id)); }
+    else if (t.dataset.told !== undefined) { P.story = t.value; $("toldtwice").innerHTML = Stories.warn(P.story, talkOf(P.id), inRun()); }
     else if (t.name === "level") { P.level = t.value; const p = Store.get("prefs"); p.level = t.value; Store.set("prefs", p); }
     else if (t.dataset.said) { const i = +t.dataset.said; P.ticks = P.ticks.filter(x => x !== i).concat(t.checked ? i : []); }
     else if (t.dataset.tick) { const a = P.ans[+t.dataset.q], i = +t.dataset.tick; a.ticks = (a.ticks || []).filter(x => x !== i).concat(t.checked ? i : []); mark(P.qs[+t.dataset.q], a); }
@@ -605,5 +649,5 @@ window.Runner = (function () {
   }
   function weak() { return Object.entries(Store.get("stats").types || {}).filter(([, x]) => x.n >= 2).map(([k, x]) => { const i = k.indexOf(":"), b = k.slice(0, i), t = k.slice(i + 1); return { b, t, n: x.n, ok: x.last.reduce((a, c) => a + c, 0), of: x.last.length }; }).filter(w => w.ok < w.of && w.b !== "sjt" && (TESTS.some(t => !CASEY.includes(t.id) && t.parts.some(p => p.stat === w.b)) || Practice.has(w.b, w.t))).sort((a, b) => a.ok / a.of - b.ok / b.of || b.n - a.n); }
 
-  return Object.assign(R, { start, deal, step, nextSum, slip, startBlock, resume: resumeSafe, discard, park, act, Session, after, input, enter, cellClick, restore, keep, part, cur, jump, weak, WEAK, SPECIAL, homeOf, partsOf, missed, typeName, fastest, testOf, problem, checks, live: () => live, TARGET, SLOTS });
+  return Object.assign(R, { start, deal, step, nextSum, slip, startBlock, resume: resumeSafe, discard, park, act, Session, after, input, enter, cellClick, restore, keep, part, cur, jump, weak, WEAK, SPECIAL, homeOf, partsOf, missed, typeName, fastest, testOf, problem, live: () => live, TARGET, SLOTS });
 })();

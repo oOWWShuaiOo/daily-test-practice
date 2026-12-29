@@ -38,7 +38,7 @@ window.Plan = (function () {
     if (!x) return "";
     if (id === "maths") return `Best ${x.score}`;
     if (id === "code" || id === "redo") return x.right ? (x.tries === 1 ? "Solved first try" : `Solved in ${x.tries} tries`) : "Not solved yet";
-    if (id === "talk") return x.said ? `Spoke for ${clockText(x.said)}` : "Done";
+    if (id === "talk") return x.mark && x.mark.score ? `${x.mark.score} of 5` : x.said ? `Spoke for ${clockText(x.said)}` : "Done";
     if (id === "case") return "Done";
     return `${x.right} of ${x.total}`;
   };
