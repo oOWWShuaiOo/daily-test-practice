@@ -40,7 +40,7 @@ window.Choices = (function () {
   }
 
   /* ---------- the option, for every test and practice ---------- */
-  const on = () => Store.get("prefs").tap === 1, KEEP = ["q", "val", "ans", "tol", "exact", "pct", "pct100", "signless"];
+  const on = () => Store.look("prefs").tap === 1, KEEP = ["q", "val", "ans", "tol", "exact", "pct", "pct100", "signless"];
   /* a box in a question with several: its own four choices, shown the way he'd type them */
   function box(f, r) {
     if (f.min !== undefined) return f; const own = (String(f.val).split(".")[1] || "").length, tol = f.tol === undefined ? Math.max(.0015, Math.abs(f.val) * .004) : f.tol; let d = Math.min(own, 2);

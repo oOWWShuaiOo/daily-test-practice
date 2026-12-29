@@ -98,7 +98,7 @@ window.Stories = (function () {
   }
   function List() {
     const n = GUIDES.filter(g => finished(g, get(g.id))).length, up = next(), names = [...new Set(GUIDES.map(g => g.g))];
-    return `${Pebble.band("learn", "Your stories", "Pick a question, read an example, and write your own answer with some help. Then say it out loud.", "happy", "cap")}
+    return `${Pages.crumbs([["Your stories"]])}${Pebble.band("learn", "Your stories", "Pick a question, read an example, and write your own answer with some help. Then say it out loud.", "happy", "cap")}
     <section class="card upnext">${Pebble.draw(up ? "happy" : "open", { prop: "cap" })}<div><p class="mode">${n ? `${n} of ${GUIDES.length} written` : "Start here"}</p>${up ? `<h2>${esc(up.g.q)}</h2><p>${esc(up.why)}</p><p class="row"><a class="btn go" href="#s-${up.g.id}">${up.t}</a></p>` : `<h2>You've written all of them</h2><p>Keep them fresh: say one out loud from memory before each interview.</p>`}${n ? `<i class="meter"><b style="width:${n / GUIDES.length * 100}%"></b></i>` : `<p class="tell">You don't need all ${GUIDES.length}. The first five and about six stories cover most interviews.</p>`}</div></section>
     ${names.map(k => `<section class="lot-l"><h2>${esc(k)}</h2><ul class="lessons">${GUIDES.filter(g => g.g === k).map(g => card(g, get(g.id))).join("")}</ul></section>`).join("")}`;
   }

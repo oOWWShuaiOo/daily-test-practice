@@ -6,7 +6,7 @@ window.Tower = (function () {
   const { $, esc, icon, dayOf, today, shortDate, whenIn } = UI, { PLACES, placeOf, nextOf } = Sky;
   const STEP = 24, BASE = 46, SHORT = 34, plural = (n, w) => `${n} ${n === 1 ? w : w + "s"}`;
   let whole = false;
-  const doc = () => Store.get("attempts"), list = () => (doc().list || []).filter(a => !a.in), count = () => Math.max(doc().n || 0, list().length);
+  const doc = () => Store.look("attempts"), list = () => (doc().list || []).filter(a => !a.in), count = () => Math.max(doc().n || 0, list().length);
   /* whichever comes first, the next place or the next hidden rock */
   const left = n => { const x = nextOf(n), r = Rocks.nextOf(n); if (r && !(x && x.from < r.from)) return `${r.from - n} more to a hidden rock`; return x ? `${x.from - n} more to ${x.name.toLowerCase()}` : "The stars go on for ever"; };
 

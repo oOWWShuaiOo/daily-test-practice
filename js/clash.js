@@ -117,7 +117,7 @@ window.Clash = (function () {
     /* against the computer, stopping just ends it. Against a friend, your rock rolls on at the speed it has */
     clashout() {
       const b = document.querySelector('[data-act="clashout"]'); if (!sure) { sure = setTimeout(() => { sure = 0; if (b.isConnected) b.textContent = "Stop here"; }, 4000); b.textContent = "Press again to stop"; return; } clearTimeout(sure); sure = 0; const r = Runner.run; if (!r) return; if (r.opt.fall) return Fall.quit();
-      if (r.opt.race) { const R = Race.room(); if (R) R.show = 1; return hand(Runner.part()); } Duel.drop(r.opt.duel); Runner.run = null; Runner.keep(); Runner.go("challenge");
+      if (r.opt.race) { const R = Race.room(); if (R) R.show = 1; return hand(Runner.part()); } Duel.drop(r.opt.duel); Runner.run = null; Runner.keep(); Duel.act.playwith("clash");
     }
   };
   /* the choices on the challenge page, once this game is picked */

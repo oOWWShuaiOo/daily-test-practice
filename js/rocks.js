@@ -69,7 +69,7 @@ window.Rocks = (function () {
   ];
   const get = id => LIST.find(r => r.id === id) || LIST[0], at = n => LIST.find(r => r.from && r.from === n), nextOf = n => LIST.find(r => r.from > n);
   /* the one Pebble is now. Anything not found yet falls back to the plain stone */
-  const now = () => { const r = get(Store.get("prefs").rock); return r.from <= Tower.count() ? r : LIST[0]; };
+  const now = () => { const r = get(Store.look("prefs").rock); return r.from <= Tower.count() ? r : LIST[0]; };
   const pick = id => { const p = Store.get("prefs"); p.rock = id; Store.set("prefs", p); };
   /* a flat stone of the tower with something in it */
   const inTower = (r, x, y, w, h) => `<path d="${soft([[x - w, y], [x - w * .72, y - h], [x + w * .72, y - h], [x + w, y], [x + w * .66, y + h * .8], [x - w * .66, y + h * .8]], 4)}" fill="${r.high}"/><path d="${soft([[x - w, y], [x + w, y], [x + w * .66, y + h * .8], [x - w * .66, y + h * .8]], 4)}" fill="${r.low}"/><path d="M${x - w * .66} ${y - h * .9}L${x - w * .36} ${y}M${x + w * .66} ${y - h * .9}L${x + w * .36} ${y}M${x - w * .36} ${y}L${x} ${y - h * .9} ${x + w * .36} ${y}" fill="none" stroke="#fff" stroke-width="1.600" opacity=".6"/>${spark(x + w * .7, y - h * .7, h * .62)}`;

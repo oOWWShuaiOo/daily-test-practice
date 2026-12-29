@@ -38,7 +38,7 @@ window.Kinds = (function () {
   const DRAW = {
     mc(q, a, show) {
       const short = !q.figs && q.opts.every(o => String(o).length <= 14);
-      return `<div class="opts ${q.figs ? (q.nine ? "nine" : "figs") : short && !q.side ? "short" : ""}">${q.opts.map((o, i) => `<button data-act="pick" data-v="${i}" ${show.open ? "" : "disabled"} aria-pressed="${a.v === i}" class="${cls(q, a, i, show)}"><kbd>${i + 1}</kbd>${q.figs ? fig(o) : `<span>${esc(o)}</span>`}${tag(q, a, i, show)}</button>`).join("")}</div>`;
+      return `<div class="opts ${q.figs ? (q.nine ? "nine" : "figs") : short && !q.side ? `short ${q.opts.length === 5 && q.opts.some(o => String(o).length > 6) ? "long" : ""}` : ""}">${q.opts.map((o, i) => `<button data-act="pick" data-v="${i}" ${show.open ? "" : "disabled"} aria-pressed="${a.v === i}" class="${cls(q, a, i, show)}"><kbd>${i + 1}</kbd>${q.figs ? fig(o) : `<span>${esc(o)}</span>`}${tag(q, a, i, show)}</button>`).join("")}</div>`;
     },
     tfc: (q, a, show) => `<div class="opts three">${["T", "F", "C"].map((k, i) => `<button data-act="pick" data-v="${k}" ${show.open ? "" : "disabled"} aria-pressed="${a.v === k}" class="${cls(q, a, k, show)}"><kbd>${i + 1}</kbd><span>${TFC[k]}</span>${tag(q, a, k, show)}</button>`).join("")}</div>`,
     multi(q, a, show) {

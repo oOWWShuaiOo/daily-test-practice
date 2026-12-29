@@ -154,7 +154,7 @@ window.Wear = (function () {
 
   /* ---------- the look you chose, or nothing if Pebble dresses for the place it has got to ---------- */
   const has = id => { const p = Sky.PLACES.find(x => x.id === id); return !!p && p.from <= Tower.count(); };
-  function mine() { const p = Store.get("prefs").look; if (!p) return null; const l = tidy(p); return { hat: has(l.hat) ? l.hat : "", coat: has(l.coat) ? l.coat : "", more: l.more.filter(has) }; }
+  function mine() { const p = Store.look("prefs").look; if (!p) return null; const l = tidy(p); return { hat: has(l.hat) ? l.hat : "", coat: has(l.coat) ? l.coat : "", more: l.more.filter(has) }; }
   const now = () => mine() || all(Sky.placeOf(Tower.count()).id);
   function choose(l) { const p = Store.get("prefs"); if (l) p.look = tidy(l); else delete p.look; Store.set("prefs", p); }
 

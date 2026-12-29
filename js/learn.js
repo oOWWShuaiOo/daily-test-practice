@@ -35,8 +35,7 @@ window.Learn = (function () {
   }
 
   /* ---------- lists ---------- */
-  const TABS = [["learn", "Lessons"], ["examples", "Example answers"], ["formulas", "Formulas"]];
-  const tabs = on => `<nav class="subnav" aria-label="Learn">${TABS.map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
+  const steps = at => Pages.steps([["learn", "Lessons"], ["formulas", "Formulas"]], at, "Learn"), many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const card = (h, x, sub, d) => `<li><a href="#${h}"><span class="badge k-${x.k}">${icon(x.ic || "quote")}</span><span><b>${esc(x.t)}</b><small>${esc(sub)}</small></span>${d ? `<span class="tickb">${icon("check")}<span class="sr">Done</span></span>` : ""}</a></li>`;
   /* what to read next: the lesson for the weakest type, or the first one not done */
   function next() {
@@ -46,17 +45,17 @@ window.Learn = (function () {
   }
   function Lessons() {
     const d = done(), n = LESSONS.filter(l => d[l.id]).length, up = next(), groups = [...new Set(LESSONS.map(l => l.group))];
-    return `${Pebble.band("learn", "Learn", "Short lessons, about four minutes each. Every one has a worked example, the usual traps, and practice to try straight after.", "happy", "cap")}${tabs("learn")}
+    return `${Pages.crumbs([["Learn"]])}${Pebble.band("learn", "Learn", "Short lessons, about four minutes each. Every one has a worked example, the usual traps, and practice to try straight after.", "happy", "cap")}${steps("learn")}
     <section class="card upnext">${Pebble.draw(up ? "happy" : "open", { prop: "cap" })}<div><p class="mode">${n ? `${n} of ${LESSONS.length} lessons done` : "Start here"}</p>${up ? `<h2>${esc(up.l.t)}</h2><p>${esc(up.why)}</p><p class="row"><a class="btn go" href="#l-${up.l.id}">Start the lesson</a></p>` : `<h2>You've done them all</h2><p>Come back to any of them before a test.</p>`}${n ? `<i class="meter"><b style="width:${n / LESSONS.length * 100}%"></b></i>` : ""}</div></section>
-    ${groups.map(g => `<section class="lot-l"><h2>${esc(g)}</h2><ul class="lessons">${LESSONS.filter(l => l.group === g).map(l => card("l-" + l.id, l, l.sum, d[l.id])).join("")}</ul></section>`).join("")}`;
+    <div class="accs">${groups.map((g, i) => { const l = LESSONS.filter(x => x.group === g), k = l.filter(x => d[x.id]).length; return Pages.group("l-" + i, esc(g), k ? `${k} of ${l.length} done` : many(l.length, "lesson"), `<ul class="lessons">${l.map(x => card("l-" + x.id, x, x.sum, d[x.id])).join("")}</ul>`, !i); }).join("")}</div>`;
   }
   function Examples() {
     const kinds = [...new Set(EXAMPLES.map(x => x.kind))], d = done();
-    return `${Pebble.band("learn", "Learn", "A weak answer and a strong one, side by side, with notes on what makes the difference. The people, firms and figures are made up, so borrow the shape and use your own stories.", "happy", "cap")}${tabs("examples")}
-    ${kinds.map(k => `<section class="lot-l"><h2>${esc(k)}</h2><ul class="lessons">${EXAMPLES.filter(x => x.kind === k).map(x => card("x-" + x.id, x, x.len, d["x-" + x.id])).join("")}</ul></section>`).join("")}`;
+    return `${Pages.crumbs([["Example answers"]])}${Pebble.band("learn", "Example answers", "A weak answer and a strong one, side by side, with notes on what makes the difference. The people, firms and figures are made up, so borrow the shape and use your own stories.", "happy", "cap")}
+    <div class="accs">${kinds.map((k, i) => { const l = EXAMPLES.filter(x => x.kind === k); return Pages.group("x-" + i, esc(k), many(l.length, "answer"), `<ul class="lessons">${l.map(x => card("x-" + x.id, x, x.len, d["x-" + x.id])).join("")}</ul>`, !i); }).join("")}</div>`;
   }
-  const Formulas = () => `${Pebble.band("learn", "Learn", "The formulas that come up most, when to use each one, and a small example to check it against.", "happy", "cap")}${tabs("formulas")}
-    ${FORMULAS.map(([t, k, l]) => `<section class="card forms k-${k}"><h2 class="withic">${icon(k)}${esc(t)}</h2><dl>${l.map(([n, f, w, e]) => `<div><dt>${esc(n)}</dt><dd class="f">${esc(f)}</dd><dd>${esc(w)}</dd><dd class="e">${esc(e)}</dd></div>`).join("")}</dl></section>`).join("")}`;
+  const Formulas = () => `${Pages.crumbs([["Learn", "learn"], ["Formulas"]])}${Pebble.band("learn", "Learn", "The formulas that come up most, when to use each one, and a small example to check it against.", "happy", "cap")}${steps("formulas")}
+    <div class="accs">${FORMULAS.map(([t, k, l], i) => Pages.group("m-" + i, esc(t), many(l.length, "formula"), `<section class="card forms k-${k}"><dl>${l.map(([n, f, w, e]) => `<div><dt>${esc(n)}</dt><dd class="f">${esc(f)}</dd><dd>${esc(w)}</dd><dd class="e">${esc(e)}</dd></div>`).join("")}</dl></section>`, !i)).join("")}</div>`;
 
   /* ---------- one lesson ---------- */
   const crumbs = l => Pages.crumbs(l), after = (l, id) => l[(l.findIndex(x => x.id === id) + 1) % l.length];
@@ -77,7 +76,7 @@ window.Learn = (function () {
   const side = (kind, [text, notes]) => `<section class="ans ${kind}"><h2>${icon(kind === "weak" ? "cross" : "check")}${kind === "weak" ? "Weaker" : "Stronger"}</h2>${marked(text)}<ol class="notes">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ol></section>`;
   function Example(id) {
     const x = example(id); if (!x) return Pages.Missing(); const nx = after(EXAMPLES, id), d = done()["x-" + id], from = LESSONS.filter(l => (l.see || []).includes(id));
-    return `${crumbs([["Learn", "learn"], ["Example answers", "examples"], [x.t]])}${Pages.flat("k-" + x.k, icon("quote"), esc(x.t), `${esc(x.len[0].toUpperCase() + x.len.slice(1))}. ${esc(x.note || "The person and the numbers are made up. Borrow the shape, not the story.")}`)}
+    return `${crumbs([["Example answers", "examples"], [x.t]])}${Pages.flat("k-" + x.k, icon("quote"), esc(x.t), `${esc(x.len[0].toUpperCase() + x.len.slice(1))}. ${esc(x.note || "The person and the numbers are made up. Borrow the shape, not the story.")}`)}
     <div class="vs">${side("weak", x.weak)}${side("strong", x.strong)}</div>
     ${from.length ? `<section class="lot-l"><h2>The lesson behind it</h2><ul class="lessons">${from.map(l => card("l-" + l.id, l, l.sum, done()[l.id])).join("")}</ul></section>` : ""}
     <p class="row starts">${button(x.go, "go")}<button class="${d ? "did" : ""}" data-act="learnt" data-v="x-${id}" aria-pressed="${!!d}">${icon("check")}${d ? "Read" : "Mark as read"}</button>${Stories.from(id)}<a class="btn" href="#x-${nx.id}">Next: ${esc(nx.t)}</a></p>${d ? Prep.onward() : ""}`;

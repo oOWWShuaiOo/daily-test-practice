@@ -2,7 +2,9 @@
 window.UI = (function () {
   "use strict";
   const esc = s => String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const paras = s => String(s).split("\n").map(x => `<p>${esc(x)}</p>`).join("");
+  /* text with small raised powers: (2/6)^2 is easier to read as (2/6)² */
+  const powers = s => esc(s).replace(/([\w)])\^(\d+|[nN]\b)/g, "$1<sup>$2</sup>");
+  const paras = s => String(s).split("\n").map(x => `<p>${powers(x)}</p>`).join("");
   const clockText = s => { s = Math.max(0, Math.ceil(s - 0.05)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : `${m}:${String(s % 60).padStart(2, "0")}`; };
   const spell = s => { s = Math.round(s); if (s < 60) return `${s} second${s === 1 ? "" : "s"}`; const m = Math.round(s / 60); return `${m} minute${m === 1 ? "" : "s"}`; };
 
@@ -73,7 +75,7 @@ window.UI = (function () {
     const W = svg.clientWidth || 600, H = 220, L = 34, B = 28, T = 22, max = Math.max(o.max || 0, ...pts.map(p => p[1])) * 1.05 || 1, ticks = o.ticks || [0, Math.round(max / 2)];
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
     const x = i => (pts.length < 2 ? L + 30 : L + 14 + i * (W - L - 40) / (pts.length - 1)), y = v => H - B - v / max * (H - B - T), every = Math.ceil(pts.length / Math.max(2, Math.floor(W / 80)));
-    svg.innerHTML = ticks.map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="ax"/><text x="0" y="${y(v) + 4}">${v}</text>`).join("") + (o.goal ? `<line x1="${L}" x2="${W}" y1="${y(o.goal)}" y2="${y(o.goal)}" class="goal"/><text x="0" y="${y(o.goal) + 4}" class="v">${o.goal}</text>` : "") +
+    svg.innerHTML = ticks.filter(v => !o.goal || Math.abs(y(v) - y(o.goal)) > 20).map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="ax"/><text x="0" y="${y(v) + 4}">${v}</text>`).join("") + (o.goal ? `<line x1="${L}" x2="${W}" y1="${y(o.goal)}" y2="${y(o.goal)}" class="goal"/><text x="0" y="${y(o.goal) + 4}" class="v">${o.goal}</text>` : "") +
       (pts.length > 1 ? `<path class="area" d="M${x(0)} ${H - B}L${pts.map((p, i) => `${x(i)} ${y(p[1])}`).join("L")}L${x(pts.length - 1)} ${H - B}z"/>` : "") + (pts.length ? `<polyline points="${pts.map((p, i) => `${x(i)},${y(p[1])}`).join(" ")}"/>` + pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p[1])}" r="5"><title>${esc(p[2] || p[0] + ": " + p[1])}</title></circle>${i === pts.length - 1 || pts.length <= 8 ? `<text x="${x(i)}" y="${y(p[1]) - 11}" text-anchor="middle" class="v">${p[1]}</text>` : ""}${i % every === 0 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(p[0])}</text>` : ""}`).join("") : `<text x="${L + 10}" y="${y(max / 4)}">${esc(o.empty || "Nothing yet")}</text>`);
   }
   const $ = id => document.getElementById(id);

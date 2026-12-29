@@ -4,7 +4,7 @@ window.Study = (function () {
   "use strict";
   const { dayOf, fromIso, addDays, today } = UI;
   const GAPS = [1, 3, 7, 16], SLOTS = 80, BIG = 14000;
-  const runs = () => Store.get("attempts").list || [];
+  const runs = () => Store.look("attempts").list || [];
 
   /* ---------- streak: a day counts once anything is finished. Sundays off don't break it. ---------- */
   function daysOn() {

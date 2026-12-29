@@ -94,7 +94,9 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/marks.js` | How each kind of interview answer is marked, and two tries side by side |
 | `js/hire.js`, `js/hire-bank.js`, `js/ears.js` | The video interview, and turning speech into words |
 | `js/store.js`, `js/study.js` | Saving, streaks and the review list |
-| `js/pages.js`, `js/app.js`, `js/side.js`, `js/ui.js`, `js/keys.js` | Pages, menus, and the buttons for moving along code and numbers |
+| `js/pages.js`, `js/app.js`, `js/ui.js`, `js/keys.js` | Pages, and the buttons for moving along code and numbers |
+| `js/side.js`, `js/move.js` | The menu with its five places and their tabs, and how pages change and lists open |
+| `js/friends.js` | The row on Home with the games to play with friends |
 | `js/pebble.js`, `js/wear.js`, `js/rocks.js`, `js/dress.js` | Pebble, the things it can wear, the rocks it can turn into, and the page where you pick |
 | `js/tower.js`, `js/sky.js`, `js/art.js` | The tower of stones, the places it climbs through, and the drawings in them |
 | `pyodide/`, `sqljs/` | Python and SQLite, running inside the browser |

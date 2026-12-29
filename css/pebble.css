@@ -129,7 +129,14 @@
 .kind > .top h2 { font-size: 23px; font-weight: 900; }
 .kind > .top { gap: 2px 14px; justify-content: flex-start; align-items: baseline; }
 #found, #pfound { display: grid; gap: 32px; }
-.tcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+/* cards in rows of two or three. A last row that isn't full stretches to the edge, so no card is left on its own */
+.tcards, .lessons { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@container main (min-width: 574px) and (max-width: 867.9px) { .tcards, .lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); } :is(.tcards, .lessons) > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@container main (min-width: 868px) {
+  .tcards, .lessons { grid-template-columns: repeat(6, minmax(0, 1fr)); } :is(.tcards, .lessons) > * { grid-column: span 2; }
+  :is(.tcards, .lessons) > :nth-child(3n + 1):nth-last-child(2), :is(.tcards, .lessons) > :nth-child(3n + 1):nth-last-child(2) + *, :is(.tcards, .lessons) > :nth-child(3n + 1):nth-last-child(4), :is(.tcards, .lessons) > :nth-child(3n + 1):nth-last-child(4) ~ * { grid-column: span 3; }
+  :is(.tcards, .lessons) > :only-child { grid-column: 1 / -1; }
+}
 .tcard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; align-content: space-between; align-items: center; height: 100%; padding: 16px 15px 14px; background: var(--card); border: 2px solid var(--rim); border-radius: var(--r); box-shadow: 0 4px 0 var(--under); color: var(--text); text-decoration: none; transition: transform var(--fast), box-shadow var(--fast), border-color var(--fast); }
 .tcard:hover { color: var(--text); border-color: var(--k); box-shadow: 0 6px 0 var(--ke); transform: translateY(-2px); }
 .tcard:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ke); }
@@ -142,6 +149,8 @@
 .bits { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding-top: 11px; border-top: 2px solid var(--sunk); font-size: 13.5px; font-weight: 700; color: var(--soft); }
 .bits span { display: inline-flex; align-items: center; gap: 5px; }
 .bits .ic { width: 16px; height: 16px; color: light-dark(color-mix(in srgb, var(--ke) 80%, #000), var(--k)); }
+/* narrow tiles: one small picture less, so your best score stays on the same line */
+@container main (max-width: 330px) { .bits:has(em) span + span .ic { display: none; } } @container main (min-width: 574px) and (max-width: 625px) { .bits:has(em) { gap: 4px 8px; } .bits:has(em) span + span .ic { display: none; } }
 .bits em { margin-left: auto; font-style: normal; font-weight: 800; color: var(--ok); background: var(--ok-bg); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
 
 /* ---------- today's path ---------- */
@@ -233,7 +242,6 @@
 @container main (max-width: 532px) { .withpeb { grid-template-columns: minmax(0, 1fr); } .withpeb > .peb { width: 116px; order: -1; justify-self: center; margin: 0; } .withpeb > div { justify-items: stretch; } .withpeb .row > * { flex: 1 1 auto; } }
 
 /* ---------- Learn ---------- */
-.lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 .lessons a { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: center; height: 100%; padding: 14px 16px; border: 2px solid var(--rim); border-radius: var(--r); box-shadow: 0 4px 0 var(--under); background: var(--card); color: var(--text); text-decoration: none; transition: transform var(--fast), box-shadow var(--fast), background var(--fast); }
 .lessons a:hover { background: var(--sunk); }
 .lessons a:active { transform: translateY(4px); box-shadow: none; }
@@ -434,13 +442,17 @@ button.banner b { font-weight: 800; }
 .howmany .chips .chip { min-width: 56px; justify-content: center; }
 .own-n { display: inline-flex; align-items: center; gap: 8px; color: var(--soft); font-weight: 700; margin-left: 6px; }
 .own-n input { width: 68px; text-align: center; font-weight: 800; }
+.bigpicks.two-up li, .bigpicks.two-up button { height: 100%; }
 .bigpicks.two-up { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 /* what to practise on the left, how many on the right, and the start button always in view */
 .chooser { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
 .gobar { grid-column: 1 / -1; position: sticky; bottom: 14px; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding: 14px 16px 16px 22px; border-color: var(--edge, var(--line)); }
+.card.gobar.gobar { box-shadow: 0 4px 0 var(--under), 0 22px 0 var(--bg); }
 .gobar p { flex: 1 1 200px; font-weight: 800; }
 .under { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 20px; align-items: start; }
-@container main (max-width: 860px) { .chooser { grid-template-columns: minmax(0, 1fr); } }
+/* everything is picked and the list of parts is shut: the choices sit side by side instead */
+.chooser.brief { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chooser.brief > .howmany { display: contents; } .chooser.brief > .howmany > .card, .chooser.brief > .card:first-child { grid-column: 1 / -1; }
+@container main (max-width: 860px) { .chooser, .chooser.brief { grid-template-columns: minmax(0, 1fr); } }
 [data-menu=bar] .gobar { bottom: calc(76px + env(safe-area-inset-bottom)); }
 .howmany h2:not(:first-child) { margin-top: 8px; }
 /* on Home, side by side unless there's room for four across, so all of them show at once */
@@ -448,9 +460,14 @@ button.banner b { font-weight: 800; }
   .tiles.hub .card { grid-template-columns: 54px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 2px 14px; padding: 15px 16px 17px; }
   .tiles.hub .badge { grid-row: 1 / 4; margin: 0; }
 }
-@container main (max-width: 520px) { .tiles.hub { grid-template-columns: 1fr; gap: 13px; } }
+@container main (max-width: 520px) {
+  .tiles.hub { gap: 14px 11px; }
+  .tiles.hub .card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 1px; padding: 13px 14px 15px; }
+  .tiles.hub .badge { grid-row: auto; margin-bottom: 7px; }
+  .tiles.hub small { margin-top: 1px; line-height: 1.35; }
+}
 .side .ofday, .bar .ofday { margin-left: auto; font-size: 13px; font-weight: 800; padding: 2px 9px; border-radius: 99px; background: rgb(255 255 255 / .16); color: #fff; }
-.ofday.full { background: #bfe3a0; color: #223d0a; display: inline-grid; place-items: center; }
+.subnav .ofday.full, .ofday.full { background: #bfe3a0; color: #223d0a; display: inline-grid; place-items: center; }
 .ofday .ic { width: 15px; height: 15px; stroke-width: 3.4; }
 @media (max-width: 560px) { .own-n { margin-left: 0; } .gobar { padding: 11px 12px 13px 15px; } .gobar p { font-size: 14.5px; line-height: 1.35; flex-basis: 130px; } .gobar kbd, .gobar .go span { display: none; } .gobar .go { padding-inline: 26px; } }
 
