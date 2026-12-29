@@ -10,7 +10,8 @@ window.Side = (function () {
   const RESULTS = [["results", "Overview"], ["attempts", "Attempts"], ["weak", "Topics"], ["days", "Past days"], ["answers", "Interviews"]];
   /* [page, its name here, its short name in the rail and the bottom bar, 1 = not in the bottom bar] */
   const LOTS = [["", [["home", "Home", "Home"], ["daily", "Daily practice", "Daily"], ["tower", "Your tower", "Tower", 1], ["dress", "Dress up Pebble", "Dress up", 1]]],
-    ["Practise", [["practice", "Practice by topic", "Topics"], ["tests", "Tests", "Tests"], ["firms", "Tests by firm", "Firms", 1], ["video", "Video interview", "Video", 1], ["review", "Review mistakes", "Review", 1], ["challenge", "Challenge a friend", "Friends", 1]]],
+    ["Practise", [["practice", "Practice by topic", "Topics"], ["tests", "Tests", "Tests"], ["firms", "Tests by firm", "Firms", 1], ["video", "Video interview", "Video", 1], ["review", "Review mistakes", "Review", 1]]],
+    ["With friends", [["challenge", "Challenge a friend", "Friends", 1], ["board", "Leaderboard", "Board", 1]]],
     ["Get ready", [["stories", "Your stories", "Stories", 1], ["learn", "Learn", "Learn"], ["prep", "Test planner", "Planner", 1], ["results", "Results", "Results"]]]], MAIN = LOTS.flatMap(l => l[1]);
   let kept = { slim: false, open: [] }, auto = "", route = "home", out = false, spots = [];
   try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) kept = { slim: !!x.slim, open: Array.isArray(x.open) ? x.open : [] }; } catch (e) { /* first visit, or a private window */ }
@@ -54,7 +55,7 @@ window.Side = (function () {
   function reveal() { const slim = $("menu").hidden, box = slim ? $("dock") : $("menu").querySelector(".mlist"), a = box && box.querySelector("[aria-current]"); more(); if (!a || !box.clientHeight) return; const r = a.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top + 8 || r.bottom > b.bottom - 8) box.scrollTop += r.top - b.top - b.height / 3; }
   function mark(to, moved) {
     const t = /^t-/.test(to) ? Runner.testOf(to.slice(2)) : null, v = /^v(-|ideo)/.test(to), here = v ? "video" : /^a-/.test(to) ? "attempts" : to;
-    const up = t || /^k-/.test(to) ? "tests" : /^p-|^mat$/.test(to) ? "practice" : /^firm/.test(to) ? "firms" : RESULTS.some(r => r[0] === here) ? "results" : Learn.mine(to) ? "learn" : Stories.mine(to) ? "stories" : /^prep/.test(to) ? "prep" : here, g = up; route = to;
+    const up = t || /^k-/.test(to) ? "tests" : /^p-|^mat$/.test(to) ? "practice" : /^firm/.test(to) ? "firms" : RESULTS.some(r => r[0] === here) ? "results" : Learn.mine(to) ? "learn" : Stories.mine(to) ? "stories" : /^prep/.test(to) ? "prep" : Board.mine(to) ? "board" : /^[dr]-/.test(to) ? "challenge" : here, g = up; route = to;
     if (moved) { auto = g === "results" && !kept.open.includes(g) ? g : ""; folds(); }      /* only Results opens by itself: the other pages show their own list */
     $("menu").querySelectorAll("#tree a").forEach(a => { const h = a.hash.slice(1), sub = !!a.closest("li"); (h === here || (here === "mat" && h === "p-mat")) && (sub || h !== "results") ? a.setAttribute("aria-current", "page") : (sub ? t && h === "k-" + t.track : h === up) ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); });
     $("dock").querySelectorAll("a").forEach(a => { a.hash.slice(1) === up ? a.setAttribute("aria-current", h1(to) === up ? "page" : "true") : a.removeAttribute("aria-current"); });

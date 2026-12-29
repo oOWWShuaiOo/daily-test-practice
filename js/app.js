@@ -9,7 +9,7 @@
   const read = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { /* a broken link: use it as it is */ } return OLD[h] !== undefined ? OLD[h] : h; };
   function page() {
     if (route === "session") return R.Session();
-    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "practice") return Practice.All(); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "mat") return Mat.Page(); if (route === "tower") return Tower.Page(); if (route === "dress") return Dress.Page(); if (route === "challenge") return Duel.All(); if (/^d-/.test(route)) return Duel.One(route.slice(2)); if (/^r-/.test(route)) return Race.Page(route.slice(2)); if (route === "sources") return P.Sources(); if (RESULTS.includes(route)) return P.Results(route);
+    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "practice") return Practice.All(); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "mat") return Mat.Page(); if (route === "tower") return Tower.Page(); if (route === "dress") return Dress.Page(); if (route === "challenge") return Duel.All(); if (/^d-/.test(route)) return Duel.One(route.slice(2)); if (/^r-/.test(route)) return Race.Page(route.slice(2)); if (Board.mine(route)) return Board.Page(route); if (route === "sources") return P.Sources(); if (RESULTS.includes(route)) return P.Results(route);
     if (route === "tests" || /^k-/.test(route)) return P.Tests(); if (route === "firms") return P.FirmList(); if (/^firm-/.test(route)) return P.Firm(route.slice(5));
     if (Learn.mine(route)) return Learn.Page(route); if (Stories.mine(route)) return Stories.Page(route); if (/^prep(-|$)/.test(route)) return Prep.Page(route); if (route === "review") return P.Review(); if (route === "video") return H.Page(); if (/^v-\d+$/.test(route)) return H.Result(+route.slice(2));
     if (route.startsWith("t-")) return P.Test(route.slice(2)); if (route.startsWith("a-")) return P.Attempt(route.slice(2));
@@ -28,7 +28,7 @@
   function menu(moved) {
     if (route === "session") return; const st = Study.streak(); Side.mark(route, moved);
     $("streak").hidden = !st.now; $("streakn").innerHTML = `${st.now}<span> day${st.now === 1 ? "" : "s"}</span>`; $("streak").classList.toggle("on", st.today);
-    const n = Tower.count(); Tower.calm(); $("tall").hidden = !n; $("talln").textContent = n;
+    const n = Tower.count(); Tower.calm(); $("tall").hidden = !n; $("talln").textContent = n; Board.sync();
   }
   function open(to) {
     if (route === "session" && to !== "session") R.park(); if (route === "video" && to !== "video") H.leave(); if (OLD[to] !== undefined) to = OLD[to];
@@ -37,7 +37,7 @@
     if (to.startsWith("k-")) Object.assign(P.seen, { track: to.slice(2), find: "" }); if (P.seen.track && !TRACKS.some(t => t.id === P.seen.track)) P.seen.track = "";
     if (to.startsWith("a-") && to !== route) P.setOnly(""); if (/^r-/.test(route) && to !== route && to !== "session") Race.leave();
     if (/^c-/.test(to)) { const k = Duel.take(to.slice(2)); to = k ? "d-" + k : "d-none"; history.replaceState(null, "", "#" + to); }
-    if (Stories.mine(route) && to !== route) Stories.left(); route = to; show(1);
+    if (Stories.mine(route) && to !== route) Stories.left(); if (Board.mine(route) && !Board.mine(to)) Board.left(); route = to; show(1);
   }
   R.show = show; H.show = top => { if (route === "video" || /^v-/.test(route)) show(top); };
   /* a mark came back: redraw only if it's on screen and he isn't recording or typing */
@@ -49,7 +49,7 @@
   addEventListener("hashchange", () => { const to = read(); if (to !== route) open(to); });
   addEventListener("popstate", () => { const to = read(); if (to !== route) open(to); });
 
-  Mat.show = show; Duel.show = show; Race.show = show;
+  Mat.show = show; Duel.show = show; Race.show = show; Board.show = show;
   /* the bank has arrived: put it in the menu, and draw this page again if it shows any of it */
   Mat.ready = () => { const at = document.activeElement, busy = at && at.id === "jump"; if (!busy) { Side.draw(); if (route !== "session") Side.mark(route, 1); } if (route === "session") Mat.fill(main); else if (/^(home|practice|p-|mat|firm-|a-|sources)/.test(route) && !(at && main.contains(at) && /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName))) show(); };
   main.addEventListener("toggle", e => { if (e.target.open) Mat.fill(e.target); }, true);
@@ -71,20 +71,20 @@
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
-    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Stories.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act] || Clash.act[b.dataset.act] || Fall.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
+    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Stories.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act] || Board.act[b.dataset.act] || Clash.act[b.dataset.act] || Fall.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
     const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); const to = a.hash.slice(1); if (location.hash !== a.hash) history.pushState(null, "", a.hash); open(OLD[to] !== undefined ? OLD[to] : to); return; }
     const td = e.target.closest("td[data-ref]"); if (td && route === "session") R.cellClick(td, e.shiftKey);
     if (e.target === $("help") || e.target.id === "peek") e.target.close();
   });
   document.addEventListener("input", e => {
     const t = e.target; if (route === "session" && R.input(t)) return; if ((route === "video" || /^v-/.test(route)) && H.input(t)) return;
-    if (Prep.input(t) || Stories.input(t) || Practice.input(t) || Mat.input(t) || (Duel.input(t) && (Race.input(t), 1))) return;
+    if (Prep.input(t) || Stories.input(t) || Practice.input(t) || Mat.input(t) || (Duel.input(t) && (Race.input(t), Board.input(t), 1))) return;
     if (t.id === "find") { P.seen.find = t.value; $("found").innerHTML = P.found(); }
     if (t.id === "which") { P.seen.chart = t.value; show(); }
   });
 
   /* ---------- keys ---------- */
-  const KEYS = { h: "home", d: "daily", p: "practice", n: "prep", l: "learn", t: "tests", f: "firms", v: "video", w: "review", r: "results", s: "tower", c: "challenge" };
+  const KEYS = { h: "home", d: "daily", p: "practice", n: "prep", l: "learn", t: "tests", f: "firms", v: "video", w: "review", r: "results", s: "tower", c: "challenge", b: "board" };
   document.addEventListener("keydown", e => {
     const t = e.target, typing = /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && !/checkbox|radio|range/.test(t.type)), k = e.key;
     if ($("help").open) { if (k === "?") { e.preventDefault(); $("help").close(); } return; }

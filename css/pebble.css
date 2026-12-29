@@ -9,6 +9,7 @@
 .k-consulting, [href="#k-consulting"], [href="#practice"], [href="#p-mix"], .i-check, .i-check a { --k: #a1d073; --ke: #6f9f3f; --ki: #223d0a; }
 .k-drills, [href="#k-drills"], [href="#results"], [href="#learn"], .i-star, .i-star a, .i-bolt, .i-bolt a { --k: #f5d568; --ke: #cba632; --ki: #493800; }
 .k-games, [href="#k-games"], [href="#challenge"], [href="#prep"], .i-bank, .i-bank a { --k: #f39d87; --ke: #cb6b52; --ki: #521a0c; }
+[href="#board"] { --k: #f0bb6a; --ke: #c08a37; --ki: #472b00; }
 [href="#tower"] { --k: #b9c5d0; --ke: #8c9bab; --ki: #2b3a47; }
 .i-flame, .i-flame a { --k: #f6b352; --ke: #cd8522; --ki: #482b00; }
 
