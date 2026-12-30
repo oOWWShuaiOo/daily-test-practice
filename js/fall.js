@@ -143,7 +143,7 @@ window.Fall = (function () {
       if (ph.k === "play" && !out) { if (!P.shown || g.fresh) { g.fresh = 0; P.shown = 1; P.qspent = 0; st.my.q = t; const a = P.ans[P.i]; if (a && a.over) return Runner.step(); return Runner.show(1); } const a = P.ans[P.i]; if (a && a.over && now >= (a.hold || 0)) { st.my.q = t; return Runner.step(); } }
       else if (ph.k !== "wait") { if (P.shown) { P.shown = 0; Runner.show(); } if (out && (ph.u > (calm ? 1.5 : SWALLOW) || out === 1)) return hand(g, P); if (g.shownOut !== gone(g)) { g.shownOut = gone(g); Runner.show(); } }
     } else if (g.shownOut !== gone(g) + ph.k + ph.r) { g.shownOut = gone(g) + ph.k + ph.r; const e = $("fallwatch"); if (e) e.innerHTML = Watching(g); }
-    if (pic) { pic.big(!calm && !g.shut && (ph.k === "gap" || (ph.k === "end" && !g.seen))); if (ph.k === "end" && (calm ? ph.u > 2.5 : ph.u > 13) && over(g) && !r && !g.seen) finish(); }
+    if (pic) { pic.big(!calm && !g.shut && (ph.k === "gap" || (ph.k === "end" && !g.seen))); if (ph.k === "end" && (calm ? ph.u > 2.5 : ph.u > 15.5) && over(g) && !r && !g.seen) finish(); }
     paintBar(g, t, ph);
   }
   /* the run is over for you: keep the answers, then watch */
@@ -206,6 +206,7 @@ window.Fall = (function () {
   const Rules = () => `<ul class="frules"><li>${icon("check")}<span>Right answers move your rock forward. Wrong ones cost you 5 m.</span></li><li>${icon("p0")}<span>Three right in a row gets you a power-up. Five in a row turns it gold, but one wrong answer and you lose it.</span></li><li>${icon("cross")}<span>When the time is up, the rocks at the back are out.</span></li></ul>`;
   function Session(r, P) {
     const g = find(), d = Duel.get(r.opt.duel) || {}, t = g ? clock(g) : -1, ph = g ? phase(g.T, t) : { k: "wait", r: 0 }, slim = ph.k !== "wait" && Roll.calm() ? `<div class="moves slim">${Clash.TURN}</div>` : "", head = `${Head(r, d)}${slim}<div id="rollspot" class="fallspot"></div>`;
+    if (!g) P.shown = 0;      /* just after a reload the room is still being looked up. The question shows once it is found */
     if (ph.k === "wait" || (ph.k === "play" && !P.shown && !(g && g.st.out[g.me]))) return `${head}<div class="solo"><section class="card mid clashready fallready"><h2>${ph.k === "wait" ? "Get ready for space" : PLACES[ph.r].n}</h2><p class="lead">${PLACES[ph.r].rule}</p>${ph.k === "wait" ? Rules() : ""}${Clash.hushed()}</section></div>`;
     if (ph.k !== "play" || (g && g.st.out[g.me])) return `${head}<div class="solo"><section class="card mid clashready" role="status">${Between(g, ph)}</section></div>`;
     const q = P.qs[P.i], a = Runner.cur(), done = !!a.over, show = { open: !done, reveal: done, focus: fine() }, typed = q.k === "type", keys = typed && !done && !fine(), sum = (q.stat || P.stat) === "trade" ? "sum" : "", right = typed ? Kinds.answer(q) || String(q.val) : "";
@@ -223,11 +224,11 @@ window.Fall = (function () {
   }
 
   /* ---------- once you're out: watch ---------- */
-  const place8 = o => (o > 6 ? 0 : o > 4 ? 1 : o === 4 ? 2 : o === 3 ? 3 : 4), where = o => ["in space", "in the clouds", "on the snowy peaks", "in the forest", "at the village gate"][place8(o)];
+  const place8 = o => (o > 6 ? 0 : o > 4 ? 1 : o === 4 ? 2 : o === 3 ? 3 : 4), where = o => ["in space", "in the clouds", "on the snowy peaks", "in the forest", "at the village gate"][place8(o)], ended = o => (o === 1 ? "Made it through the gate" : o === 2 ? "Crushed by the village gate" : `Out ${where(o)}`);
   const Row = (o, k, n, mine, more) => `<li class="${mine ? "me" : ""} ${o ? "" : "still"}"><i>${o || ""}</i>${Duel.who(k, n)}<span>${more}</span></li>`;
   function Watching(g) {
     const st = g.st, o = st.out[g.me], ph = phase(g.T, clock(g)), l = g.seats.slice().sort((a, b) => (st.out[a.i] || 0) - (st.out[b.i] || 0) || a.i - b.i);
-    return `<h2>${o ? `You're out. You came ${th(o)} of ${N}` : "You've stopped"}</h2><p class="lead">${over(g) ? "That's it." : `${plural(N - gone(g), "rock")} left. ${ph.k === "play" ? `They're ${["in space", "in the clouds", "on the snowy peaks", "in the forest", "in the village"][ph.r]} now.` : ""}`}</p><p class="row">${g.solo ? `<button class="go" data-act="fallend">Skip to the result</button>` : `<a class="btn" href="#challenge">Leave</a>`}</p><ol class="board fallboard">${l.map(s => Row(st.out[s.i], s.i === g.me ? Wear.code() : s.k, s.i === g.me ? "You" : esc(s.n), s.i === g.me, st.out[s.i] ? `Out ${where(st.out[s.i])}` : s.on === false ? "Left" : "Still in")).join("")}</ol>`;
+    return `<h2>${o === 1 ? "You won!" : o ? `You're out. You came ${th(o)} of ${N}` : "You've stopped"}</h2><p class="lead">${over(g) ? (o === 1 ? "You rolled right through the gate." : "That's it.") : `${plural(N - gone(g), "rock")} left. ${ph.k === "play" ? `They're ${["in space", "in the clouds", "on the snowy peaks", "in the forest", "in the village"][ph.r]} now.` : ""}`}</p><p class="row">${g.solo ? `<button class="go" data-act="fallend">Skip to the result</button>` : `<a class="btn" href="#challenge">Leave</a>`}</p><ol class="board fallboard">${l.map(s => Row(st.out[s.i], s.i === g.me ? Wear.code() : s.k, s.i === g.me ? "You" : esc(s.n), s.i === g.me, st.out[s.i] ? ended(st.out[s.i]) : s.on === false ? "Left" : "Still in")).join("")}</ol>`;
   }
   const Watch = (g, crumbs) => `${crumbs}${Roll.calm() ? `<div class="moves slim">${Clash.TURN}</div>` : ""}<div id="rollspot" class="fallspot watch"></div><section class="card mid" id="fallwatch">${Watching(g)}</section>`;
 
@@ -237,10 +238,10 @@ window.Fall = (function () {
   function Result(d, k) {
     const crumbs = Crumbs(), me = d.me, g = G && G.key === k && !run() ? G : null; if (g && !g.seen && !(over(g) && g.shut)) return Watch(g, crumbs); if (!me) return `${crumbs}<section class="card mid">${Pebble.draw("think")}<h1>This game wasn't finished</h1><p>Start a new one and you'll get new questions.</p><p class="row"><a class="btn go" href="#challenge">Start a new one</a></p></section>`;
     const o = me.s ? 9 - me.s : 0, l = [[me, 1]].concat(d.p.map(p => [p, 0])).filter(x => x[0].s).sort((a, b) => b[0].s - a[0].s), top = l[0] && !l[0][1] && l[0][0].s === 8 ? l[0][0] : null, beat = d.p.filter(p => p.s && p.s < me.s).length;
-    const head = o === 1 ? "You won!" : o ? `You came ${th(o)} of ${N}` : "You left before the end", lead = o === 1 ? "You made it from space to the village, and the gate shut behind you." : o ? `You went out ${where(o)}.${top ? ` ${esc(top.n)} won.` : ""}` : top ? `${esc(top.n)} won.` : "";
+    const head = o === 1 ? "You won!" : o ? `You came ${th(o)} of ${N}` : "You left before the end", lead = o === 1 ? "You made it from space to the village, and the gate shut behind you." : o ? `${o === 2 ? "The village gate came down on you, so close to the end." : `You went out ${where(o)}.`}${top ? ` ${esc(top.n)} won.` : ""}` : top ? `${esc(top.n)} won.` : "";
     const again = d.bot ? `<p class="row"><button class="go" data-act="fallagain" data-v="${k}">Play again <kbd>Enter</kbd></button><a class="btn" href="#a-${d.a}">See every answer</a></p>` : Race.next(d);
     return `${crumbs}<section class="card result withpeb" ${o === 1 && Date.now() - d.at < 9e5 ? "data-party" : ""}><div><p class="mode">Avalanche${d.bot ? `, against the computer (${LV[d.bot].w.toLowerCase()})` : ""}</p><h1>${head}</h1><p class="lead">${lead}</p><p>${me.m + me.t ? `${me.m} right, ${me.t} wrong.` : "You didn't answer anything."}${beat && o > 1 ? ` You lasted longer than ${beat === 1 ? "one other rock" : `${beat} other rocks`}.` : ""}</p>${Duel.pills(d)}${again}</div>${Pebble.draw(...(o === 1 ? ["happy", { prop: "crown", up: 1, cls: "hop" }] : ["think", { prop: "glasses" }]))}</section>
-    ${Awards(d.fun)}${l.length > 1 ? `<section class="card"><h2>How far everyone got</h2><ol class="board fallboard">${l.map(([p, mine]) => Row(9 - p.s, mine ? Wear.code() : p.k, mine ? "You" : esc(p.n), mine, p.s === 8 ? "Made it through the gate" : `Out ${where(9 - p.s)}`)).join("")}</ol></section>` : ""}${d.a ? Tower.landed(d.a, Date.now() - d.at < 9e5) : ""}`;
+    ${Awards(d.fun)}${l.length > 1 ? `<section class="card"><h2>How far everyone got</h2><ol class="board fallboard">${l.map(([p, mine]) => Row(9 - p.s, mine ? Wear.code() : p.k, mine ? "You" : esc(p.n), mine, ended(9 - p.s))).join("")}</ol></section>` : ""}${d.a ? Tower.landed(d.a, Date.now() - d.at < 9e5) : ""}`;
   }
 
   /* the page of a game with friends, once you've handed in */
