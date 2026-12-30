@@ -13,8 +13,14 @@ window.Jokes = (function () {
   ];
   const EVERYONE = [["{A} smashed everybody", "Meteors for everybody, thanks to {a}"], ["{A} fried everybody", "Toast for everybody, thanks to {a}"], ["{A} froze everybody", "{A} opened the freezer"], ["{A} slimed everybody", "Slime for everybody, thanks to {a}"], ["{A} smoked everybody", "Bye eyebrows, thanks to {a}"]];
   const BLOCK = ["{A} said no thanks", "Not today! {A} blocked it", "{A} blocked it", "{A} brought an umbrella"];
-  /* going out, in each of the five places */
-  const OUT = [["{Bis} space dust now", "{B} went to look for aliens", "{B} took a wrong turn at the moon"], ["{B} got eaten by a cloud", "{B} got blown into next week", "{Bis} part of the weather now"], ["{Bis} stuck in a snowball now", "{B} should have packed a jacket", "{B} won't thaw until summer"], ["{B} got slurped up by the slime", "{Bis} mostly slime now", "{B} went for a slimy swim"], ["{Bis} a pancake now", "{B} forgot to duck", "{B} needed one more roll"]];
+  /* going out. One list for each way in exits.js, and a short one for the result page */
+  const EXIT = {
+    beam: ["{B} got beamed up by aliens", "{B} left with the aliens"], hole: ["{B} got turned into spaghetti", "{B} got slurped up by a black hole"], moon: ["{Bis} part of the moon now", "{B} got smacked into the moon"],
+    chomp: ["{B} got eaten by a cloud", "{B} made a good snack for a cloud"], ash: ["{Bis} a pile of ash now", "{B} got a bit overcooked"], fell: ["{B} looked down", "{B} forgot you can't stand on a cloud"],
+    snowman: ["{Bis} a snowman now", "{B} came out as a snowman"], penguin: ["A penguin took {b} home", "{Bis} a penguin's pet now"], ball: ["{B} got rolled up in a snowball", "{Bis} mostly snowball now"],
+    plant: ["{B} got eaten by a plant", "{B} fed the plants"], frog: ["A frog had {b} for lunch", "{B} looked tasty to a frog"], jelly: ["{Bis} stuck in jelly now", "{B} went for a slimy swim"], glass: ["{B} didn't see the glass", "Somebody wipe {b} off the screen"],
+    pancake: ["{Bis} a pancake now", "{B} forgot to duck", "{B} needed one more roll"], dice: ["{B} got chopped into blocks", "{B} came apart a bit"], squeeze: ["{Bis} an accordion now", "{B} got folded up"], nail: ["{B} got hammered into the road", "{Bis} part of the road now"]
+  }, SHORT = { beam: "Beamed up by aliens", hole: "Slurped up by a black hole", moon: "Smacked into the moon", chomp: "Eaten by a cloud", ash: "Burnt to a crisp", fell: "Fell through a cloud", snowman: "Turned into a snowman", penguin: "Taken home by a penguin", ball: "Rolled up in a snowball", plant: "Eaten by a plant", frog: "Eaten by a frog", jelly: "Stuck in slime", glass: "Splatted on the glass", pancake: "Flattened by the gate", dice: "Chopped up by the gate", squeeze: "Folded up by the gate", nail: "Hammered into the road by the gate" };
   const POW = [["SMASH!", "BONK!"], ["ZAP!", "BZZT!"], ["BRRR!", "CLUNK!"], ["SPLAT!", "SPLOSH!"], ["POOF!", "WHOOSH!"], ["BOING!", "BONK!"]], SLIP = ["WHOOPS!", "SLIP!"];
   /* what the poor rock says */
   const OUCH = [["Ow!", "Rude!", "My back!", "Who threw that?"], ["My hair!", "I smell toast", "Not cool!", "Bzzt!"], ["S-so c-cold!", "B-b-brr!", "I can't feel my face"], ["Ewww!", "It's in my mouth!", "Is that snot?", "Gross!"], ["My eyebrows!", "Cough, cough!"], ["Hey, that was mine!", "Oops!"], ["Who left that there?", "I meant to do that", "Whoops!"], ["My hair!", "Bad cloud!", "I smell toast"]];
@@ -23,7 +29,7 @@ window.Jokes = (function () {
   const list = l => (l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}` : l[0] || ""), up = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
   /* people are given as names, and "you" is always the word you */
   const fill = (t, a, b) => { const B = [].concat(b || []), n = list(B), many = B.length > 1 || n === "you"; return up(t.replace("{A}", () => up(a || "")).replace("{a}", () => a || "").replace("{Bis}", () => (n === "you" ? "You're" : `${up(n)} ${many ? "are" : "is"}`)).replace("{B}", () => up(n)).replace("{b}", () => n)); };
-  const hit = (e, a, b, all) => fill(pick((all ? EVERYONE : HIT)[e.kind] || HIT[0], e.id || e.t), a, b), block = (k, a) => fill(pick(BLOCK, k), a), out = (r, k, names) => fill(pick(OUT[r], k + "," + r), "", names);
+  const hit = (e, a, b, all) => fill(pick((all ? EVERYONE : HIT)[e.kind] || HIT[0], e.id || e.t), a, b), block = (k, a) => fill(pick(BLOCK, k), a), out = (way, k, name) => fill(pick(EXIT[way] || EXIT.glass, k + "," + way), "", name);
 
   /* ---------- the silly awards. f counts what has happened to each rock: hit[kind][rock], did[rock], blk, slip, and on (who has been getting you) ---------- */
   const N = 8, zero = () => Array(N).fill(0), blank = () => ({ hit: Array.from({ length: 6 }, zero), did: zero(), blk: zero(), slip: zero(), on: zero() });
@@ -67,5 +73,5 @@ window.Jokes = (function () {
   ];
   function deal(list, f) { const got = new Set(), all = list.map(([id, , of, least]) => { const l = of(f), v = Math.max(...l); return v < least ? null : [id, l.map((x, i) => (x === v ? i : -1)).filter(i => i >= 0), v]; }).filter(Boolean), won = []; all.forEach(([id, l, v]) => { const i = l.find(x => !got.has(x)); if (i !== undefined && won.length < 5) { got.add(i); won.push([id, i, v]); } }); all.forEach(([id, l, v]) => { if (won.length < 3 && !won.some(w => w[0] === id)) won.push([id, l[0], v]); }); return won; }
   const medals = f => (f ? deal(MEDALS, f) : []), medal = id => { const p = MEDALS.find(x => x[0] === id); return p ? { n: p[1], say: p[4] } : null; };
-  return { hit, block, out, blank, count, awards, nemesis, prize, drill, medals, medal, times, pow: (k, id) => pick(POW[k] || POW[0], id + "p"), slip: id => pick(SLIP, id), ouch: (k, id) => pick(OUCH[k] || OUCH[0], id + "o"), test: { HIT, EVERYONE, BLOCK, OUT, fill, NEWS, SHOUT } };
+  return { hash, short: way => SHORT[way] || "", hit, block, out, blank, count, awards, nemesis, prize, drill, medals, medal, times, pow: (k, id) => pick(POW[k] || POW[0], id + "p"), slip: id => pick(SLIP, id), ouch: (k, id) => pick(OUCH[k] || OUCH[0], id + "o"), test: { HIT, EVERYONE, BLOCK, EXIT, SHORT, fill, NEWS, SHOUT } };
 })();

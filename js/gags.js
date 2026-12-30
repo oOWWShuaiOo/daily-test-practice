@@ -99,5 +99,5 @@ window.Gags = (function () {
       if (id in PIC) hurt(c, PIC[id], id === "slime" ? 1.9 : 1.1, s, x, id === "pancake" ? y + 6 : y, r); else { if (id === "wall") { for (let j = 0; j < 4; j++) for (let i = -1; i < 5; i++) { c.fillStyle = (i + j) % 3 ? "#c8623f" : "#d9784f"; c.fillRect(i * 40 + (j % 2) * 20 + 2, 34 + j * 30, 36, 26); } } rock(c, s, x, y, r, id === "banana" ? -.5 : id === "bag" ? .35 : 0, 0, {}); if (id === "banana") { c.save(); c.translate(40, 138); banana(c, 20); c.restore(); } if (id === "bag") { c.save(); c.translate(x, y); stars(c, r, -r * 1.35, .4, 4); c.restore(); } if (id === "bully" || id === "nemesis") { c.save(); c.translate(130, 116); c.rotate(-.35); c.fillStyle = "#d62f3a"; c.strokeStyle = "#7c121b"; c.lineWidth = 3; c.beginPath(); box(c, -17, -20, 36, 32, 13); c.fill(); c.stroke(); c.beginPath(); oval(c, -15, 2, 8, 11, -.3); c.fill(); c.stroke(); c.fillStyle = "#fff"; c.fillRect(-11, 13, 24, 9); c.restore(); } }
     });
   }
-  return { LEN, hurt, pow, bubble, glass, slimeFace, pet, portrait, paint, goo, banana };
+  return { LEN, hurt, pow, bubble, glass, slimeFace, critter: (c, i, t) => PETS[i](c, t), pet, portrait, paint, goo, banana };
 })();

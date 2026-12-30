@@ -19,13 +19,15 @@ window.Roll = (function () {
 
   /* ---------- Pebble as a picture to draw with. k is how it's dressed (wear.js). Its middle is at MX, MY in a square BOX across, and the stone is RAD from
      middle to edge. o: bare (no hat), hat (only the hat), crown ---------- */
-  const BOX = 340, MX = 170, MY = 237, RAD = 82, kept = new Map(); let loads = 0;
+  const BOX = 340, MX = 170, MY = 237, RAD = 82, kept = new Map(), seen = new Map(); let loads = 0;
   function sprite(k, mood, px, o) {
     o = o || {}; const id = [k, mood, px, Object.keys(o)].join(); const had = kept.get(id); if (had) { if (kept.size > 60) { kept.delete(id); kept.set(id, had); } return had; } if (kept.size > 110) kept.delete(kept.keys().next().value);      /* the one that hasn't been used for longest goes first */
     const w = Wear.read(k), look = o.bare || o.crown ? Object.assign({}, w.look, { hat: "" }) : w.look, W = Wear.layers({ hat: w.look.hat, coat: "", more: [] });
     const body = o.hat ? W.under + W.over : Pebble.draw(mood, { rock: w.rock, look, free: 1, prop: o.crown ? "crown" : "" }).replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/<ellipse[^>]*class="sh"\/>/, "");
-    const s = { c: pen(px, px), hots: {}, hat: !!w.look.hat, ok: false }, im = new Image(); kept.set(id, s);
-    im.onload = () => { s.c.getContext("2d").drawImage(im, 0, 0, px, px); s.ok = true; loads++; };
+    const s = { c: pen(px, px), hots: {}, hat: !!w.look.hat, ok: false }, im = new Image(), like = [k, Object.keys(o)].join(); kept.set(id, s);
+    /* until it has loaded, the same rock with another face stands in for it */
+    s.alt = () => seen.get(like);
+    im.onload = () => { s.c.getContext("2d").drawImage(im, 0, 0, px, px); s.ok = true; loads++; seen.delete(like); seen.set(like, s); if (seen.size > 24) seen.delete(seen.keys().next().value); };
     im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="-60 -100 ${BOX} ${BOX}">${body}</svg>`); return s;
   }
   /* the same rock lit up by its own fire. k is which colour, 0 to 3 */
@@ -35,7 +37,7 @@ window.Roll = (function () {
   }
   /* a rock with its middle at x, y. squash flattens it against the slope it's on, which is at angle on */
   function rock(c, s, x, y, r, ang, heat, o) {
-    o = o || {}; const z = r / RAD; c.save(); c.translate(x, y); if (o.squash) { c.rotate(o.on || 0); c.scale(1 + o.squash, 1 - o.squash); c.rotate(-(o.on || 0)); } if (o.flip) c.scale(-1, 1); c.rotate(o.flip ? -ang : ang); if (o.wide) c.scale(o.wide, 2 - o.wide); if (o.a !== undefined) c.globalAlpha = o.a;
+    o = o || {}; if (!s.ok && s.alt) s = s.alt() || s; const z = r / RAD; c.save(); c.translate(x, y); if (o.squash) { c.rotate(o.on || 0); c.scale(1 + o.squash, 1 - o.squash); c.rotate(-(o.on || 0)); } if (o.flip) c.scale(-1, 1); c.rotate(o.flip ? -ang : ang); if (o.wide) c.scale(o.wide, 2 - o.wide); if (o.a !== undefined) c.globalAlpha = o.a;
     if (!s.ok) { c.fillStyle = "#aab6c3"; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); } else { c.drawImage(o.pic || s.c, -MX * z, -MY * z, BOX * z, BOX * z); if (heat > .02 && !o.pic) { c.globalAlpha *= lim(heat * .95, 0, .6); c.drawImage(lit(s, Math.round(lim(o.tone || 0, 0, 3))), -MX * z, -MY * z, BOX * z, BOX * z); } } c.restore();
   }
   function glow(c, x, y, r, heat, tone) { if (heat < .04) return; const k = tone || 0, g = c.createRadialGradient(x, y, r * .5, x, y, r * 2.8); g.addColorStop(0, tint(k, 2, lim(.8 * heat, 0, 1))); g.addColorStop(.42, tint(k, 1, lim(.42 * heat, 0, 1))); g.addColorStop(1, tint(k, 0, 0)); c.fillStyle = g; c.fillRect(x - r * 2.8, y - r * 2.8, r * 5.6, r * 5.6); }

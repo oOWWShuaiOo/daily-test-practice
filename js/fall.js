@@ -9,7 +9,7 @@
    throw, and says who's out. All of it travels in the letters and digits of each player's own line in the room (write and read, below). */
 window.Fall = (function () {
   "use strict";
-  const { $, esc, icon, exhibits } = UI, LENS = [180, 300, 480], N = 8, GAP = 6, SHARE = [.24, .22, .2, .18, .16], CUT = [2, 2, 1, 1, 1], ALL = 15, WARN = 2, SWALLOW = 2.9, mix = (a, b, t) => a + (b - a) * t, fine = () => matchMedia("(pointer:fine)").matches;
+  const { $, esc, icon, exhibits } = UI, LENS = [180, 300, 480], N = 8, GAP = 6, SHARE = [.24, .22, .2, .18, .16], CUT = [2, 2, 1, 1, 1], ALL = 15, WARN = 2, SWALLOW = 3.1, mix = (a, b, t) => a + (b - a) * t, fine = () => matchMedia("(pointer:fine)").matches;
   const PLACES = [
     { id: "space", n: "Space", rule: "Every right answer in a row floats you further, up to 20 m.", back: "The meteors", to: "into the clouds" },
     { id: "clouds", n: "The clouds", rule: "A wrong answer gets you struck by lightning, and you lose 10 m.", back: "The storm", to: "onto the peaks" },
@@ -184,11 +184,13 @@ window.Fall = (function () {
     if (m.k !== "hit") return null; const e = m.e, all = e.to === ALL && e.kind < 5, mine = m.i === g.me || (all && e.from !== g.me && !g.st.out[g.me] && !(e.safe || []).includes(g.me)); if (hid && !mine && !(all && e.from === g.me)) return null;
     return { id: e.id, w: Jokes.hit(e, nm(e.from), nm(m.i), all), how: mine ? "bad" : e.from === g.me ? "good" : "" };
   }
+  /* what happened to the ones who just went out, yours first */
+  const bye = (g, l) => l.slice().sort((a, b) => (b.i === g.me) - (a.i === g.me)).map(x => Jokes.out(Exits.pick(g.key, g.st.out[x.i]), g.key, x.i === g.me ? "you" : x.n)).join(".\n");
   function view() {
     const g = G; if (!g) return null; const st = g.st, still = Roll.calm(), hurt = hurts2(g, clock(g)), t = clock(g), ph = phase(g.T, t), l = order(g), out = st.out[g.me], hide = ph.k === "play" && ph.r === 2; return {
       key: g.code || g.key, t, ph: ph.k, r: ph.r, u: ph.u, p: ph.p, left: ph.left, hide: hide && !out, me: g.me, cut: CUT[ph.r], out, rank: l.indexOf(g.me) + 1, n: l.length, over: over(g), swallow: SWALLOW, gap: GAP, last: gone(g) >= due(ph.r), place: PLACES[ph.r], next: PLACES[ph.r + 1],
-      rocks: g.seats.map(s => ({ i: s.i, n: s.n, k: s.k, me: s.i === g.me, d: st.d[s.i], out: st.out[s.i], off: !s.bot && s.i !== g.me && s.on === false, row: st.row[s.i], fx: hurt[s.i] && (still ? { k: hurt[s.i].k, u: .9, id: "" } : hurt[s.i]), sh: s.i === g.me ? (st.my.hold && st.my.hold.sh ? 1 + st.my.hold.gold : 0) : st.sh[s.i] })),
-      ev: st.ev.filter(e => e.r === st.r && e.kind < 6 && t < e.t + WARN + 1), log: g.log, warn: WARN, who: i => g.seats[i], th, joke: m => joke(g, m), bye: (r, names) => Jokes.out(r, g.key, names)
+      rocks: g.seats.map(s => ({ i: s.i, n: s.n, k: s.k, me: s.i === g.me, d: st.d[s.i], out: st.out[s.i], way: st.out[s.i] > 1 ? Exits.pick(g.key, st.out[s.i]) : "", off: !s.bot && s.i !== g.me && s.on === false, row: st.row[s.i], fx: hurt[s.i] && (still ? { k: hurt[s.i].k, u: .9, id: "" } : hurt[s.i]), sh: s.i === g.me ? (st.my.hold && st.my.hold.sh ? 1 + st.my.hold.gold : 0) : st.sh[s.i] })),
+      ev: st.ev.filter(e => e.r === st.r && e.kind < 6 && t < e.t + WARN + 1), log: g.log, warn: WARN, who: i => g.seats[i], th, joke: m => joke(g, m), bye: l => bye(g, l)
     };
   }
   /* the row under the picture: how many in a row, and what you're holding. While something is on its way, it says so */
@@ -219,16 +221,16 @@ window.Fall = (function () {
   /* who went out in this place, and what's next */
   const list = l => (l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}` : l[0] || ""), left = (g, r) => { const hi = N - due(r) + CUT[r]; return g.seats.filter(s => g.st.out[s.i] && g.st.out[s.i] <= hi && g.st.out[s.i] > hi - CUT[r]); };
   function Between(g, ph) {
-    if (!g) return ""; const l = left(g, ph.r), out = g.st.out[g.me], bye = esc(Jokes.out(ph.r, g.key, l.map(s => (s.i === g.me ? "you" : s.n)).sort((a, b) => (b === "you") - (a === "you")))), names = list(l.map(s => (s.i === g.me ? "you" : esc(s.n)))), one = names && `${names[0].toUpperCase() + names.slice(1)} ${l.length > 1 || names === "you" ? "are" : "is"} out.`;
-    if (!l.length) return `<h2>Who's out?</h2><p class="lead">The rocks at the back don't make it.</p>`; if (out) return `<h2>${out === 1 ? "You win!" : "You're out"}</h2><p class="lead">${out === 1 ? "" : `${bye}. `}You came ${th(out)} of ${N}.</p>`; return `<h2>${one}</h2><p>${bye}.</p><p class="lead">You're through. Next: ${PLACES[ph.r + 1].n.replace(/^The/, "the")}.</p><p>${PLACES[ph.r + 1].rule}</p>`;
+    if (!g) return ""; const l = left(g, ph.r), out = g.st.out[g.me], how = esc(bye(g, l)), names = list(l.map(s => (s.i === g.me ? "you" : esc(s.n)))), one = names && `${names[0].toUpperCase() + names.slice(1)} ${l.length > 1 || names === "you" ? "are" : "is"} out.`;
+    if (!l.length) return `<h2>Who's out?</h2><p class="lead">The rocks at the back don't make it.</p>`; if (out) return `<h2>${out === 1 ? "You win!" : "You're out"}</h2><p class="lead">${out === 1 ? "" : `${how}. `}You came ${th(out)} of ${N}.</p>`; return `<h2>${one}</h2><p>${how}.</p><p class="lead">You're through. Next: ${PLACES[ph.r + 1].n.replace(/^The/, "the")}.</p><p>${PLACES[ph.r + 1].rule}</p>`;
   }
 
   /* ---------- once you're out: watch ---------- */
-  const place8 = o => (o > 6 ? 0 : o > 4 ? 1 : o === 4 ? 2 : o === 3 ? 3 : 4), where = o => ["in space", "in the clouds", "on the snowy peaks", "in the forest", "at the village gate"][place8(o)], ended = o => (o === 1 ? "Made it through the gate" : o === 2 ? "Crushed by the village gate" : `Out ${where(o)}`);
+  const place8 = o => (o > 6 ? 0 : o > 4 ? 1 : o === 4 ? 2 : o === 3 ? 3 : 4), where = o => ["in space", "in the clouds", "on the snowy peaks", "in the forest", "at the village gate"][place8(o)], ended = (o, key) => (o === 1 ? "Made it through the gate" : Jokes.short(Exits.pick(key, o)));
   const Row = (o, k, n, mine, more) => `<li class="${mine ? "me" : ""} ${o ? "" : "still"}"><i>${o || ""}</i>${Duel.who(k, n)}<span>${more}</span></li>`;
   function Watching(g) {
     const st = g.st, o = st.out[g.me], ph = phase(g.T, clock(g)), l = g.seats.slice().sort((a, b) => (st.out[a.i] || 0) - (st.out[b.i] || 0) || a.i - b.i);
-    return `<h2>${o === 1 ? "You won!" : o ? `You're out. You came ${th(o)} of ${N}` : "You've stopped"}</h2><p class="lead">${over(g) ? (o === 1 ? "You rolled right through the gate." : "That's it.") : `${plural(N - gone(g), "rock")} left. ${ph.k === "play" ? `They're ${["in space", "in the clouds", "on the snowy peaks", "in the forest", "in the village"][ph.r]} now.` : ""}`}</p><p class="row">${g.solo ? `<button class="go" data-act="fallend">Skip to the result</button>` : `<a class="btn" href="#challenge">Leave</a>`}</p><ol class="board fallboard">${l.map(s => Row(st.out[s.i], s.i === g.me ? Wear.code() : s.k, s.i === g.me ? "You" : esc(s.n), s.i === g.me, st.out[s.i] ? ended(st.out[s.i]) : s.on === false ? "Left" : "Still in")).join("")}</ol>`;
+    return `<h2>${o === 1 ? "You won!" : o ? `You're out. You came ${th(o)} of ${N}` : "You've stopped"}</h2><p class="lead">${over(g) ? (o === 1 ? "You rolled right through the gate." : "That's it.") : `${plural(N - gone(g), "rock")} left. ${ph.k === "play" ? `They're ${["in space", "in the clouds", "on the snowy peaks", "in the forest", "in the village"][ph.r]} now.` : ""}`}</p><p class="row">${g.solo ? `<button class="go" data-act="fallend">Skip to the result</button>` : `<a class="btn" href="#challenge">Leave</a>`}</p><ol class="board fallboard">${l.map(s => Row(st.out[s.i], s.i === g.me ? Wear.code() : s.k, s.i === g.me ? "You" : esc(s.n), s.i === g.me, st.out[s.i] ? ended(st.out[s.i], g.key) : s.on === false ? "Left" : "Still in")).join("")}</ol>`;
   }
   const Watch = (g, crumbs) => `${crumbs}${Roll.calm() ? `<div class="moves slim">${Clash.TURN}</div>` : ""}<div id="rollspot" class="fallspot watch"></div><section class="card mid" id="fallwatch">${Watching(g)}</section>`;
 
@@ -241,7 +243,7 @@ window.Fall = (function () {
     const head = o === 1 ? "You won!" : o ? `You came ${th(o)} of ${N}` : "You left before the end", lead = o === 1 ? "You made it from space to the village, and the gate shut behind you." : o ? `${o === 2 ? "The village gate came down on you, so close to the end." : `You went out ${where(o)}.`}${top ? ` ${esc(top.n)} won.` : ""}` : top ? `${esc(top.n)} won.` : "";
     const again = d.bot ? `<p class="row"><button class="go" data-act="fallagain" data-v="${k}">Play again <kbd>Enter</kbd></button><a class="btn" href="#a-${d.a}">See every answer</a></p>` : Race.next(d);
     return `${crumbs}<section class="card result withpeb" ${o === 1 && Date.now() - d.at < 9e5 ? "data-party" : ""}><div><p class="mode">Avalanche${d.bot ? `, against the computer (${LV[d.bot].w.toLowerCase()})` : ""}</p><h1>${head}</h1><p class="lead">${lead}</p><p>${me.m + me.t ? `${me.m} right, ${me.t} wrong.` : "You didn't answer anything."}${beat && o > 1 ? ` You lasted longer than ${beat === 1 ? "one other rock" : `${beat} other rocks`}.` : ""}</p>${Duel.pills(d)}${again}</div>${Pebble.draw(...(o === 1 ? ["happy", { prop: "crown", up: 1, cls: "hop" }] : ["think", { prop: "glasses" }]))}</section>
-    ${Awards(d.fun)}${l.length > 1 ? `<section class="card"><h2>How far everyone got</h2><ol class="board fallboard">${l.map(([p, mine]) => Row(9 - p.s, mine ? Wear.code() : p.k, mine ? "You" : esc(p.n), mine, ended(9 - p.s))).join("")}</ol></section>` : ""}${d.a ? Tower.landed(d.a, Date.now() - d.at < 9e5) : ""}`;
+    ${Awards(d.fun)}${l.length > 1 ? `<section class="card"><h2>How far everyone got</h2><ol class="board fallboard">${l.map(([p, mine]) => Row(9 - p.s, mine ? Wear.code() : p.k, mine ? "You" : esc(p.n), mine, ended(9 - p.s, k))).join("")}</ol></section>` : ""}${d.a ? Tower.landed(d.a, Date.now() - d.at < 9e5) : ""}`;
   }
 
   /* the page of a game with friends, once you've handed in */

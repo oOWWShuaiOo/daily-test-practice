@@ -53,7 +53,7 @@
 .big .fhud, .big .rbig { display: none; }
 .big .fsay { position: absolute; inset: max(9vh, 40px) 16px auto; display: grid; gap: 12px; justify-items: center; text-align: center; pointer-events: none; }
 .big .fsay h2 { font-size: clamp(38px, 8vw, 88px); font-weight: 900; line-height: 1; max-width: 16ch; text-wrap: balance; -webkit-text-stroke: 12px rgb(20 12 40 / .92); paint-order: stroke fill; }
-.big .fsay p { font-size: clamp(16px, 2.2vw, 22px); font-weight: 800; padding: 8px 20px; border-radius: 18px; background: rgb(20 12 40 / .82); max-width: 34ch; text-wrap: balance; }
+.big .fsay p { font-size: clamp(16px, 2.2vw, 22px); font-weight: 800; padding: 8px 20px; border-radius: 18px; background: rgb(20 12 40 / .82); max-width: 48ch; text-wrap: balance; white-space: pre-line; }
 .big .stop { display: block; position: absolute; right: 16px; top: 16px; }
 .big .stop button { background: rgb(22 10 24 / .72); border-color: rgb(255 255 255 / .5); box-shadow: none; color: #fff; }
 @media (prefers-reduced-motion: no-preference) { :root:not(.still) .big .fsay > * { animation: swords .42s cubic-bezier(.2, 1.4, .4, 1) both; } :root:not(.still) .big .fsay p { animation-delay: .14s; } }
