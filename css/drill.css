@@ -1,7 +1,7 @@
-/* Drill Sergeant: the picture of the circle, the bar that shows your time, picking who's next, hearts, hard hats, ranks, and what to learn from a game. */
+/* Drill Sergeant: the picture of the circle, the bar that shows how angry he is, his orders, your cards, hearts, hard hats, ranks, and what to learn from a game. */
 
-#rollspot.drillspot { height: auto; min-height: clamp(210px, 35vh, 330px); }
-.roll.drill { height: clamp(210px, 35vh, 330px); background: #d9a062; transition: box-shadow .2s; }
+#rollspot.drillspot { height: auto; min-height: clamp(200px, 32vh, 330px); }
+.roll.drill { height: clamp(200px, 32vh, 330px); background: #d9a062; transition: box-shadow .2s; }
 .roll.drill.mine { box-shadow: 0 0 0 4px #ffb81f, var(--shadow); }
 .roll.drill.low { box-shadow: 0 0 0 4px var(--no), var(--shadow); }
 .drill .fhud span { opacity: .86; }
@@ -9,31 +9,50 @@
 .dturn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drill .rclock { min-width: 44px; text-align: center; }
 .drill .rclock:empty { visibility: hidden; }
-.drill .fhud .rclock { font-size: 26px; }
-.drill.low .rclock { background: #c92a2a; }
+.drill .fhud .rclock { font-size: 18px; white-space: nowrap; transition: background .2s, visibility 0s .25s; }
+/* how he feels, in the middle: 0 calm to 4 any second */
+.drill[data-mood="1"] .rclock { background: #7a5200; }
+.drill[data-mood="2"] .rclock { background: #a34a00; }
+.drill[data-mood="3"] .rclock, .drill[data-mood="4"] .rclock { background: #c22020; }
+.drill[data-mood="4"] .rclock { animation: anysec .34s ease-in-out infinite alternate; }
+@keyframes anysec { to { background: #7d0a12; } }
 .drill .frank { justify-self: end; }
 .drill .fnews { bottom: auto; top: 10px; max-width: calc(100% - 236px); white-space: normal; text-align: center; border-radius: 16px; text-wrap: balance; }
 .drill.told .rclock { visibility: hidden; }
 .drill .rbig { -webkit-text-stroke-color: rgb(40 22 12 / .85); }
-.drillspot ~ * .clashq { scroll-margin-top: calc(clamp(210px, 35vh, 330px) + 18px); }
+.drillspot ~ * .clashq { scroll-margin-top: calc(clamp(200px, 32vh, 330px) + 18px); }
 
-/* ---------- whose turn it is, and how long is left ---------- */
-.dtop { row-gap: 10px; }
+/* ---------- whose turn it is, and how angry he is ---------- */
+.dtop { row-gap: 8px; }
 .dwho { margin: 0; font-size: 21px; font-weight: 900; }
 .dtop > .tell { margin: 0; flex: 1; white-space: nowrap; }
 .drillq.urgent { border-color: #e08a00; }
 .drillq.urgent .dwho { font-size: 25px; }
+.drillq { gap: 12px; }
+.drillq .ask { padding-block: 0; }
+.drillq .ask.sum { font-size: 34px; line-height: 1.3; }
 .drillq.locked .pick, .drillq.locked .numbox { opacity: .72; }
 .fpips .ic { width: 22px; height: 22px; color: var(--soft); }
-.hatted { display: inline-flex; gap: 6px; align-items: center; padding: 3px 12px 3px 8px; border-radius: 99px; font-size: 14px; font-weight: 800; background: #ffd34a; color: #3a2600; }
-.hatted .ic { width: 22px; height: 22px; }
-.dtime { flex: 1 0 100%; position: relative; display: block; height: 12px; border-radius: 9px; background: var(--sunk); overflow: hidden; }
-.dtime b { display: block; height: 100%; border-radius: 9px; transform-origin: left; background: var(--soft); animation: dtime var(--left, 8s) linear var(--wait, 0s) both; }
-.urgent .dtime b { background: #f29a0c; }
-.daim .dtime b { background: var(--accent); }
-/* to the right of this mark, you were quick */
-.dtime u { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--ink); opacity: .55; }
-@keyframes dtime { from { transform: scaleX(var(--from, 1)); } to { transform: scaleX(0); } }
+.hatted { flex: none; display: grid; place-items: center; width: 40px; height: 30px; border-radius: 99px; background: #ffd34a; color: #3a2600; }
+.hatted .ic { width: 24px; height: 24px; }
+/* the bar fills up as he gets angrier. The colours are painted on the whole bar, and the empty part covers them */
+.dbar { flex: 1 0 100%; display: flex; gap: 12px; align-items: center; }
+.dtime { flex: 1; position: relative; display: block; height: 14px; border-radius: 9px; background: linear-gradient(90deg, #37b36b, #f2c21a 36%, #f28a0c 62%, #d9262e 88%); overflow: hidden; box-shadow: inset 0 0 0 2px var(--line); }
+.dtime b { position: absolute; inset: 2px; border-radius: 0 7px 7px 0; transform-origin: right; background: var(--sunk); animation: dtime var(--left, 8s) linear var(--wait, 0s) both; }
+@keyframes dtime { from { transform: scaleX(calc(1 - var(--from, 0))); } to { transform: scaleX(0); } }
+.dtime.dark { background: repeating-linear-gradient(45deg, #2a2d44 0 9px, #3a3e5c 9px 18px); }
+/* his order, for as long as it lasts */
+.dorder { flex: 1 0 100%; display: flex; gap: 10px; align-items: center; margin: 0; padding: 7px 14px; border-radius: var(--r2); background: #ffd34a; color: #3a2600; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.dorder .ic { flex: none; width: 20px; height: 20px; }
+/* your cards */
+.dhand { display: flex; gap: 8px; margin-left: auto; }
+.dcard { position: relative; display: flex; gap: 8px; align-items: center; justify-content: flex-start; min-width: 152px; min-height: 46px; padding: 4px 32px 4px 10px; text-align: left; border-color: var(--accent); background: var(--tint); }
+.dcard .ic { flex: none; width: 24px; height: 24px; color: var(--accent); }
+.dcard span { display: grid; min-width: 0; } .dcard b { font-size: 15px; line-height: 1.15; white-space: nowrap; } .dcard small { font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.dcard kbd { position: absolute; top: 6px; right: 6px; }
+.dcard.on { background: #ffd34a; color: #3a2600; border-color: #8a5a00; } .dcard.on .ic { color: #3a2600; }
+.dcard[disabled] { opacity: 1; border-style: dashed; border-color: var(--line); cursor: default; color: var(--soft); } .dcard[disabled] .ic { color: var(--soft); }
+@media (prefers-reduced-motion: reduce) { .drill .rclock { animation: none !important; } }
 .dagain { flex: 1 0 100%; display: flex; gap: 10px; align-items: center; margin: 0; padding: 8px 14px; border-radius: var(--r2); background: var(--tint); font-size: 15px; font-weight: 700; }
 .dagain .ic { flex: none; width: 22px; height: 22px; color: var(--no); }
 
@@ -77,13 +96,15 @@
 .dlearn p { margin: 0; } .dlearn .dq { font-weight: 800; }
 .dboard li { grid-template-columns: auto minmax(0, 1fr) auto; } .dboard li > span { grid-column: auto; text-align: right; }
 #sargewatch .dboard { width: 100%; max-width: 480px; }
-@media not (pointer: fine) { .daim kbd { display: none; } }
+@media not (pointer: fine) { .daim kbd, .dcard kbd { display: none; } .dcard { padding-right: 10px; } }
+@container main (max-width: 620px) { .dhand { order: 5; flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; } .dcard { min-width: 0; gap: 7px; padding: 4px 6px 4px 8px; } .dcard .ic { width: 22px; height: 22px; } .daim { order: 6; } }
 @media (max-width: 560px) {
-  #rollspot.drillspot { min-height: clamp(190px, 29vh, 250px); }
-  .roll.drill { height: clamp(190px, 29vh, 250px); }
-  .drill .fhud .rclock { font-size: 22px; }
+  #rollspot.drillspot { min-height: clamp(176px, 27vh, 250px); }
+  .roll.drill { height: clamp(176px, 27vh, 250px); }
+  .drill .fhud .rclock { font-size: 15px; }
+  .dorder { padding: 6px 10px; gap: 8px; font-size: 14px; }
   .drill .fnews { top: 6px; max-width: calc(100% - 172px); padding: 4px 10px 5px; line-height: 1.15; }
-  .drillspot ~ * .clashq { scroll-margin-top: calc(clamp(190px, 29vh, 250px) + 16px); }
+  .drillspot ~ * .clashq { scroll-margin-top: calc(clamp(176px, 27vh, 250px) + 16px); }
   .daim > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .dwho, .drillq.urgent .dwho { font-size: 19px; } .drillq.urgent .dwho { font-size: 21px; } .dtop { column-gap: 8px; } .dtop > .tell { font-size: 14px; }
 }
