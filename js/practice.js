@@ -133,6 +133,7 @@ window.Practice = (function () {
     <div class="card gobar"><p id="psay">${say(T, S)}</p><div id="pgo">${go(T, S)}</div></div></div>
     <div class="under">${past.length ? `<section class="card"><h2>Your last sets</h2><ul class="recent">${past.map(a => `<li><a href="#a-${a.id}"><span><b>${esc(a.text)}</b><small>${UI.when(a.at)}, ${a.mode === "real" ? "against the clock" : "with hints"}</small></span>${icon("right")}</a></li>`).join("")}</ul></section>` : ""}
     ${L.length ? `<section class="card"><h2>Read first, if it's new</h2><ul class="links">${L.map(l => `<li><a href="#l-${l.id}"><b>${esc(l.t)}</b><small>${esc(l.sum)}</small></a></li>`).join("")}</ul></section>` : ""}
+    ${Climb.Offer(T)}
     ${T.tests.length ? `<section class="card"><h2>Whole tests on this</h2><ul class="links">${T.tests.map(x => { const t = TESTS.find(y => y.id === x); return t ? `<li><a href="#t-${x}"><b>${esc(t.name)}</b><small>${esc(t.like)}</small></a></li>` : `<li><a href="#video"><b>Video interview</b><small>On camera, with marks from Claude</small></a></li>`; }).join("")}</ul></section>` : ""}
     ${T.note ? `<section class="card"><h2>Good to know</h2><p>${esc(T.note)}</p></section>` : ""}</div>`;
   }
@@ -151,5 +152,5 @@ window.Practice = (function () {
     if (t.id !== "pcount") return false; const id = t.dataset.topic, T = get(id), S = state(id), n = parseInt(t.value.replace(/\D/g, ""), 10); S.n = n ? Math.min(60, n) : T.n; save(id, S);
     document.querySelectorAll('[data-act="pcount"]').forEach(b => { const on = +b.dataset.v.split(":")[1] === S.n; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); document.getElementById("psay").textContent = say(T, S); document.getElementById("pgo").innerHTML = go(T, S); return true;
   }
-  return Object.assign(P, { LIST, all, MIX, get, All, Page, act, input, testOf, parts, has, more, rate, again, plan, secs, build, share, put });
+  return Object.assign(P, { state, LIST, all, MIX, get, All, Page, act, input, testOf, parts, has, more, rate, again, plan, secs, build, share, put });
 })();

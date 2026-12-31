@@ -9,9 +9,10 @@ A web app for practising the online tests and interviews used by trading firms, 
 ## What it does
 
 - **Practice by topic.** 21 topics split into 228 parts, from mental maths, options and brainteasers to audit, SQL and interview questions. Pick the parts you want, say how many questions, and choose hints or a clock.
-- **Daily practice.** Five short blocks a day, with a timed mock on Saturdays if you want one.
+- **Daily practice that gets harder.** Five short blocks a day, about 70 minutes: mental maths, numerical, probability or sequences, coding and an interview answer. Each block has its own level. Do well and it goes up, two bad days and it eases off, or set it yourself. Add any other topic to the day, with the parts you want, every day or in turns. There's a timed mock on Saturdays if you want one.
+- **Coding in three small steps.** Each day's coding is three short Python problems that build on each other, with one idea explained first and your own code from the last step to look back at. There are 43 of these sets, from adding up a list to following a day of trades with rules.
 - **Tests.** More than 60 timed or untimed tests: numerical, verbal, logical, Watson Glaser, mental maths, probability, number sequences, Python, SQL, Excel, online cases and work scenarios. Timed mode runs a real clock and shows the answers at the end. Practice mode gives hints and working as you go.
-- **Python, with help when you're stuck.** 45 problems that run in the browser. Flag one you can't do, or miss it twice, and it shows two or three easier ones that build up to it, with what each one teaches.
+- **Python, with help when you're stuck.** 82 problems and 46 warm-ups that run in the browser. Flag one you can't do, or miss it twice, and it shows two or three easier ones that build up to it, with what each one teaches.
 - **Challenge a friend.** Pick a topic, a test or quick sums, then send a link. You both get the same questions and the same time, and the link carries the scores. There's no account, and nothing is stored on a server.
 - **Race live.** Make a race, send the link, and everyone starts the same questions at the same moment. You see how far along the others are, and who won at the end.
 - **Rock clash.** A race for two, or against the computer. Your rocks start on two mountains and roll towards each other. Right answers make yours faster and its fire hotter, from orange to gold to blue to white, wrong ones slow it down, and the faster rock smashes the other at the bottom. Then it rolls through the ashes between four cheering dealers. You can't see the other rock's speed until they hit. The music speeds up on the way. If your device is set to show less movement the rocks stay still, and a button turns the animation on. You can tap one of four answers or type them.
@@ -88,6 +89,8 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/gen.js`, `js/make.js` | Questions made fresh each time, with their answers worked out in code |
 | `js/bank*.js`, `js/more-*.js`, `js/problems.js` | Written questions, cases and Python problems |
 | `js/warmups.js` | Easier Python problems, and which ones lead up to each harder one |
+| `js/ladders.js` | The coding steps: sets of three problems that build on each other, from easiest to hardest |
+| `js/climb.js`, `css/climb.css` | The levels in the daily, going up and down, and the topics you add |
 | `js/extra*.js` | Trading, reasoning, finance, business and data questions for Practice by topic |
 | `js/topics.js`, `js/practice.js` | The topics and their parts, and the page that puts a set together |
 | `js/tests.js`, `js/firms.js` | The list of tests, and which firm uses which |
@@ -124,6 +127,7 @@ node tests/numerical.js
 node tests/probability.js
 node tests/python-problems.js
 node tests/warmups.js
+node tests/coding-steps.js
 node tests/new-topics.js
 node tests/puzzles.js
 ```

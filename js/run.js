@@ -6,7 +6,11 @@ window.Runner = (function () {
   const KEY = "daily-practice:run2", TARGET = 40, rng = Math.random, SLOTS = 40;
   const R = { run: null, parked: {}, caps: {}, show: () => {}, go: () => {} };
   let live = null;
-  const testOf = id => SPECIAL[id] || TESTS.find(t => t.id === id) || Practice.testOf(id) || Firms.testOf(id), partsOf = r => (/^mix-/.test(r.test) ? Practice.parts(r) : testOf(r.test).parts).filter(p => !p.from || !(r.opt.leave || []).includes(p.from)), part = () => R.run && R.run.parts[R.run.p], cur = () => { const P = part(); return P.ans[P.i] || (P.ans[P.i] = {}); }, real = () => R.run.mode === "real";
+  /* the daily's coding block: three problems that build on each other */
+  const trio = r => Ladders.get(r.opt.trio).steps.map(([id], i) => ({ kind: "code", name: `Step ${i + 1}`, id }));
+  /* today's old single problem, from before the daily had three steps. The code typed in it is kept with the problem */
+  const old1 = r => r.mode === "daily" && r.block === "code" && !r.opt.trio && !(r.parts[r.p] || {}).solved;
+  const testOf = id => SPECIAL[id] || TESTS.find(t => t.id === id) || Practice.testOf(id) || Firms.testOf(id), partsOf = r => (r.opt.trio ? trio(r) : /^mix-/.test(r.test) ? Practice.parts(r) : testOf(r.test).parts).filter(p => !p.from || !(r.opt.leave || []).includes(p.from)), part = () => R.run && R.run.parts[R.run.p], cur = () => { const P = part(); return P.ans[P.i] || (P.ans[P.i] = {}); }, real = () => R.run.mode === "real";
   const keyOf = r => (r.mode === "daily" ? `daily:${r.block}` : `${r.mode}:${r.test}${r.opt && r.opt.duel ? ":" + r.opt.duel : ""}${r.test === "b-talk" && r.opt && r.opt.id ? ":" + r.opt.id : ""}`);
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ run: R.run, parked: R.parked })); } catch (e) { /* private window or full */ } };
   const fine = () => matchMedia("(pointer:fine)").matches;
@@ -21,7 +25,7 @@ window.Runner = (function () {
   const typeName = (stat, t) => ({ num: Gen.NUM[t], prob: Gen.PROB[t], seq: Gen.SEQ[t], trade: Gen.OPS[String(t).replace("m:", "")] || (/^m:/.test(t) ? "Missing number" : "") }[stat] || t);
 
   /* ---------- starting, leaving, coming back ---------- */
-  function park() { if (R.run) { const P = part(); if (P) calm(P); R.last = keyOf(R.run); delete R.run.sure; R.parked[R.last] = R.run; } stopLive(); R.run = null; keep(); }
+  function park() { if (R.run) { const P = part(); if (P) calm(P); R.last = keyOf(R.run); delete R.run.sure; if (!old1(R.run)) R.parked[R.last] = R.run; } stopLive(); R.run = null; keep(); }
   /* a clock that was tied to this moment can't be picked up later */
   function calm(P) { if (P.stage === "play") P.stage = P.kind === "game" ? "how" : "ready"; if (P.stage === "speak" || P.stage === "mic") P.stage = "prep"; P.prepAt = P.spent; P.ans.forEach(a => { if (a) delete a.saying; }); }
   function start(id, mode, opt) {
@@ -36,10 +40,10 @@ window.Runner = (function () {
   const discard = key => { delete R.parked[key]; keep(); R.show(); };
   const leave = () => { const t = R.run.test, d = R.run.mode === "daily", c = R.run.opt.duel; park(); R.go(c ? "d-" + c : d ? "daily" : homeOf(t)); };
   const homeOf = id => ({ weak: "weak", review: "review", retry: "review", video: "video", clash: "challenge", fall: "challenge", sarge: "challenge" }[id] || (id.startsWith("f-") ? "firm-" + id.slice(2) : id === "mix-mat1" ? "mat" : id.startsWith("mix-") ? "p-" + id.slice(4) : "t-" + id));
-  function startBlock(b, fresh) { const B = Plan.BLOCK[b]; start(B.test, "daily", Object.assign({ block: b, fresh }, B.opt)); }
+  function startBlock(b, fresh) { const B = Plan.block(b); if (!testOf(B.test)) return R.go("p-" + b.slice(2)); start(B.test, "daily", Object.assign({}, Climb.optOf(b), { block: b, fresh })); }
 
   /* the questions for part k. In a challenge everyone gets the same ones, whatever they have done before */
-  const deal = (s, k, opt) => (opt.seed ? Store.fair(() => s.make(Duel.dice(opt.seed, k), () => 1, s.clash ? opt : opt.mem || (opt.mem = {}))) : s.make(rng, weightFor(s.stat), opt));
+  const deal = (s, k, opt) => (opt.lv && Climb.makes(opt.block) ? Climb.deal(opt.block, rng, weightFor(s.stat), opt.lv) : opt.seed ? Store.fair(() => s.make(Duel.dice(opt.seed, k), () => 1, s.clash ? opt : opt.mem || (opt.mem = {}))) : s.make(rng, weightFor(s.stat), opt));
   /* four choices in place of typing? Whoever made the challenge picks for everyone, and daily practice always asks each question the way it was written */
   const fourWays = r => (r.opt.seed ? !!r.opt.tap : r.mode !== "daily" && Choices.on());
   const swapTo = (P, to) => { P.tap = to; if (P.kind === "set") P.qs = P.qs.map((q, i) => { const a = P.ans[i] || {}; if (a.over || !(Choices.typed(q) || Choices.turned(q)) || !!to === Choices.turned(q)) return q; ["v", "draft", "bad"].forEach(k => { delete a[k]; }); return to ? Choices.turn(q, rng) : Choices.back(q); }); };
@@ -56,8 +60,8 @@ window.Runner = (function () {
       if (o.pick) { const A = Store.get("attempts"); A.seen = A.seen || {}; A.seen[o.pick] = (A.seen[o.pick] || 0) + 1; Store.set("attempts", A); }
       if (P.sqlpad || P.qs.some(q => q.k === "sql" || q.pad)) needSql(P);
     }
-    if (P.kind === "sprint") { P.stage = "ready"; P.tap = fourWays(r) ? 1 : 0; P.done = []; P.count = r.opt.rounds || P.rounds || 1; P.level = r.opt.level || Store.get("prefs").level || "std"; P.op = r.opt.op || ""; P.len = +r.opt.len || 120; }
-    if (P.kind === "code") { P.id = s.id || r.opt.id || pickProblem(s.pool, r.opt.redo, r.date, r.parts.map(x => x.id)); P.tries = 0; if (r.opt.trail) P.trail = r.opt.trail.slice(); if (r.opt.redo) P.text = problem(P.id).starter; }
+    if (P.kind === "sprint") { P.stage = "ready"; P.tap = fourWays(r) ? 1 : 0; P.done = []; P.count = r.opt.rounds || P.rounds || 1; P.level = r.opt.level || Store.get("prefs").level || "std"; if (r.opt.lv) { P.lv = r.opt.lv; P.level = "lv" + P.lv; } P.op = r.opt.op || ""; P.len = +r.opt.len || 120; }
+    if (P.kind === "code") { P.id = s.id || r.opt.id || pickProblem(s.pool, r.opt.redo, r.date, r.parts.map(x => x.id)); P.tries = 0; if (r.opt.trail) P.trail = r.opt.trail.slice(); if (r.opt.redo) P.text = problem(P.id).starter; if (r.opt.trio) { P.home = P.id; P.text = problem(P.id).starter; } }
     if (P.kind === "talk") { P.id = !r.p && talkOf(r.opt.id) ? r.opt.id : pickTalk(s.only || r.opt.only, r.parts.map(x => x.id)); P.stage = r.p && r.parts[r.p - 1].kind === "talk" ? "prep" : "ready"; P.film = r.p ? r.parts[r.p - 1].film : true; P.notes = (!r.p && r.opt.notes) || ""; P.text = ""; P.ticks = []; P.said = 0; P.tries = !r.p && r.opt.prior ? [r.opt.prior] : []; P.fix = P.tries.length ? P.tries[0].fix : ""; P.story = (!r.p && r.opt.mine) || ""; }
     if (P.kind === "game") P.stage = "how";
     if (P.kind === "case") P.id = Plan.caseNo(r.date) % CASES.length;
@@ -85,7 +89,7 @@ window.Runner = (function () {
     if (P.kind === "talk") { if (P.stage === "prep") return { left: 30 - (P.spent - (P.prepAt || 0)), per: 1, word: "left" }; if (P.stage === "speak" && live && live.start) return { left: 120 - (performance.now() - live.start) / 1000 }; return null; }
     if (P.kind === "game" || P.kind === "sprint") return null;
     if (real()) return P.per ? { left: limitFor(P) - P.qspent, per: 1 } : { left: P.secs - P.spent };
-    if (R.run.mode === "daily") return { left: Plan.BLOCK[R.run.block].mins * 60 - P.spent, soft: 1 };
+    if (R.run.mode === "daily") return { left: (R.run.opt.mins || Plan.block(R.run.block).mins) * 60 - R.run.parts.reduce((n, x) => n + x.spent, 0), soft: 1 };
     const a = P.kind === "set" && P.stage === "go" && P.ans[P.i], lim = P.kind === "set" && P.stage === "go" ? P.qs[P.i].pace || P.pace : 0;
     return lim ? { up: a && a.over ? a.t || 0 : (a && a.t) || 0, lim } : { up: P.spent };
   }
@@ -197,7 +201,7 @@ window.Runner = (function () {
       o.qs = P.qs.slice(0, n).map(q => { const c = Object.assign({}, q); if (c.ex) { c.x = [].concat(c.ex).map(at); delete c.ex; } if (c.exs) { c.x = c.exs.map(at); delete c.exs; } return c; });
       o.ans = o.qs.map((_, i) => { const a = Object.assign({}, P.ans[i] || {}); ["bad", "gone", "saying", "sel", "help"].forEach(k => delete a[k]); if (a.out) delete a.out; if (a.t) a.t = Math.round(a.t * 10) / 10; return a; }); o.pool = pool.map(s => JSON.parse(s));
     }
-    ["done", "tap", "id", "text", "said", "deaf", "reply", "ticks", "notes", "level", "mark", "fix", "story"].forEach(k => { if (P[k] !== undefined && P.kind !== "set") o[k] = P[k]; }); if (P.kind === "talk" && (P.tries || []).length) o.tries = keepTries(P);
+    ["done", "tap", "id", "text", "said", "deaf", "reply", "ticks", "notes", "level", "lv", "mark", "fix", "story"].forEach(k => { if (P[k] !== undefined && P.kind !== "set") o[k] = P[k]; }); if (P.kind === "talk" && (P.tries || []).length) o.tries = keepTries(P);
     return JSON.parse(JSON.stringify(o));
   }
   /* was any of it answered from four choices that are normally typed? */
@@ -206,8 +210,9 @@ window.Runner = (function () {
   function finishRun() {
     const r = R.run, t = testOf(r.test), res = r.results, A = Store.get("attempts"); A.n = (A.n || 0) + 1; A.list = A.list || [];
     const sc = res.filter(x => x.max), score = sc.reduce((n, x) => n + x.score, 0), max = sc.reduce((n, x) => n + x.max, 0), secs = r.parts.reduce((n, p) => n + p.spent, 0), pct = max ? Math.max(0, Math.round(score / max * 100)) : undefined;
-    const e = { id: A.n, slot: "att-" + (A.n % SLOTS), test: r.test, mode: r.mode, at: Date.now(), secs: Math.round(secs), text: res.length === 1 ? res[0].text : max ? `${pct}% overall` : "Done", pct };
-    if (res.length === 1 && res[0].count !== undefined) e.count = res[0].count; if (r.block) e.block = r.block; if (res.some(x => x.of && x.total < x.of)) e.part = 1;
+    const day3 = r.opt.trio, won = r.parts.filter(P => P.won).length, climb = r.mode === "daily" && r.block ? Climb.finish(r) : null;
+    const e = { id: A.n, slot: "att-" + (A.n % SLOTS), test: r.test, mode: r.mode, at: Date.now(), secs: Math.round(secs), text: day3 ? `${won} of 3 solved` : res.length === 1 ? res[0].text : max ? `${pct}% overall` : "Done", pct };
+    if (res.length === 1 && res[0].count !== undefined) e.count = res[0].count; if (r.block) e.block = r.block; if (climb) { e.climb = climb; e.lv = climb.lv; } if (res.some(x => x.of && x.total < x.of)) e.part = 1;
     const sets = res.filter(x => x.kind === "set"); if (sets.length) { e.n = sets.reduce((n, x) => n + x.right + x.wrong, 0); e.ok = sets.reduce((n, x) => n + x.right, 0); }
     const tq = addUp(res); if (tq) e.tq = tq; if (r.parts.some(tapped)) e.tap = 1; if (r.opt.from) e.from = r.opt.from; if (r.opt.mine) e.mine = r.opt.mine; if (r.opt.duel) e.duel = r.opt.duel; if (/^mix-/.test(r.test)) e.opt = r.opt.ids ? { ids: r.opt.ids } : { subs: r.opt.subs, n: r.opt.n, real: r.opt.real };
     /* a firm's full run also counts as an attempt at each test inside it */
@@ -215,7 +220,9 @@ window.Runner = (function () {
     A.list = A.list.concat(inner, e).slice(-500); Store.set("attempts", A);
     Store.set(e.slot, { id: e.id, test: r.test, mode: r.mode, at: e.at, parts: r.parts.map((p, i) => detail(p, res[i])) });
     if (t.mock) { const d = Plan.dayDoc(r.date); if (UI.fromIso(r.date).getDay() === 6 || !d.blocks.mock) d.blocks.mock = { kind: t.mock, parts: res.map(x => x.text), at: Date.now() }; Store.set("day-" + r.date, d); }
-    if (t.drill) { const P = r.parts[0], x = res[0], id = r.block || t.drill; Plan.save(r.date, id, P.kind === "sprint" ? { score: x.score, rounds: P.done.map(y => y.n), slow: x.slow, level: P.level, tap: P.tap || undefined } : P.kind === "code" ? { id: P.id, right: P.solved ? 1 : 0, total: 1, tries: P.tries, secs: Math.round(P.spent) } : P.kind === "talk" ? { id: P.id, said: Math.round(P.said), text: (P.text || "").slice(0, 6000), reply: (P.reply || "").slice(0, 3000), ticks: P.ticks, mark: P.mark || undefined, tries: (P.tries || []).length ? keepTries(P) : undefined, story: P.story || undefined } : P.kind === "case" ? { id: P.id } : { right: x.score, total: x.max, secs: x.secs }, r.mode === "daily"); }
+    if (day3) Plan.save(r.date, r.block, { set: day3, lv: climb.lv, right: won, total: 3, tries: r.parts.reduce((n, P) => n + (P.all || 0), 0), secs: Math.round(secs), steps: r.parts.map(P => ({ id: P.home, ok: P.won ? 1 : 0, tries: P.all || 0 })) }, true);
+    else if (r.mode === "daily" && /^x-/.test(r.block || "")) Plan.save(r.date, r.block, Object.assign({ secs: Math.round(secs), lv: r.opt.lv }, max ? { right: Math.round(score * 10) / 10, total: max } : {}), true);
+    else if (t.drill) { const P = r.parts[0], x = res[0], id = r.block || t.drill; Plan.save(r.date, id, P.kind === "sprint" ? { score: x.score, rounds: P.done.map(y => y.n), slow: x.slow, level: P.level, lv: P.lv, tap: P.tap || undefined } : P.kind === "code" ? { id: P.id, right: P.solved ? 1 : 0, total: 1, tries: P.tries, secs: Math.round(P.spent) } : P.kind === "talk" ? { id: P.id, said: Math.round(P.said), text: (P.text || "").slice(0, 6000), reply: (P.reply || "").slice(0, 3000), ticks: P.ticks, lv: r.opt.lv, mark: P.mark || undefined, tries: (P.tries || []).length ? keepTries(P) : undefined, story: P.story || undefined } : P.kind === "case" ? { id: P.id } : { right: x.score, total: x.max, secs: x.secs, lv: r.opt.lv }, r.mode === "daily"); }
     r.parts.forEach((P, i) => { if (P.kind !== "talk") return; const k = { slot: e.slot, id: e.id, i, day: t.drill ? r.date : "", block: r.mode === "daily" }; if (judging && judging.P === P) judging.saved = k; if (P.story) Stories.tell(`a${e.id}:${i}`, P.story, P.id, P.mark && P.mark.score); });
     Prep.finished(r, e); if (r.opt.duel) Duel.done(r, e, res); if (r.opt.race) Race.finished(r.opt.race, r.opt.duel); R.run = null; keep(); R.go(r.opt.race ? "r-" + r.opt.race : r.opt.duel ? "d-" + r.opt.duel : "a-" + e.id);
   }
@@ -225,11 +232,11 @@ window.Runner = (function () {
     const r = R.run, t = testOf(r.test), P = part(), specs = partsOf(r), n = specs.length; if (P.clash) return Clash.Session(r, P);
     const mode = { real: "Timed test", practice: "Practice", daily: "Daily session" }[r.opt.duel ? "duel" : r.mode] || (r.opt.race ? "Live race" : "Challenge");
     let steps = "";
-    if (r.mode === "daily") { const d = Plan.dayDoc(r.date).blocks, rows = Plan.planFor(r.date).rows; if (rows.length > 1) steps = `<ol class="steps">${rows.map(b => `<li class="${b === r.block ? "on" : d[b] ? "did" : ""}">${b === r.block || d[b] ? `<span ${b === r.block ? 'aria-current="step"' : ""}>${d[b] ? icon("check") : ""}${Plan.BLOCK[b].name}</span>` : `<button data-act="block" data-v="${b}">${Plan.BLOCK[b].name}</button>`}</li>`).join("")}</ol>`; }
+    if (r.mode === "daily") { const d = Plan.dayDoc(r.date).blocks, rows = Plan.planFor(r.date).rows; if (rows.length > 1) steps = `<ol class="steps swipe">${rows.map(b => `<li class="${b === r.block ? "on" : d[b] ? "did" : ""}">${b === r.block || d[b] ? `<span ${b === r.block ? 'aria-current="step"' : ""}>${d[b] ? icon("check") : ""}${esc(Plan.block(b).name)}</span>` : `<button data-act="block" data-v="${b}">${esc(Plan.block(b).name)}</button>`}</li>`).join("")}</ol>`; }
     else if (n > 1) steps = `<ol class="steps">${specs.map((p, i) => `<li class="${i === r.p ? "on" : i < r.p ? "did" : ""}"><span>${i < r.p ? icon("check") : ""}${esc(p.name)}</span></li>`).join("")}</ol>`;
     const body = P.wait ? Wait(P, n) : { set: Questions, sprint: Sprint, code: Code, talk: Talk, game: Game, case: Case }[P.kind](P);
     const set = P.kind === "set" && !P.wait && P.stage === "go", done = set ? (P.endless ? 0 : (P.i + (P.ans[P.i] && P.ans[P.i].over ? 1 : 0)) / P.qs.length) : 0;
-    return `<header class="bar"><div><p class="mode">${mode}</p><h1>${esc(r.mode === "daily" ? Plan.BLOCK[r.block].name : chosen(r) || t.name)}</h1></div><p class="clock" hidden>${icon("clock")}<b id="clock"></b> <span id="clockword"></span></p>${r.opt.race ? `<button data-act="raceout">Stop here</button>` : `<button data-act="leave"><span class="wide">Save and leave</span><span class="slim">Leave</span></button>`}</header>${r.opt.race ? Race.Strip() : ""}${steps}${set ? `<div class="prog" role="progressbar" aria-label="Progress" aria-valuenow="${Math.round(done * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${done * 100}%"></i></div>` : ""}${body}`;
+    return `<header class="bar"><div><p class="mode">${mode}</p><h1>${esc(r.mode === "daily" ? Plan.block(r.block).name : chosen(r) || t.name)}</h1></div><p class="clock" hidden>${icon("clock")}<b id="clock"></b> <span id="clockword"></span></p>${r.opt.race ? `<button data-act="raceout">Stop here</button>` : `<button data-act="leave"><span class="wide">Save and leave</span><span class="slim">Leave</span></button>`}</header>${r.opt.race ? Race.Strip() : ""}${steps}${set ? `<div class="prog" role="progressbar" aria-label="Progress" aria-valuenow="${Math.round(done * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${done * 100}%"></i></div>` : ""}${body}`;
   }
   /* a set made of kinds you picked yourself is named after them, not "Your weak spots" */
   function chosen(r) { const o = r.test === "weak" && r.opt && r.opt.only; if (!o || !o.length) return ""; const at = o[0].indexOf(":"), b = o[0].slice(0, at), t = o[0].slice(at + 1); if (o.length === 1) return typeName(b, t); const l = Learn.forType(b, t); return l ? l.t : ""; }
@@ -272,7 +279,7 @@ window.Runner = (function () {
   const fastest = (q, stat) => { const f = Fast.how(q, stat); return f ? `<p class="fast">${icon("bolt")}<span><b>Fastest way</b> ${esc(f)}</span></p>` : ""; };
   const lessonLink = (stat, type) => { const l = real() ? null : Learn.forType(stat, type); return l ? `<p class="tolesson"><a href="#l-${l.id}">${icon("learn")}Read the lesson: ${esc(l.t)}</a></p>` : ""; };
   /* how long it took against the time the real test gives */
-  function took(P, q, a) { const lim = q.pace || P.pace, t = a.t || 0; if (!lim || t < 1 || a.gave) return ""; const over = t > lim * 1.05; return `<p class="tell took ${over ? "slow" : ""}">${icon("clock")}You took ${clockText(t)}. ${q.bank ? "Aim for" : "The real test gives"} about ${clockText(lim)}.</p>`; }
+  function took(P, q, a) { const lim = q.pace || P.pace, t = a.t || 0; if (!lim || t < 1 || a.gave) return ""; const over = t > lim * 1.05; return `<p class="tell took ${over ? "slow" : ""}">${icon("clock")}You took ${clockText(t)}. ${q.bank ? "Aim for" : R.run.opt.lv ? "Your level gives" : "The real test gives"} about ${clockText(lim)}.</p>`; }
   /* the two buttons for a question he marks himself */
   const how = (a, i) => `<div class="how"><p>${a.v === undefined ? "How did you go?" : a.v ? "You got it right." : "You didn't get this one."}</p><div class="opts three">${[["1", "I got it right", "right"], ["0", "I didn't", "wrong"]].map(([v, t, c], k) => `<button data-act="${i === undefined ? "pick" : "selfpick"}" data-v="${i === undefined ? v : `${i}:${v}`}" aria-pressed="${a.v === +v}" class="${a.v === +v ? c : ""}">${i === undefined ? `<kbd>${k + 1}</kbd>` : ""}<span>${t}</span></button>`).join("")}</div></div>`;
   function feedback(P, q, a) {
@@ -295,7 +302,7 @@ window.Runner = (function () {
       const n = P.done.length, l = P.done[n - 1];
       const fast = testOf(R.run.test).speed, way = R.run.opt.seed || R.run.mode === "daily" || n ? "" : Choices.Pick("", "tapflip", P.tap ? 1 : 0);
       if (fast) return `<section class="card mid">${Pebble.draw("open")}<h2>${UI.spell(P.len)}${P.op ? `, ${Gen.OPS[P.op].toLowerCase()} only` : ""}</h2><p class="lead">${P.tap ? "Pick the right answer. A wrong one takes one off your score." : "Type the answer. It moves on by itself as soon as you're right."} No calculator, no paper.</p>${way}<button class="go" data-act="sprint" data-focus>Start <kbd>Enter</kbd></button></section>`;
-      return `<section class="card mid">${Pebble.draw(l ? "happy" : "open", { up: !!l })}${l ? `<p class="score">${l.n}</p><p class="lead">Round ${n} of ${P.count}.${l.slow ? ` Slowest: ${Gen.OPS[l.slow].toLowerCase()}, ${l.secs.toFixed(1)} seconds each.` : ""}</p>` : `<p class="lead">${P.tap ? "Pick the right answer. A wrong one takes one off your score." : "Type the answer. It moves on by itself as soon as you're right."} Aim for ${TARGET} in 2 minutes.</p>${way}<fieldset class="pick"><legend>Level</legend>${[["std", "Whole numbers"], ["hard", "Decimals, percentages, fractions"]].map(([v, x]) => `<label><input type="radio" name="level" value="${v}" ${P.level === v ? "checked" : ""}> ${x}</label>`).join("")}</fieldset>`}<button class="go" data-act="sprint" data-focus>Start round ${n + 1} <kbd>Enter</kbd></button></section>`;
+      return `<section class="card mid">${Pebble.draw(l ? "happy" : "open", { up: !!l })}${l ? `<p class="score">${l.n}</p><p class="lead">Round ${n} of ${P.count}.${l.slow ? ` Slowest: ${Climb.opName(l.slow).toLowerCase()}, ${l.secs.toFixed(1)} seconds each.` : ""}${P.lv && n === P.count - 1 ? " The last one is a level harder." : ""}</p>` : P.lv ? `<p class="lead">Type the answer. It moves on by itself as soon as you're right. The first round is a warm-up, and the last one is a level harder.</p><p class="tell">${esc(Climb.goal("maths", P.lv))}</p>` : `<p class="lead">${P.tap ? "Pick the right answer. A wrong one takes one off your score." : "Type the answer. It moves on by itself as soon as you're right."} Aim for ${TARGET} in 2 minutes.</p>${way}<fieldset class="pick"><legend>Level</legend>${[["std", "Whole numbers"], ["hard", "Decimals, percentages, fractions"]].map(([v, x]) => `<label><input type="radio" name="level" value="${v}" ${P.level === v ? "checked" : ""}> ${x}</label>`).join("")}</fieldset>`}<button class="go" data-act="sprint" data-focus>Start round ${n + 1}${P.lv ? `, level ${Climb.roundLv(P.lv, n)}` : ""} <kbd>Enter</kbd></button></section>`;
     }
     return `<section class="card mid sprint"><p class="count"><span>${P.count > 1 ? `Round ${P.done.length + 1} of ${P.count}` : UI.spell(P.len || 120)}</span><b><span id="sn">0</span> done</b></p><p class="sum" id="sq"></p>${P.tap ? `<div class="opts short" id="sopts" role="group" aria-label="Answers"></div>` : CodeKeys.digits("sa", `<input id="sa" data-focus autocomplete="off" inputmode="decimal" aria-label="Answer">`)}</section>`;
   }
@@ -314,7 +321,7 @@ window.Runner = (function () {
     setTimeout(() => { if (live !== me || P.stage !== "play" || !$("sopts")) return; me.held = 0; me.t = performance.now(); sprintNext(P); }, 1300);
   }
   /* the next sum: not the same one twice in a row, and only the kind he picked */
-  function nextSum(dice, P, last) { let q, k = 0; do q = Gen.sprintQ(dice, /^(dec|pct|frc)$/.test(P.op) ? "hard" : P.level); while (k++ < 400 && ((last && q.q === last.q) || (P.op && q.op !== P.op))); return q; }
+  function nextSum(dice, P, last) { if (P.lv) { let q, k = 0; do q = Climb.sum(dice, Climb.roundLv(P.lv, P.done.length)); while (k++ < 50 && last && q.q === last.q); return q; } let q, k = 0; do q = Gen.sprintQ(dice, /^(dec|pct|frc)$/.test(P.op) ? "hard" : P.level); while (k++ < 400 && ((last && q.q === last.q) || (P.op && q.op !== P.op))); return q; }
   function sprintNext(P) {
     live.q = nextSum(live.dice, P, live.q); $("sq").textContent = live.q.q; if (!P.tap) return;
     const val = Math.round(live.q.a * 1e6) / 1e6, c = Choices.four({ k: "type", q: "", val, exact: 1, ans: String(val).replace("-", "−") }, live.mix); live.opts = c.opts; live.at = c.a;
@@ -324,9 +331,9 @@ window.Runner = (function () {
     const P = part(), slow = Object.entries(live.times).filter(([, x]) => x[1] > 1).map(([k, x]) => [k, x[0] / x[1]]).sort((a, b) => b[1] - a[1])[0];
     P.spent = Math.max(P.spent, P.len || 120); P.done.push({ n: live.n, slow: slow ? slow[0] : "", secs: slow ? slow[1] : 0 }); live = null; P.stage = "ready";
     if (P.done.length < P.count) return R.show();
-    const best = P.done.reduce((a, b) => (b.n > a.n ? b : a));
+    const best = (P.lv ? P.done.slice(1) : P.done).reduce((a, b) => (b.n > a.n ? b : a));
     if (testOf(R.run.test).speed) { R.run.results.push({ name: P.name, kind: "sprint", score: best.n, text: `${best.n} in ${UI.spell(P.len)}`, slow: best.slow, count: Math.round(best.n / P.len * 600) / 10 }); nextPart(); if (R.run) R.show(1); return; }
-    R.run.results.push({ name: P.name, kind: "sprint", score: best.n, text: `Best ${best.n}`, slow: P.done[P.done.length - 1].slow || best.slow, count: best.n }); nextPart(); if (R.run) R.show(1);
+    R.run.results.push({ name: P.name, kind: "sprint", score: best.n, text: `Best ${best.n}${P.lv ? `, level ${P.lv}` : ""}`, slow: P.done[P.done.length - 1].slow || best.slow, count: best.n }); nextPart(); if (R.run) R.show(1);
   }
 
   /* ---------- coding ---------- */
@@ -346,9 +353,19 @@ window.Runner = (function () {
     const n = l.filter(x => x.done).length;
     return `<details class="qa lead" ${open ? "open" : ""}><summary><span>Can't do it yet? Easier ones first</span><em>${n ? `${n} of ${l.length} done` : `${l.length} to try`}</em></summary><div class="inside">${Steps.rows(p.id, "codestep")}${n === l.length ? `<p class="tell">You've done all of them, so you have every piece you need. Try this one again.</p>` : ""}</div></details>`;
   }
+  /* the three steps of a day: what comes after this one */
+  const sample = t => `<pre>${esc(t).replace(/  ( +)#/g, '  <span class="gap">$1</span>#')}</pre>`;
+  const onward = ok => { const n = R.run.opt.trio && Ladders.get(R.run.opt.trio).steps[R.run.p + 1]; return !n ? "Finish" : ok ? `Next: step ${R.run.p + 2}, ${esc(problem(n[0]).title)}` : `Go on to step ${R.run.p + 2}`; };
+  /* above the problem in the daily: which step you're on, the idea they share, and your own code from the steps before */
+  function Rungs(P) {
+    const r = R.run, s = Ladders.get(r.opt.trio), i = r.p, was = r.parts.slice(0, i), back = was[i - 1];
+    return `<ol class="rungs">${s.steps.map(([id], k) => `<li class="${k < i ? (r.parts[k].won ? "did" : "past") : k === i ? "on" : ""}" ${k === i ? 'aria-current="step"' : ""}><i>${k < i && r.parts[k].won ? icon("check") : k + 1}</i><span>${esc(problem(id).title)}</span></li>`).join("")}</ol>
+      <div class="idea"><p>${i ? `<b>What's new in step ${i + 1}:</b> ${s.steps[i][1]}` : `<b>${esc(s.name)}.</b> ${s.idea}`}</p>${i ? "" : `${sample(s.eg)}`}</div>
+      ${i ? `<details class="qa lead"><summary><span>${back.won ? `Look back at your code from step ${i}` : `One way to do step ${i}`}</span></summary><div class="inside"><pre>${esc(back.won ? back.code : problem(back.home).solution)}</pre></div></details><details class="qa lead"><summary><span>The idea again: ${esc(s.name.toLowerCase())}</span></summary><div class="inside"><p>${s.idea}</p>${sample(s.eg)}</div></details>` : ""}`;
+  }
   /* under the check: where to go after getting it right, or what to try first after two misses */
   function solvedNow(P, p) {
-    const fin = main => `<button class="${main ? "go" : "quiet"}" data-act="codestop">${real() ? "Hand it in" : "Finish"}</button>`, off = Steps.flagged(p.id) && !real() ? `<p class="flagask">You flagged this one. <button data-act="codeflag">Take the flag off</button></p>` : ""; Steps.got(p.id);
+    const fin = main => `<button class="${main ? "go" : "quiet"}" data-act="codestop">${real() ? "Hand it in" : P.home ? onward(P.won) : "Finish"}</button>`, off = Steps.flagged(p.id) && !real() ? `<p class="flagask">You flagged this one. <button data-act="codeflag">Take the flag off</button></p>` : ""; Steps.got(p.id);
     const up = !real() && P.trail && P.trail.length ? problem(P.trail[P.trail.length - 1]) : null; if (!up) return fin(1) + off;
     const n = Steps.next(up.id); return `<p class="row">${n && n.id !== p.id ? `<button class="go" data-act="codenext" data-v="${n.id}">Next easier one: ${esc(n.title)}</button><button data-act="codeback">Back to ${esc(up.title)}</button>` : `<button class="go" data-act="codeback">Now try ${esc(up.title)} again</button>`}${fin()}</p>${off}`;
   }
@@ -360,12 +377,12 @@ window.Runner = (function () {
   function turnTo(P, id) { if ($("code")) saveCode(P.id, $("code").value); Object.assign(P, { id, text: undefined, shown: "", out: "", tries: 0, solved: false, good: 0, lead: 0 }); keep(); }
   const pyShow = v => (v === true ? "True" : v === false ? "False" : v === null ? "None" : Array.isArray(v) ? `[${v.map(pyShow).join(", ")}]` : typeof v === "object" ? `{${Object.entries(v).map(([k, x]) => `"${k}": ${pyShow(x)}`).join(", ")}}` : typeof v === "string" ? JSON.stringify(v) : Number.isInteger(v) ? String(v) : String(Math.round(v * 1e6) / 1e6));
   function Code(P) {
-    const p = problem(P.id), prac = !real(), order = ordered(p.id), up = prac && P.trail && P.trail.length ? problem(P.trail[P.trail.length - 1]) : null, codes = Store.get("code").codes || {}, text = P.text !== undefined ? P.text : (prac && codes[p.id]) || p.starter; P.text = text;
-    return `<div class="two even"><div class="side"><section class="card">${up ? `<p class="upto"><button class="quiet" data-act="codeback">${icon("left")}Back to ${esc(up.title)}</button></p>` : ""}<p class="count"><span>${p.level}${prac ? `, ${order === Steps.ORDER ? "number" : "problem"} ${order.indexOf(p.id) + 1} of ${order.length}` : ""}</span></p>${prac ? `<div class="phead"><h2>${esc(p.title)}</h2>${flagBtn(p.id)}<button data-act="codego" data-v="-1" aria-label="Previous problem" title="Previous problem">${icon("left")}</button><button data-act="codego" data-v="1" aria-label="Next problem" title="Next problem">${icon("right")}</button></div>` : `<div class="phead"><h2>${esc(p.title)}</h2>${flagBtn(p.id)}</div>`}${p.desc}<div class="egs">${p.tests.slice(0, 2).map(t => `<p><code>${esc(`${p.fn}(${t.args.map(pyShow).join(", ")})`)}</code> ${p.mode === "print" ? `prints <code>${esc(t.expected.replace(/\n/g, ", "))}</code>` : `gives <code>${esc(pyShow(t.expected))}</code>`}</p>`).join("")}</div>
+    const p = problem(P.id), prac = !real(), day = P.home && P.id === P.home, order = ordered(p.id), up = prac && P.trail && P.trail.length ? problem(P.trail[P.trail.length - 1]) : null, codes = Store.get("code").codes || {}, text = P.text !== undefined ? P.text : (prac && codes[p.id]) || p.starter; P.text = text;
+    return `<div class="two even"><div class="side"><section class="card">${up ? `<p class="upto"><button class="quiet" data-act="codeback">${icon("left")}Back to ${esc(up.title)}</button></p>` : ""}${day ? Rungs(P) : `<p class="count"><span>${p.level}${prac && !P.home ? `, ${order === Steps.ORDER ? "number" : "problem"} ${order.indexOf(p.id) + 1} of ${order.length}` : ""}</span></p>`}${prac && !P.home ? `<div class="phead"><h2>${esc(p.title)}</h2>${flagBtn(p.id)}<button data-act="codego" data-v="-1" aria-label="Previous problem" title="Previous problem">${icon("left")}</button><button data-act="codego" data-v="1" aria-label="Next problem" title="Next problem">${icon("right")}</button></div>` : `<div class="phead"><h2>${esc(p.title)}</h2>${flagBtn(p.id)}</div>`}${p.desc}<div class="egs">${p.tests.slice(0, 2).map(t => `<p><code>${esc(`${p.fn}(${t.args.map(pyShow).join(", ")})`)}</code> ${p.mode === "print" ? `prints <code>${esc(t.expected.replace(/\n/g, ", "))}</code>` : `gives <code>${esc(pyShow(t.expected))}</code>`}</p>`).join("")}</div>
       ${P.shown === "hint" ? `<div class="hint"><b>${esc(p.pattern)}</b><div>${p.hint}</div></div>` : P.shown === "answer" ? `<div class="hint"><p>One way to do it. Read it, clear yours, then write it again without looking.</p><pre>${esc(p.solution)}</pre></div>` : ""}
-      ${prac ? `${stuck(P, p)}<p class="row"><button data-act="codehint">${P.shown === "hint" ? "Hide hint" : "Hint"}</button><button data-act="codeanswer">${P.shown === "answer" ? "Hide answer" : "Show an answer"}</button><button class="quiet" data-act="codeknown">I've done this one, next please</button></p>` : `<p class="tell">Hints are off in the timed test.</p>`}</section></div>
+      ${prac ? `${stuck(P, p)}<p class="row"><button data-act="codehint">${P.shown === "hint" ? "Hide hint" : "Hint"}</button><button data-act="codeanswer">${P.shown === "answer" ? "Hide answer" : "Show an answer"}</button>${P.home ? "" : `<button class="quiet" data-act="codeknown">I've done this one, next please</button>`}</p>${day ? `<p class="fit"><span class="tell">Not the right level?</span>${Ladders.at(R.run.opt.trio) ? `<button class="quiet" data-act="codelevel" data-v="-1">Easier</button>` : ""}<button class="quiet" data-act="codelevel" data-v="1">Harder</button></p>` : ""}` : `<p class="tell">Hints are off in the timed test.</p>`}</section></div>
       <section class="card edit"><label for="code">Your code</label><div class="pad"><pre id="gut" aria-hidden="true"></pre><textarea id="code" class="mono" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off">${esc(text)}</textarea></div>${CodeKeys.html("code")}
-      <p class="row"><button class="go" data-act="check" id="check" disabled>Getting Python ready…</button><button data-act="try" id="try" disabled>Run it</button><button class="quiet" data-act="wipe">Start over</button><button class="quiet" data-act="codestop">${real() ? "Hand it in" : "Finish"}</button></p><div id="out" aria-live="polite">${P.out || ""}</div>${prac ? helper("Ask Claude for a hint", "What are you stuck on? (optional)") : ""}</section></div>`;
+      <p class="row"><button class="go" data-act="check" id="check" disabled>Getting Python ready…</button><button data-act="try" id="try" disabled>Run it</button><button class="quiet" data-act="wipe">Start over</button><button class="quiet" data-act="codestop">${real() ? "Hand it in" : P.home ? (P.won ? onward(1) : onward()) : "Finish"}</button></p><div id="out" aria-live="polite">${P.out || ""}</div>${prac ? helper("Ask Claude for a hint", "What are you stuck on? (optional)") : ""}</section></div>`;
   }
   function codeReady(P) {
     const box = $("code"), gut = $("gut"), lines = () => { const on = CodeKeys.row(box); gut.innerHTML = box.value.split("\n").map((_, i) => (i + 1 === on ? `<b>${i + 1}</b>` : i + 1)).join("\n"); };
@@ -392,7 +409,7 @@ window.Runner = (function () {
      After the marks: one thing to fix, and the same question again, with the tries side by side.
      P is the newest try. P.tries holds the ones before it, and P.fix is what this one is meant to fix. */
   const talkOf = id => TALK.find(q => q.id === id), LIMIT = 120, FEW = 15;
-  function pickTalk(only, used) { const seen = Store.get("talk").asked || {}, l = TALK.filter(q => (!only || q.t === only) && !used.includes(q.id)); return (l.length ? l : TALK).map((q, i) => [q, i]).sort((a, b) => (seen[a[0].id] || "").localeCompare(seen[b[0].id] || "") || a[1] - b[1])[0][0].id; }
+  function pickTalk(only, used) { const seen = Store.get("talk").asked || {}, l = TALK.filter(q => (!only || !only.length || [].concat(only).includes(q.t)) && !used.includes(q.id)); return (l.length ? l : TALK).map((q, i) => [q, i]).sort((a, b) => (seen[a[0].id] || "").localeCompare(seen[b[0].id] || "") || a[1] - b[1])[0][0].id; }
   const inRun = () => R.run.parts.slice(0, R.run.p).map(x => x.story).filter(Boolean);      /* the stories already told in this one */
   const tryOf = P => ({ text: (P.text || "").slice(0, 6000), said: Math.round(P.said || 0), mark: P.mark || undefined, reply: P.reply || undefined, story: P.story || undefined, at: Date.now() });
   const keepTries = P => (P.tries.length > 4 ? [P.tries[0]].concat(P.tries.slice(-3)) : P.tries);
@@ -550,7 +567,9 @@ window.Runner = (function () {
     talkdone() { const P = part(); if ($("mine")) P.text = $("mine").value; const t = Store.get("talk"); t.asked = t.asked || {}; t.asked[P.id] = R.run.date; Store.set("talk", t); R.run.results.push({ name: P.name, kind: "talk", text: talkText(P) }); stopLive(true); nextPart(); if (R.run) R.show(1); },
     casedone() { R.run.results.push({ name: "Case", kind: "case", text: "Done" }); nextPart(); },
     play() { const P = part(); P.stage = "play"; R.show(1); Games.play(P.game, $("game"), r => { if (part() !== P) return; R.run.results.push({ name: P.name, kind: "game", score: r.score, max: r.max, text: r.text, notes: r.notes, count: r.max ? undefined : r.score }); nextPart(); if (R.run) R.show(1); }); },
-    codehint() { const P = part(); P.shown = P.shown === "hint" ? "" : "hint"; R.show(); }, codeanswer() { const P = part(); P.shown = P.shown === "answer" ? "" : "answer"; R.show(); },
+    codehint() { const P = part(); P.shown = P.shown === "hint" ? "" : "hint"; R.show(); }, codeanswer() { const P = part(); P.shown = P.shown === "answer" ? "" : "answer"; if (P.id === P.home && !P.won) P.peek = 1; R.show(); },
+    /* today's three are too easy or too hard: take the next or the last level's */
+    codelevel(d) { if ($("code")) saveCode(part().id, $("code").value); Climb.codeMove(+d); R.run = null; startBlock("code", 1); },
     codego(d) { const P = part(), l = ordered(P.id); turnTo(P, l[(l.indexOf(P.id) + +d + l.length) % l.length]); P.trail = null; R.show(); const b = document.querySelector(`[data-act="codego"][data-v="${d}"]`); if (b) b.focus({ preventScroll: true }); },
     codeknown() { const P = part(), c = Store.get("code"), up = P.trail && P.trail.pop(); c.solved = c.solved || {}; c.solved[P.id] = c.solved[P.id] || "before"; Store.set("code", c); const l = ordered(P.id); turnTo(P, up || (l === Steps.ORDER ? l[(l.indexOf(P.id) + 1) % l.length] : nextProblem())); R.show(); },
     codeflag() { const P = part(); if ($("code")) P.text = $("code").value; Steps.flag(P.id); if (/data-act="codeflag"/.test(P.out || "")) P.out = P.out.replace(/<(p|span) class="flagask">.*?<\/\1>/, ""); R.show(); const b = document.querySelector(".flagb"); if (b) b.focus({ preventScroll: true }); },
@@ -561,19 +580,22 @@ window.Runner = (function () {
     wipe() { const P = part(), b = $("code"); if (b.value === problem(P.id).starter) return; P.old = b.value; b.value = problem(P.id).starter; b.dispatchEvent(new Event("input")); $("out").innerHTML = `<p class="say">Cleared. <button class="quiet" data-act="unwipe">Undo</button></p>`; },
     unwipe() { const b = $("code"); b.value = part().old; b.dispatchEvent(new Event("input")); $("out").innerHTML = ""; },
     check() {
-      if (!Py.ready() || !$("code")) return; const P = part(), p = problem(P.id); P.text = $("code").value; P.tries++;
+      if (!Py.ready() || !$("code")) return; const P = part(), p = problem(P.id); P.text = $("code").value; P.tries++; if (P.id === P.home && !P.won) P.all = (P.all || 0) + 1;
       let r; try { r = Py.check(P.text, p); } catch (e) { r = { error: "Something went wrong running that. " + e.message, results: [] }; }
       const good = r.results.filter(x => x.ok).length, all = !r.error && good === p.tests.length, bad = r.results.filter(x => !x.ok)[0]; P.good = good;
       if (r.error) P.out = `<div class="fb no"><h3>${icon("cross")}It didn't run</h3><pre>${esc(r.error)}</pre></div>`;
       else P.out = `<div class="fb ${all ? "ok" : "no"}"><h3>${Pebble.head(all ? "happy" : "oops")}${all ? "All tests pass" : `${good} of ${p.tests.length} tests pass`}</h3>${bad && !real() ? `<div class="test"><code>${esc(bad.call)}</code><p>Should be <code>${esc(bad.expected)}</code></p><p>${bad.error ? "Error" : "Yours gave"} <code>${esc(bad.got)}</code></p>${bad.note ? `<p><b>${esc(bad.note)}</b></p>` : ""}</div>` : ""}${p.tests.length - good > 1 && !real() ? "<p>Fix this one first, then check again.</p>" : ""}</div>`;
-      const c = Store.get("code"); c.codes = c.codes || {}; c.codes[p.id] = P.text; if (all) { P.solved = true; c.solved = c.solved || {}; c.solved[p.id] = R.run.date; }
+      const c = Store.get("code"); c.codes = c.codes || {}; c.codes[p.id] = P.text; if (all) { P.solved = true; if (P.id === P.home) { P.won = 1; P.code = P.text; } c.solved = c.solved || {}; c.solved[p.id] = R.run.date; }
       Store.set("code", c); P.out += all ? solvedNow(P, p) : real() ? "" : stuckNow(P, p); $("out").innerHTML = P.out; keep();
     },
     try() {
       if (!Py.ready()) return; const P = part(); let r; P.text = $("code").value; try { r = Py.scratch(P.text); } catch (e) { r = { error: e.message, out: "" }; }
       P.out = `<div class="fb ${r.error ? "no" : ""}">${r.error ? `<h3>${icon("cross")}It didn't run</h3><pre>${esc(r.error)}</pre>` : ""}${r.out ? `<p>It printed:</p><pre>${esc(r.out)}</pre>` : r.error ? "" : `<p>It ran, but printed nothing. Add a line at the bottom such as <code>print(${esc(problem(P.id).fn)}(…))</code> to see what comes back.</p>`}</div>`; $("out").innerHTML = P.out; keep();
     },
-    codestop() { const P = part(), p = problem(P.id); P.text = $("code") ? $("code").value : P.text; saveCode(P.id, P.text); const s = P.solved ? 1 : (P.good || 0) / p.tests.length; R.run.results.push({ name: p.title, kind: "code", score: Math.round(s * 100) / 100, max: 1, text: P.solved ? `Solved${P.tries > 1 ? ` in ${P.tries} tries` : " first try"}` : P.good ? `${P.good} of ${p.tests.length} tests pass` : "Not solved yet" }); nextPart(); if (R.run) R.show(1); },
+    codestop() {
+      const P = part(), p = problem(P.id); P.text = $("code") ? $("code").value : P.text; saveCode(P.id, P.text);
+      if (P.home) { const h = problem(P.home); if (P.won) P.text = P.code; else if (P.id !== P.home) P.text = (Store.get("code").codes || {})[P.home] || h.starter; P.id = P.home; R.run.results.push({ name: h.title, kind: "code", score: P.won ? 1 : 0, max: 1, text: P.won ? `Solved${P.all > 1 ? ` in ${P.all} tries` : " first try"}${P.peek ? ", after seeing an answer" : ""}` : "Not solved yet" }); nextPart(); if (R.run) R.show(1); return; }
+      const s = P.solved ? 1 : (P.good || 0) / p.tests.length; R.run.results.push({ name: p.title, kind: "code", score: Math.round(s * 100) / 100, max: 1, text: P.solved ? `Solved${P.tries > 1 ? ` in ${P.tries} tries` : " first try"}` : P.good ? `${P.good} of ${p.tests.length} tests pass` : "Not solved yet" }); nextPart(); if (R.run) R.show(1); },
     ask() {
       const P = part(), x = $("askq").value.trim(), say = x ? `The student asks: "${x.slice(0, 500)}"` : "";
       if (P.kind === "code") { const p = problem(P.id); return askClaude($("helped"), `The student is new to Python and stuck on this practice problem.\nProblem: ${p.desc.replace(/<[^>]+>/g, " ")}\nTheir code:\n${($("code") ? $("code").value : "").slice(0, 4000)}\nLast test result: ${(P.out || "not run yet").replace(/<[^>]+>/g, " ").slice(0, 1200)}\n${say}\n\nGive one hint about the next thing to fix, in under 80 words. Point at the exact line. Do not write the full solution.`); }
@@ -635,8 +657,8 @@ window.Runner = (function () {
   /* ---------- coming back after a reload ---------- */
   function restore(saved) {
     let was = saved; if (!was) { try { was = JSON.parse(localStorage.getItem(KEY)); } catch (e) { was = null; } } if (!was) return;
-    const okay = r => r && r.v === 2 && r.parts && r.parts[r.p] && testOf(r.test) && (r.mode === "daily" ? r.date === today() : Date.now() - r.at < 14 * 864e5);
-    Object.entries(was.parked || {}).forEach(([k, r]) => { if (okay(r)) R.parked[k] = r; }); if (okay(was.run)) { R.run = was.run; calm(part()); }
+    const okay = r => r && r.v === 2 && r.parts && r.parts[r.p] && testOf(r.test) && (!(r.opt && r.opt.trio) || Ladders.get(r.opt.trio)) && (r.mode === "daily" ? r.date === today() : Date.now() - r.at < 14 * 864e5);
+    Object.entries(was.parked || {}).forEach(([k, r]) => { if (okay(r) && !old1(r)) R.parked[k] = r; }); if (okay(was.run)) { R.run = was.run; calm(part()); }
     [R.run].concat(Object.values(R.parked)).forEach(r => { const P = r && r.parts[r.p]; if (P && (P.stage === "loading" || P.stage === "nosql")) { P.stage = "loading"; if (R.run === r) needSql(P); } });
   }
   const resumeSafe = key => { resume(key); const P = part(); if (P && P.qs && P.qs.some(q => q.find || q.near)) { needSql(P); R.show(); } };

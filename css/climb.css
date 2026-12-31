@@ -1,0 +1,62 @@
+/* The daily getting harder: levels, the three coding steps, and the topics you add yourself. */
+.rungs2 { display: flex; gap: 3px; align-items: center; min-width: 0; }
+.rungs2 b { flex: 1; height: 12px; min-width: 4px; max-width: 22px; border-radius: 99px; background: var(--sunk); }
+.rungs2 b.on { background: var(--accent); }
+.levels .top { align-items: center; }
+.levels .top button { min-height: 44px; }
+.levels ul { display: grid; gap: 4px; }
+.levels li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 1fr) 62px; gap: 14px; align-items: center; min-height: 40px; }
+.levels li > span:first-child { font-weight: 700; line-height: 1.3; }
+.levels li:has(.stepper) { grid-template-columns: minmax(0, 1fr) auto; min-height: 50px; }
+.levels em { font-style: normal; color: var(--soft); font-size: 15px; text-align: right; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.stepper b { min-width: 34px; text-align: center; font-weight: 800; font-size: 18px; }
+.stepper button { width: 46px; min-height: 44px; padding: 0; font-size: 22px; line-height: 1; justify-content: center; }
+
+.climbed { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 220px); gap: 8px 24px; align-items: center; }
+.climbed h2 { margin: 0; } .climbed p { margin: 4px 0 0; }
+.climbed.rose { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 35%, var(--card)); }
+.climbed.rose .rungs2 b.on { background: var(--ok); } .climbed.rose .rungs2 b:not(.on) { background: color-mix(in srgb, var(--ok) 18%, var(--card)); }
+.climbed .rungs2 b { height: 16px; }
+.lvdays { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.lvdays li { display: grid; gap: 6px; padding: 12px 14px; background: var(--sunk); border-radius: var(--r2); align-content: start; }
+.lvdays .spark { width: 100%; } .lvdays .rungs2 { min-height: 32px; } .lvdays .rungs2 b:not(.on) { background: color-mix(in srgb, var(--soft) 22%, var(--sunk)); }
+.lvdays li > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; align-items: baseline; }
+.lvdays em { font-style: normal; font-weight: 800; } .lvdays small { color: var(--soft); font-size: 14px; } .lvdays small.good { color: var(--ok); }
+
+/* the three steps above a coding problem */
+.rungs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rungs li { display: grid; justify-items: center; gap: 6px; text-align: center; position: relative; color: var(--soft); font-size: 14px; font-weight: 700; line-height: 1.25; }
+.rungs i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--peb1, 50%); background: var(--sunk); font-style: normal; font-weight: 800; font-size: 16px; position: relative; z-index: 1; }
+.rungs i .ic { width: 18px; height: 18px; }
+.rungs li + li::before { content: ""; position: absolute; top: 15px; right: calc(50% + 24px); width: calc(100% - 40px); height: 4px; border-radius: 99px; background: var(--sunk); }
+.rungs .did i { background: var(--ok-bg); color: var(--ok); }
+.rungs .on { color: var(--text); } .rungs .on i { background: var(--accent); color: light-dark(#fff, #10222c); }
+.rungs .did + li::before { background: color-mix(in srgb, var(--ok) 45%, var(--card)); }
+.idea { background: var(--tint); border-radius: var(--r2); padding: 12px 16px; display: grid; gap: 10px; }
+.idea p { margin: 0; } .idea pre { margin: 0; background: var(--card); }
+.fit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; }
+.fit button { min-height: 44px; }
+
+/* your own topics */
+.addrow { justify-content: center; }
+.mytopics > ul { display: grid; gap: 10px; }
+.mytopics > ul > li { border: 2px solid var(--line); border-radius: var(--r2); overflow: hidden; }
+.mytopics > ul > li > .top { padding: 10px 14px; align-items: center; }
+.mytopic { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; padding: 10px 14px; border: 0; background: none; box-shadow: none; border-radius: 0; text-align: left; font-weight: 600; }
+.mytopic:active { transform: none; }
+.mytopic b { display: block; font-weight: 800; } .mytopic small { display: block; color: var(--soft); line-height: 1.4; }
+.mytopic > .ic { width: 20px; height: 20px; color: var(--soft); transition: transform .2s; } .mytopics .on .mytopic > .ic { transform: rotate(90deg); }
+.mytopics .inside { padding: 4px 16px 16px; display: grid; gap: 10px; border-top: 1px solid var(--line); } .mytopics .inside h3 { margin: 10px 0 0; font-size: 16px; }
+.addt { width: 100%; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.addt .bits em .ic { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+.addt.did { border-color: var(--k); }
+@container main (max-width: 560px) {
+  .climbed { grid-template-columns: minmax(0, 1fr); }
+  .levels li { grid-template-columns: minmax(0, 1fr) minmax(70px, 110px) 58px; gap: 10px; }
+}
+.pick-track:has(.addt) > h2 { margin-bottom: 12px; }
+/* short examples on a phone: no lining up of the notes at the end, and a long line goes on to the next one in place of being cut off */
+@media (max-width: 560px) { .idea { padding: 12px; } .idea pre, .lead pre { font-size: 13px; padding: 12px; white-space: pre-wrap; } .lead .gap, .idea .gap { display: none; } }
+.addt { gap: 4px 14px; } .addt .bits { border-top: 0; padding-top: 0; }
+.steps.swipe :is(span, button) { min-height: 44px; padding-inline: 16px; }

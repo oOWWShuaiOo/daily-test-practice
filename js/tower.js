@@ -11,14 +11,14 @@ window.Tower = (function () {
   const left = n => { const x = nextOf(n), r = Rocks.nextOf(n); if (r && !(x && x.from < r.from)) return `${r.from - n} more to a hidden rock`; return x ? `${x.from - n} more to ${x.name.toLowerCase()}` : "The stars go on for ever"; };
 
   /* ---------- one stone. Its colour is the kind of thing you did, or plain stone if that was too long ago to know ---------- */
-  const kindOf = a => (!a ? "" : a.video ? "aptitude" : a.block ? Pages.LOOK[a.block][1] : (Runner.testOf(a.test) || {}).track || "drills");
+  const kindOf = a => (!a ? "" : a.video ? "aptitude" : a.block ? Pages.lookAt(a.block)[1] : (Runner.testOf(a.test) || {}).track || "drills");
   const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
   const wide = i => 38 + rnd(i, 1) * 9, lean = i => Math.sin(i * .83) * 4 + Math.sin(i * .13) * 7 * Math.min(1, i / 12);
   const stone = (i, a, x, y, k, more) => { const t = kindOf(a), r = Rocks.at(i); if (r) return `<g class="st gem" ${more || ""}>${Rocks.inTower(r, x, y, wide(i) * k * 1.04, 14.6 * k)}</g>`; return `<g class="st ${t ? "k-" + t : ""}" ${more || ""}>${Pebble.one(x, y, wide(i) * k, 14.6 * k, Pebble.STONE[i % 6])}</g>`; };
   /* a colour stands for a kind of test and for the daily block that shares it */
   const NAME = { trading: "Trading and probability", banking: "Banking and numerical", pe: "Private equity and coding", analytics: "Data and sequences", aptitude: "Reasoning and interviews", consulting: "Consulting and work scenarios", drills: "Drills and mental maths", games: "Games and cases" };
   /* what stone i was for */
-  const nameOf = a => (a.video ? `Video interview, ${a.firm}` : a.block ? Plan.BLOCK[a.block].name : (Runner.testOf(a.test) || { name: "Old test" }).name);
+  const nameOf = a => (a.video ? `Video interview, ${a.firm}` : a.block ? Plan.block(a.block).name : (Runner.testOf(a.test) || { name: "Old test" }).name);
   const byId = () => { const m = {}; list().forEach(a => { m[Math.round(a.id)] = a; }); return m; };
 
   /* ---------- the top of the tower with Pebble on it, for Home and for the result page ---------- */

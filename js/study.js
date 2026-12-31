@@ -22,11 +22,11 @@ window.Study = (function () {
   const val = a => (a.count !== undefined ? a.count : a.pct);
   const history = id => runs().filter(a => a.test === id && val(a) !== undefined);
   function bests() {
-    const by = {}; runs().forEach(a => { if (val(a) === undefined || a.part || !Choices.same(a) || /^mix-|^weak$/.test(a.test) || a.test === "review" || a.test === "retry") return; const t = Runner.testOf(a.test); if (!t || (a.mode !== "real" && !t.drill && t.track !== "games")) return; const b = by[a.test]; if (!b || val(a) > val(b)) by[a.test] = a; });
+    const by = {}; runs().forEach(a => { if (val(a) === undefined || a.part || a.lv || !Choices.same(a) || /^mix-|^weak$/.test(a.test) || a.test === "review" || a.test === "retry") return; const t = Runner.testOf(a.test); if (!t || (a.mode !== "real" && !t.drill && t.track !== "games")) return; const b = by[a.test]; if (!b || val(a) > val(b)) by[a.test] = a; });
     return Object.values(by).sort((a, b) => b.at - a.at);
   }
   /* was this attempt the best so far for its test? */
-  const isBest = a => { if (/^mix-/.test(a.test)) return false; const l = history(a.test).filter(x => x.id !== a.id && x.id < a.id && x.mode === a.mode && !!x.tap === !!a.tap && !x.part); return l.length > 0 && !a.part && val(a) !== undefined && val(a) > Math.max(...l.map(val)); };
+  const isBest = a => { if (/^mix-/.test(a.test) || a.lv) return false; const l = history(a.test).filter(x => x.id !== a.id && x.id < a.id && x.mode === a.mode && !!x.tap === !!a.tap && !x.part && !x.lv); return l.length > 0 && !a.part && val(a) !== undefined && val(a) > Math.max(...l.map(val)); };
 
   /* ---------- time per question against the real limit ---------- */
   function pace(id) {

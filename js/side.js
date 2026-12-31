@@ -18,7 +18,7 @@ window.Side = (function () {
     results: [["results", "Results"], ["tower", "Your tower"], ["dress", "Dress up", "Dress up Pebble"]]
   };
   /* pages one step further in, shown as buttons under the heading */
-  const MORE = { formulas: ["learn", "Formulas"], attempts: ["results", "Past attempts"], weak: ["results", "Weakest topics"], days: ["results", "Past days"], answers: ["results", "Past interviews"] };
+  const MORE = { formulas: ["learn", "Formulas"], attempts: ["results", "Past attempts"], weak: ["results", "Weakest topics"], days: ["results", "Past days"], mydaily: ["daily", "What's in your daily"], answers: ["results", "Past interviews"] };
   const tabOf = to => (MORE[to] ? MORE[to][0] : to), part = to => Object.keys(TABS).find(k => TABS[k].some(t => t[0] === tabOf(to))) || "";
   function tabs(to) {
     const p = part(to), at = tabOf(to); if (!p) return "";

@@ -97,11 +97,11 @@ window.TOPICS = K => {
     ], { tests: ["dashtest", "dacase", "dalong", "pytest"] }),
     topic("code", D, "pe", "code", "Coding in Python", "Problems that run in the page, plus quick theory.", [
       code("warm", "Warm-ups", "Tiny ones that use one idea each", Steps.ORDER),
-      code("loops", "Loops and counting", "Sums, counts and neighbours", ["sum_evens", "count_vowels", "up_days", "biggest_drop", "count_above_average", "fizzBuzz", "running_total", "expected_value"]),
-      code("record", "Keeping a record", "Best so far, streaks and moving averages", ["max_profit", "longest_streak", "longest_run", "second_largest", "worst_fall", "moving_average", "best_spread"]),
-      code("dict", "Dictionaries and tallies", "Count things by name", ["most_common", "positions", "last_prices", "busiest_ticker"]),
-      code("text", "Taking text apart", "Like the coding question in trading tests", ["split_events", "parse_trade", "net_shares", "cash_pnl", "stall_worth", "to_minutes", "average_price", "bad_rows", "fees_paid", "is_palindrome", "reverse_words"]),
-      code("pairs", "Loops inside loops", "Pairs and dice totals", ["has_pair_sum", "dice_ways", "count_up_pairs"]),
+      code("loops", "Loops and counting", "Sums, counts and neighbours", ["sum_evens", "count_vowels", "up_days", "biggest_drop", "count_above_average", "fizzBuzz", "running_total", "expected_value", "closest_to_average", "last_n_average", "take_turns", "smaller_each", "keep_half"]),
+      code("record", "Keeping a record", "Best so far, streaks and moving averages", ["max_profit", "longest_streak", "longest_run", "second_largest", "worst_fall", "moving_average", "best_spread", "median", "lowest_point", "best_window", "deepest"]),
+      code("dict", "Dictionaries and tallies", "Count things by name", ["most_common", "positions", "last_prices", "busiest_ticker", "basket_cost", "add_trade", "price_moves", "fruit_left"]),
+      code("text", "Taking text apart", "Like the coding question in trading tests", ["split_events", "parse_trade", "net_shares", "cash_pnl", "stall_worth", "to_minutes", "average_price", "bad_rows", "fees_paid", "is_palindrome", "reverse_words", "longest_word", "tidy_text", "palindrome_line", "bill_total", "minutes_between", "meeting_total", "split_price", "trade_cash", "lowest_cash", "cash_after_fees", "good_total", "till_after", "best_bid", "sure_profit", "can_trade", "refused", "stall_rules"]),
+      code("pairs", "Loops inside loops", "Pairs and dice totals", ["has_pair_sum", "dice_ways", "count_up_pairs", "three_dice_ways", "first_repeat"]),
       ...(PROBLEMS.some(p => p.level === "Classic") ? [code("classic", "Interview classics", "Two sum, binary search, brackets and more", PROBLEMS.filter(p => p.level === "Classic").map(p => p.id))] : []),
       ex("bigo", "How fast is it?", "Big O, in plain words", "cs", ["How fast"], 45), ex("struct", "Which data structure?", "Lists, sets, dictionaries, stacks and queues", "cs", ["Data structures"], 45), ex("trace", "What does it print?", "Follow a short program by hand", "cs", ["What it prints"], 60)
     ], { counts: [1, 2, 3, 5, 10], n: 2, calc: false, learn: ["parse"], tests: ["b-code", "tradecode"], word: "problem" }),
