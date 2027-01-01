@@ -37,13 +37,13 @@ window.Clash = (function () {
   /* ---------- the clash that's on now: { d, left, total, me, foe }, or null. It can go on after you've stopped, while your friend finishes ---------- */
   const side = (d, n, k, v, off) => ({ n, k, v, kmh: kmh(v), heat: Math.round(heat(d, v) * 100) / 100, off: !!off });
   function game() {
-    const r = Runner.run, mine = r && r.opt && r.opt.clash ? r : null, d = mine && Duel.get(mine.opt.duel); if (mine && (mine.opt.fall || mine.opt.sarge)) return null;
+    const r = Runner.run, mine = r && r.opt && r.opt.clash ? r : null, d = mine && Duel.get(mine.opt.duel); if (mine && mine.opt.fall) return null;
     if (mine && d && d.bot) { const gone = (Date.now() - mine.opt.at) / 1000, f = botAt(d, gone); return { d, left: d.c - gone, total: d.c, me: side(d, "You", Wear.code(), tally(mine.parts[0]).v), foe: side(d, BOTS[d.bot].n, BOTS[d.bot].k, f.v) }; }
-    const R = Race.room && Race.room(); if (!R || !R.v || !R.v.start || !R.d || !R.d.c || R.d.f || R.d.o || (mine && mine.opt.race !== R.code)) return null; const p = Race.rivals()[0], x = Duel.get(R.k), v = mine ? tally(mine.parts[0]).v : x && x.me ? x.me.s : 0;
+    const R = Race.room && Race.room(); if (!R || !R.v || !R.v.start || !R.d || !R.d.c || R.d.f || (mine && mine.opt.race !== R.code)) return null; const p = Race.rivals()[0], x = Duel.get(R.k), v = mine ? tally(mine.parts[0]).v : x && x.me ? x.me.s : 0;
     return { d: R.d, left: R.d.c - (Race.now() - R.v.start) / 1000, total: R.d.c, me: side(R.d, "You", Wear.code(), v), foe: p ? side(R.d, p.n, p.k, p.s, !p.on && !p.d) : side(R.d, "Your friend", "", 0, true) };
   }
   /* the picture stays the same one from start to finish, and is put back after each question */
-  let pic = null; function place() { if (Fall.place() || Sarge.place()) return; const box = $("rollspot"), g = box && game(); if (!g) return; const key = Duel.keyOf(g.d); if (!pic || pic.key !== key) pic = Object.assign(Roll.scene(game), { key }); pic.into(box);
+  let pic = null; function place() { if (Fall.place()) return; const box = $("rollspot"), g = box && game(); if (!g) return; const key = Duel.keyOf(g.d); if (!pic || pic.key !== key) pic = Object.assign(Roll.scene(game), { key }); pic.into(box);
     /* what happened has to be on the screen, even if you'd scrolled down to a long answer */
     const c = document.querySelector(".clashq.yes, .clashq.nope"); if (c) { const t = c.getBoundingClientRect().top; if (t < box.getBoundingClientRect().bottom - 8 || t > innerHeight - 90) c.scrollIntoView({ block: "start" }); } }
 
@@ -55,7 +55,7 @@ window.Clash = (function () {
   const KEYS = ["7", "8", "9", "del", "4", "5", "6", "-", "1", "2", "3", ".", "0", "/", "%", "ok"];
   const pad = () => `<div class="cpad">${KEYS.map(k => (k === "ok" ? `<button class="go" data-act="next">Go</button>` : `<button data-act="clashkey" data-v="${k}" aria-label="${{ del: "Delete", "-": "Minus", ".": "Point", "/": "Over", "%": "Percent" }[k] || k}">${k === "del" ? icon("del") : k === "-" ? "−" : k}</button>`)).join("")}</div>`;
   function Session(r, P) {
-    if (r.opt.fall) return Fall.Session(r, P); if (r.opt.sarge) return Sarge.Session(r, P);
+    if (r.opt.fall) return Fall.Session(r, P);
     const g = game(), d = Duel.get(r.opt.duel) || {}, begun = g ? g.left <= g.total : !!P.shown, head = `<header class="bar clashbar"><div><p class="mode">Rock clash</p><h1>${esc(Duel.topicName(d))}</h1></div>${Sound.button()}<button data-act="clashout">Stop here</button></header>${begun && Roll.calm() ? `<div class="moves slim">${TURN}</div>` : ""}<div id="rollspot"></div>`;
     if (!begun) return `${head}<div class="solo"><section class="card mid clashready"><h2>Get ready</h2><p class="lead">A right answer makes your rock ${UP} km/h faster. A wrong one slows it by ${UP / 2}.</p><p>You won't see the other rock's speed until they hit. The questions start when the rocks do.</p>${hushed()}</section></div>`;
     const q = P.qs[P.i], a = Runner.cur(), over = !!a.over, show = { open: !over, reveal: over, focus: fine() }, typed = q.k === "type", keys = typed && !over && !fine(), sum = (q.stat || P.stat) === "trade" ? "sum" : "";
@@ -68,8 +68,8 @@ window.Clash = (function () {
     return `${head}${ex ? `<div class="two"><div class="side">${ex}</div><div>${card}</div></div>` : `<div class="solo">${card}</div>`}`;
   }
   /* called by run.js as soon as an answer is marked */
-  function answered(P, a) { if (Runner.run.opt.fall) return Fall.answered(P, a); if (Runner.run.opt.sarge) return Sarge.answered(P, a); const was = tally({ ans: P.ans.filter(x => x !== a) }).v; a.slow = !a.ok && !a.skipped && was > 0 ? 1 : 0; Sound[a.ok ? "faster" : a.skipped ? "skip" : "slower"](); a.hold = Date.now() + (a.ok ? (Runner.run.opt.tap ? 480 : 650) : 3000); if (Runner.run.opt.race) Race.tell(); }
-  function skip() { const P = Runner.part(), a = Runner.cur(); if (a.over || Runner.run.opt.sarge) return; a.skipped = true; a.over = true; a.ok = false; a.s = 0; a.bad = ""; delete a.v; delete a.draft; answered(P, a); Runner.show(); }
+  function answered(P, a) { if (Runner.run.opt.fall) return Fall.answered(P, a); const was = tally({ ans: P.ans.filter(x => x !== a) }).v; a.slow = !a.ok && !a.skipped && was > 0 ? 1 : 0; Sound[a.ok ? "faster" : a.skipped ? "skip" : "slower"](); a.hold = Date.now() + (a.ok ? (Runner.run.opt.tap ? 480 : 650) : 3000); if (Runner.run.opt.race) Race.tell(); }
+  function skip() { const P = Runner.part(), a = Runner.cur(); if (a.over) return; a.skipped = true; a.over = true; a.ok = false; a.s = 0; a.bad = ""; delete a.v; delete a.draft; answered(P, a); Runner.show(); }
 
   /* ---------- time ---------- */
   let warm = "", spot = null;
@@ -87,7 +87,7 @@ window.Clash = (function () {
   }
   /* two friends: the ending waits a moment for the other one's last speed to arrive */
   function meet() {
-    const R = Race.room(), g = game(); if (!R || !R.d || R.d.f || R.d.o || !g || g.left > 0) return; if (!R.show || location.hash !== "#r-" + R.code) { if (Race.settled()) Duel.show(); return; } R.show = 0; const from = performance.now();
+    const R = Race.room(), g = game(); if (!R || !R.d || R.d.f || !g || g.left > 0) return; if (!R.show || location.hash !== "#r-" + R.code) { if (Race.settled()) Duel.show(); return; } R.show = 0; const from = performance.now();
     Roll.smash({ from: spot, me: g.me, foe: g.foe, done: () => { Race.settled(); Duel.show(1); }, final: () => { const p = Race.rivals()[0], late = (performance.now() - from) / 1000, d = R.d; if (!p) return { ok: true, left: 1, kmh: START, heat: 0 }; const f = side(d, p.n, p.k, p.s); if (!p.d && !p.on) return Object.assign(f, { ok: late > 3, left: 1 }); return Object.assign(f, { ok: p.d || late > 8 }); } });
   }
   setInterval(tick, 100);
@@ -116,7 +116,7 @@ window.Clash = (function () {
     clashkey(v) { const b = $("ans"); if (!b || b.disabled) return; b.value = v === "del" ? b.value.slice(0, -1) : v === "-" ? (b.value.startsWith("-") ? b.value.slice(1) : "-" + b.value) : b.value + v; b.dispatchEvent(new Event("input", { bubbles: true })); },
     /* against the computer, stopping just ends it. Against a friend, your rock rolls on at the speed it has */
     clashout() {
-      const b = document.querySelector('[data-act="clashout"]'); if (!sure) { sure = setTimeout(() => { sure = 0; if (b.isConnected) b.textContent = "Stop here"; }, 4000); b.textContent = "Press again to stop"; return; } clearTimeout(sure); sure = 0; const r = Runner.run; if (!r) return; if (r.opt.fall) return Fall.quit(); if (r.opt.sarge) return Sarge.quit();
+      const b = document.querySelector('[data-act="clashout"]'); if (!sure) { sure = setTimeout(() => { sure = 0; if (b.isConnected) b.textContent = "Stop here"; }, 4000); b.textContent = "Press again to stop"; return; } clearTimeout(sure); sure = 0; const r = Runner.run; if (!r) return; if (r.opt.fall) return Fall.quit(); 
       if (r.opt.race) { const R = Race.room(); if (R) R.show = 1; return hand(Runner.part()); } Duel.drop(r.opt.duel); Runner.run = null; Runner.keep(); Duel.act.playwith("clash");
     }
   };

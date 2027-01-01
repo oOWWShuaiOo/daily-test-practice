@@ -39,7 +39,8 @@ window.Runner = (function () {
   const resume = key => { const r = R.parked[key]; if (!r) return R.go("home"); park(); delete R.parked[key]; R.run = reopen(r); R.go("session"); };
   const discard = key => { delete R.parked[key]; keep(); R.show(); };
   const leave = () => { const t = R.run.test, d = R.run.mode === "daily", c = R.run.opt.duel; park(); R.go(c ? "d-" + c : d ? "daily" : homeOf(t)); };
-  const homeOf = id => ({ weak: "weak", review: "review", retry: "review", video: "video", clash: "challenge", fall: "challenge", sarge: "challenge" }[id] || (id.startsWith("f-") ? "firm-" + id.slice(2) : id === "mix-mat1" ? "mat" : id.startsWith("mix-") ? "p-" + id.slice(4) : "t-" + id));
+  const OUT = { id: "sarge", track: "drills", name: "Drill Sergeant", gone: 1, firms: [], src: [], unsure: [], facts: [], parts: [] };
+  const homeOf = id => ({ weak: "weak", review: "review", retry: "review", video: "video", clash: "challenge", fall: "challenge", [OUT.id]: "challenge" }[id] || (id.startsWith("f-") ? "firm-" + id.slice(2) : id === "mix-mat1" ? "mat" : id.startsWith("mix-") ? "p-" + id.slice(4) : "t-" + id));
   function startBlock(b, fresh) { const B = Plan.block(b); if (!testOf(B.test)) return R.go("p-" + b.slice(2)); start(B.test, "daily", Object.assign({}, Climb.optOf(b), { block: b, fresh })); }
 
   /* the questions for part k. In a challenge everyone gets the same ones, whatever they have done before */
@@ -657,7 +658,7 @@ window.Runner = (function () {
   /* ---------- coming back after a reload ---------- */
   function restore(saved) {
     let was = saved; if (!was) { try { was = JSON.parse(localStorage.getItem(KEY)); } catch (e) { was = null; } } if (!was) return;
-    const okay = r => r && r.v === 2 && r.parts && r.parts[r.p] && testOf(r.test) && (!(r.opt && r.opt.trio) || Ladders.get(r.opt.trio)) && (r.mode === "daily" ? r.date === today() : Date.now() - r.at < 14 * 864e5);
+    const okay = r => r && r.v === 2 && r.test !== OUT.id && !(r.opt && r.opt.sarge) && r.parts && r.parts[r.p] && testOf(r.test) && (!(r.opt && r.opt.trio) || Ladders.get(r.opt.trio)) && (r.mode === "daily" ? r.date === today() : Date.now() - r.at < 14 * 864e5);
     Object.entries(was.parked || {}).forEach(([k, r]) => { if (okay(r) && !old1(r)) R.parked[k] = r; }); if (okay(was.run)) { R.run = was.run; calm(part()); }
     [R.run].concat(Object.values(R.parked)).forEach(r => { const P = r && r.parts[r.p]; if (P && (P.stage === "loading" || P.stage === "nosql")) { P.stage = "loading"; if (R.run === r) needSql(P); } });
   }
@@ -668,7 +669,8 @@ window.Runner = (function () {
   const REVIEW = { id: "review", track: "drills", name: "Spaced review", parts: [{ kind: "set", name: "Spaced review", stat: "", make: () => Study.load(Study.due()).slice(0, 15), back: true, skip: true, calc: true }] };
   /* the same questions again: the wrong ones or the flagged ones from one attempt, or everything on the review list */
   const RETRY = { id: "retry", track: "drills", name: "Try again", parts: [{ kind: "set", name: "Try again", stat: "", make: (r, w, o) => again(o || {}), back: true, skip: true, calc: true }] };
-  const SPECIAL = { weak: WEAK, review: REVIEW, retry: RETRY }; Object.defineProperty(SPECIAL, "video", { enumerable: true, get: () => Hire.TEST }); Object.defineProperty(SPECIAL, "clash", { enumerable: true, get: () => Clash.TEST }); Object.defineProperty(SPECIAL, "fall", { enumerable: true, get: () => Fall.TEST }); Object.defineProperty(SPECIAL, "sarge", { enumerable: true, get: () => Sarge.TEST });
+  /* a game that was taken out. Its name stays, so that finished games can still be looked at and keep their stones */
+  const SPECIAL = { weak: WEAK, review: REVIEW, retry: RETRY }; Object.defineProperty(SPECIAL, "video", { enumerable: true, get: () => Hire.TEST }); Object.defineProperty(SPECIAL, "clash", { enumerable: true, get: () => Clash.TEST }); Object.defineProperty(SPECIAL, "fall", { enumerable: true, get: () => Fall.TEST }); Object.defineProperty(SPECIAL, "sarge", { enumerable: true, get: () => OUT });
   const missed = (e, q, a) => (e.mode === "real" || a.over || a.gave || Kinds.given(q, a)) && !a.ok;
   function again(o) {
     if (!o.from) return Study.load(Study.waiting()).slice(0, 20);

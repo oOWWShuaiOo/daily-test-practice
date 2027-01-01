@@ -41,7 +41,7 @@
     if (to === "tests") P.seen.track = ""; if (to !== "tower") Tower.reset();
     if (to.startsWith("k-")) Object.assign(P.seen, { track: to.slice(2), find: "" }); if (P.seen.track && !TRACKS.some(t => t.id === P.seen.track)) P.seen.track = "";
     if (to.startsWith("a-") && to !== route) P.setOnly(""); if (/^r-/.test(route) && to !== route && to !== "session") Race.leave();
-    if (/^c-/.test(to)) { const k = Duel.take(to.slice(2)); to = k ? "d-" + k : "d-none"; history.replaceState(null, "", "#" + to); }
+    if (/^c-/.test(to)) { const k = Duel.take(to.slice(2)); to = k ? "d-" + k : Duel.gone ? "d-gone" : "d-none"; history.replaceState(null, "", "#" + to); }
     if (Stories.mine(route) && to !== route) Stories.left(); if (Board.mine(route) && !Board.mine(to)) Board.left(); route = to;
     const y = Move.arrive(), tab = was !== to && section(was) === section(to), top = main.querySelector(Side.tab(was) === Side.tab(to) ? ".steps2" : ".subnav");
     if (y !== null && !tab) show("back", y); else if (tab) show("tab", y !== null ? y : Math.min(scrollY, top ? Math.max(0, top.getBoundingClientRect().top + scrollY - 76) : 0)); else show(1);
@@ -78,7 +78,7 @@
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
-    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Climb.act[b.dataset.act] || Stories.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act] || Board.act[b.dataset.act] || Clash.act[b.dataset.act] || Fall.act[b.dataset.act] || Sarge.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
+    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Climb.act[b.dataset.act] || Stories.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act] || Board.act[b.dataset.act] || Clash.act[b.dataset.act] || Fall.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
     const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); const to = a.hash.slice(1); if (location.hash === a.hash && route !== "session" && scrollY > 60) { Side.close(); return Move.up(); } if (location.hash !== a.hash) history.pushState(null, "", a.hash); open(OLD[to] !== undefined ? OLD[to] : to); return; }
     const td = e.target.closest("td[data-ref]"); if (td && route === "session") R.cellClick(td, e.shiftKey);
     if (e.target === $("help") || e.target.id === "peek") e.target.close();

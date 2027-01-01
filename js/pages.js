@@ -154,7 +154,7 @@ window.Pages = (function () {
   const secs = s => (s < 10 ? `${s.toFixed(1)} s` : s < 90 ? `${Math.round(s)} s` : clockText(s));
   const srcList = t => `<ul class="plain">${t.src.map(k => SOURCES[k]).map(s => `<li>${s[1] ? `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}</li>`).join("")}</ul>`;
   function Test(id) {
-    const t = Runner.testOf(id); if (!t || !trackOf(t.track)) return Missing(); const k = trackOf(t.track), l = tries(id), game = t.parts.every(p => p.kind === "game"), drill = !!t.drill || !!t.speed, park = m => Runner.parked[`${m}:${id}`], opts = t.options ? t.options() : null, pf = Store.get("prefs");
+    const t = Runner.testOf(id); if (!t || t.gone || !trackOf(t.track)) return Missing(); const k = trackOf(t.track), l = tries(id), game = t.parts.every(p => p.kind === "game"), drill = !!t.drill || !!t.speed, park = m => Runner.parked[`${m}:${id}`], opts = t.options ? t.options() : null, pf = Store.get("prefs");
     const start = game || drill ? `<button class="go" data-act="start" data-v="practice:${id}">${park("practice") ? "Carry on" : "Start"}</button>` : `<button class="go" data-act="start" data-v="real:${id}">${park("real") ? "Carry on with the timed test" : "Start the timed test"}</button><button data-act="start" data-v="practice:${id}">${park("practice") ? "Carry on practising" : "Practise with hints"}</button>${Duel.from(id)}`;
     const pick = opts ? `<p class="two-in">${Object.entries(opts).map(([n, [label, o]]) => `<label class="sel-box">${label}<select data-opt="${n}">${Object.entries(o).map(([v, x]) => `<option value="${v}" ${n === "level" && pf.level === v ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`).join("")}</p>` : "";
     const chart = l.filter(a => val(a) !== undefined && counts(t, a) && Choices.same(a)), b = best(l), pc = Study.pace(id), way = !game && Choices.has(id), rec = [b && [way ? `Personal best, ${Choices.on() ? "four choices" : "typed"}` : "Personal best", `${points(b)}, ${whenIn(b.at)}`], pc && ["Time for each question", `${secs(pc.avg)} on average. The real test gives ${secs(pc.lim)}.`]].filter(Boolean);
@@ -269,7 +269,7 @@ window.Pages = (function () {
     else if (e.mine) next = `<a class="btn go" href="#s-${e.mine}">Back to your story</a><a class="btn" href="#stories">Pick another one</a>`;
     else if (e.test === "b-talk") next = `<button class="go" data-act="again" data-v="practice:b-talk">Another question</button><a class="btn" href="#stories">Your stories</a>`;
     else if (e.test === "fall") next = `<a class="btn go" href="#challenge">Play Avalanche again</a>`;
-    else if (e.test === "sarge") next = `<a class="btn go" href="#challenge">Play Drill Sergeant again</a>`;
+    else if (e.test === "sarge") next = `<a class="btn go" href="#challenge">Play another game</a>`;
     else if (e.test === "clash") next = `<a class="btn go" href="#challenge">Start another clash</a>`;
     else if (t && t.mix) next = `<button class="go" data-act="again" data-v="${e.mode === "daily" ? "practice" : e.mode}:${e.test}">${e.opt && e.opt.ids ? "Do these again" : "Same again, new questions"}</button><a class="btn" href="#p-${t.topic}">${e.opt && e.opt.ids ? "Back to every question" : "Change what's in it"}</a>`;
     else if (t && t.firm) next = `<a class="btn go" href="#firm-${t.slug}">Back to ${esc(t.firms[0])}</a>`;

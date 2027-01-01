@@ -9,8 +9,8 @@ window.Race = (function () {
   const { $, esc, icon, clockText } = UI, C = window.RACE && window.RACE.databaseURL ? window.RACE : null, D = { show: () => {}, on: !!C && !window.claude, away: !!C && !!window.claude };
   const ABC = "abcdefghjkmnpqrstuvwxyz23456789", DAY = 864e5, WAIT = 5000, CODE = /^[a-z2-9]{8}$/;
   let net = null, opening = null, gap = 0, up = true, room = null, sent = -1, sure = 0, making = 0;
-  /* the games for a whole group, which look after themselves: Avalanche and Drill Sergeant */
-  const group = d => (d && d.f ? Fall : d && d.o ? Sarge : null);
+  /* the game for a whole group, which looks after itself: Avalanche */
+  const group = d => (d && d.f ? Fall : null);
   const now = () => Date.now() + gap, most = () => (room && room.d && room.d.c && !group(room.d) ? 2 : 8);
 
   /* ---------- the connection ---------- */
@@ -42,7 +42,7 @@ window.Race = (function () {
   function leave() { if (!room) return; const r = room; if (r.stop) r.stop(); if (net && mine()) { net.B.onDisconnect(ref(of("players", net.uid, "on"))).cancel(); put(of("players", net.uid, "on"), false); } room = null; }
   /* the set comes from someone else, so it is checked like any link */
   function read() {
-    const v = room.v; if (!v) return; if (!room.d) { const d = typeof v.set === "string" && Duel.unpack(v.set); let same = false; try { same = !!d && ok(d.t) && Duel.sum(d) === d.h; } catch (e) { /* another version of the app */ } if (!same) { room.bad = "old"; return; } d.p = []; room.d = d; room.k = Duel.keyOf(d); }
+    const v = room.v; if (!v) return; if (!room.d) { const d = typeof v.set === "string" && Duel.unpack(v.set); let same = false; try { same = !!d && ok(d.t) && Duel.sum(d) === d.h; } catch (e) { /* another version of the app */ } if (!same) { room.bad = Duel.gone ? "gone" : "old"; return; } d.p = []; room.d = d; room.k = Duel.keyOf(d); }
     const x = Duel.get(room.k), me = mine(); if (x && x.me && me && !me.d) finished(room.code, room.k); if (over()) settle();
   }
   /* a player's b is how their Pebble looks (six letters and digits, from wear.js), then which questions they got right */
@@ -99,6 +99,7 @@ window.Race = (function () {
     if (D.away) return `${crumbs()}${card(["think", { prop: "glasses" }], "Live races are on the website", "This version can't connect two people at once. Open the race in your browser instead.", `<a class="btn go" href="${esc(Duel.site())}#r-${esc(CODE.test(code) ? code : "")}" target="_blank" rel="noopener">Open it on the website</a>`)}`;
     if (!D.on || !CODE.test(code)) return Pages.Missing(); enter(code);
     if (room.bad === "net") return `${crumbs()}${card(["think"], "Can't reach the race", "Check your connection, then try again.", `<button class="go" data-act="raceretry" data-v="${code}">Try again</button>`)}`;
+    if (room.bad === "gone") return Duel.Gone();
     if (room.bad === "old") return `${crumbs()}${card(["think"], "Your apps don't match", "One of you has an older version of this page, so you'd get different questions. Both refresh the page, then make a new race.", fresh)}`;
     if (room.v === undefined) return `${crumbs()}${card(["open"], "Finding the race…", "This takes a few seconds.", "")}`; if (!room.v) return `${crumbs()}${card(["sleep"], "This race has gone", "Races are cleared after about a day. Ask your friend for a new link.", fresh)}`;
     const me = mine(), v = room.v, d = Duel.get(room.k);
@@ -125,7 +126,7 @@ window.Race = (function () {
   async function create(x, old) {
     if (making || !(x.c ? Clash.on(x.t) : ok(x.t))) return; making = 1; if ($("raceerr")) $("raceerr").textContent = "Making the room…";
     try {
-      const d = { t: x.t, s: Duel.seed(), n: x.n, u: x.u || null, c: x.c || 0, f: x.f || 0, o: x.o || 0, lv: x.lv, tap: x.tap ? 1 : 0, by: Duel.name(), p: [] }; d.h = Duel.sum(d); await connect(); const code = [...crypto.getRandomValues(new Uint32Array(8))].map(v => ABC[v % ABC.length]).join("");
+      const d = { t: x.t, s: Duel.seed(), n: x.n, u: x.u || null, c: x.c || 0, f: x.f || 0, lv: x.lv, tap: x.tap ? 1 : 0, by: Duel.name(), p: [] }; d.h = Duel.sum(d); await connect(); const code = [...crypto.getRandomValues(new Uint32Array(8))].map(v => ABC[v % ABC.length]).join("");
       await net.B.set(ref("rooms/" + code), { host: net.uid, set: Duel.pack(d), at: net.B.serverTimestamp(), players: { [net.uid]: { n: Duel.name() || "A friend", on: true, i: 0, d: false, b: Wear.code() } } }); remember(code); if (old) await put(`rooms/${old}/next`, code); Runner.go("r-" + code);
     } catch (e) { if ($("raceerr")) $("raceerr").textContent = "That didn't work. Check your connection and try again."; } making = 0;
   }
@@ -134,7 +135,7 @@ window.Race = (function () {
     racejoin() { if (!room || !room.v || mine() || players().length >= most()) return; remember(room.code); net.B.set(ref(of("players", net.uid)), { n: Duel.name() || "A friend", on: true, i: 0, d: false, b: Wear.code() }).then(here, () => { room.bad = "net"; changed(); }); },
     racestart() { if (host() && !room.v.start && rivals().some(p => p.on)) put(of("start"), Math.round(now() + WAIT)); },
     raceretry(code) { room = null; opening = null; enter(code); D.show(); }, raceback() { const k = Object.keys(Runner.parked).find(x => Runner.parked[x].opt.race === room.code); if (k) Runner.resume(k); else Runner.go("session"); },
-    racealone() { if (room.d.f) return Fall.act.fallbot("mid", room.d); if (room.d.o) return Sarge.act.sargebot("mid", room.d); if (room.d.c) return Clash.act.clashbot("mid", room.d); Duel.put(Object.assign({}, room.d, { p: [], at: Date.now() })); Runner.go("d-" + room.k); },
+    racealone() { if (room.d.f) return Fall.act.fallbot("mid", room.d); if (room.d.c) return Clash.act.clashbot("mid", room.d); Duel.put(Object.assign({}, room.d, { p: [], at: Date.now() })); Runner.go("d-" + room.k); },
     /* stop early: asks once more first */
     raceout() { const b = document.querySelector('[data-act="raceout"]'); if (!sure) { sure = setTimeout(() => { sure = 0; if (b.isConnected) b.textContent = "Stop here"; }, 4000); b.textContent = "Press again to stop"; return; } clearTimeout(sure); sure = 0; const l = Runner.live(); if (l && l.kind === "sprint") l.end = 0; else Runner.act.handin(); }
   };
