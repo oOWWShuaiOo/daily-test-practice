@@ -4,7 +4,7 @@
 window.Store = (function () {
   "use strict";
   const KEY = "daily-practice:v1";
-  let docs = {}, plain = false, col = null, ready = false, alone = !(window.claude && window.claude.use), onChange = () => {}, onStatus = () => {};
+  let docs = {}, plain = false, col = null, ready = false, alone = !(window.claude && window.claude.use), onChange = () => {}, onStatus = () => {}, seenBy = () => {};
   const writing = {}, again = {};
   try { docs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { docs = {}; }
 
@@ -52,7 +52,7 @@ window.Store = (function () {
         ready = true; onStatus("Saved to your account");
         Object.keys(docs).forEach(id => { if (!(id in there) || (docs[id].ts || 0) > there[id]) push(id); });
       }
-      if (changed) { keepLocal(); onChange(); }
+      if (changed) { keepLocal(); onChange(); seenBy("inbox-"); }
     }, () => { ready = false; onStatus("Saved in this browser. Your account couldn't be reached."); });
   }
 
@@ -60,13 +60,15 @@ window.Store = (function () {
     connect, look,
     /* for carry.js, which moves everything between two copies of the app. synced: what's in the account has arrived, or there isn't one */
     all: () => copy(docs), synced: () => alone || ready,
-    async put(more) { const ids = Object.keys(more); ids.forEach(id => { docs[id] = copy(more[id]); }); keepLocal(); onChange(); for (const id of ids) await push(id); },
+    async put(more) { const ids = Object.keys(more); ids.forEach(id => { docs[id] = copy(more[id]); }); keepLocal(); onChange(); seenBy("put"); for (const id of ids) await push(id); },
     get: id => (docs[id] && !plain ? copy(docs[id]) : {}),
-    set(id, body) { if (plain) return; body.ts = Date.now(); docs[id] = copy(body); keepLocal(); push(id); },
+    set(id, body) { if (plain) return; body.ts = Date.now(); docs[id] = copy(body); keepLocal(); push(id); seenBy(id); },
     /* run f as if nothing was saved, so that a challenge is the same for everyone */
     fair(f) { plain = true; try { return f(); } finally { plain = false; } },
     days: () => Object.keys(docs).filter(k => k.startsWith("day-")).sort().map(k => Object.assign({ date: k.slice(4) }, copy(docs[k]))),
-    listen(change, status) { onChange = change; onStatus = status; }
+    listen(change, status) { onChange = change; onStatus = status; },
+    /* for sync.js: told the name of each document that changes */
+    watch(f) { seenBy = f; }
   };
 })();
 

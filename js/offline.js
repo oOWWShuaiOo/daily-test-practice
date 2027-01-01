@@ -54,7 +54,7 @@ window.Offline = (function () {
     net(); await look().catch(() => {}); if (navigator.onLine) await save(installed() || !!S.big); else draw();
   }
   /* the line at the bottom of every page */
-  function net() { if (!CLAUDE) $("sync").textContent = navigator.onLine ? "Saving in this browser" : "No internet. Still saving on this device"; }
+  function net() { if (!CLAUDE && !Sync.on()) $("sync").textContent = navigator.onLine ? "Saving in this browser" : "No internet. Still saving on this device"; }
   if (!CLAUDE) { addEventListener("offline", net); addEventListener("online", () => { net(); Board.sync(); }); }
   addEventListener("load", () => setTimeout(start, 600));
   /* the first time it opens from the Home Screen, it starts on this page */
@@ -74,16 +74,16 @@ window.Offline = (function () {
     const site = `${Duel.site()}#offline`, link = `<a href="${site}" target="_blank" rel="noopener">${esc(site.replace(/^https:\/\/|#.*$/g, ""))}</a>`;
     return `<section class="card"><h2>Get the website version</h2><p>It's the same app. Do this while you have internet.</p><div class="two offhow"><div><h3>On your iPhone</h3>${list([`Open ${link} in Safari.`, HOMESCREEN, "Open it from your Home Screen and wait until it says <b>Ready</b>."])}</div><div><h3>On your laptop</h3>${list([`Open ${link} in Chrome or Safari.`, "Press <b>Save it</b> and wait until it says <b>Ready</b>.", "With no internet, open the same address again."])}</div></div></section>`;
   }
-  function Move2() {
-    return `<section class="card"><h2>Take your progress with you</h2><p>${CLAUDE ? "The website version starts empty. Copy your progress here and paste it there. When you're back, do the same the other way." : "The version inside Claude and this one keep their own progress. Copy it in one and paste it in the other, either way round. Nothing gets lost: what you did in both is added up."}</p>
+  function Move2(bare) {
+    return `${bare ? "<div>" : `<section class="card"><h2>Take your progress with you</h2>`}<p>${CLAUDE ? "The website version starts empty. Copy your progress here and paste it there. When you're back, do the same the other way." : "The version inside Claude and this one keep their own progress. Copy it in one and paste it in the other, either way round. Nothing gets lost: what you did in both is added up."}</p>
       <div class="two"><div><h3>From here</h3><p class="row"><button class="${CLAUDE || (S.at && S.big && Tower.count()) ? "go" : ""}" data-act="offcopy" ${text ? "" : "disabled"}>${text ? "Copy my progress" : "Getting it ready…"}</button></p><p class="tell" id="offsaid" role="status">${said || "Then paste it into the other version, on this same page."}</p><label class="sr" for="offtext">Your progress as text</label><textarea id="offtext" rows="3" readonly hidden></textarea></div>
       <div><h3><label for="offin">To here</label></h3><textarea id="offin" rows="2" placeholder="Paste your progress" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="tell" id="offback" role="status">${back || "It's added as soon as you paste it."}</p></div></div>
-      <p class="tell">It holds your answers and stories too, so only paste it into your own app. Videos and paused tests stay where they are.</p></section>`;
+      <p class="tell">It holds your answers and stories too, so only paste it into your own app. Videos and paused tests stay where they are.</p>${bare ? "</div>" : "</section>"}`;
   }
   function Page() {
     clearTimeout(wait); wait = setTimeout(ready, 60);
     return `${Pages.crumbs([["Use it offline"]])}<header class="page"><h1>Use it with no internet</h1><p class="lead">${CLAUDE ? "This page opens through Claude, so it always needs internet. The same app on its own website doesn't." : "Save the app on this device and it opens anywhere, even with no signal."}</p></header>
-    ${CLAUDE ? Get() : Saved()}${Move2()}
+    ${CLAUDE ? Get() : Saved()}${Sync.Card()}${Sync.on() ? `<details class="card byhand"><summary>Move your progress by hand</summary>${Move2(1)}</details>` : Move2()}
     <section class="card"><h2>What still needs internet</h2><ul class="plain"><li>Live races, games with friends, and the leaderboard. Rock clash and Avalanche against the computer work.</li><li>Claude's marks and comments, and turning speech into words. ${CLAUDE ? "The website version never has those." : "Those only work in the version inside Claude."} You can still record answers and watch them back.</li>${Mat.on ? "<li>The MAT question bank, which is only in this version.</li>" : ""}</ul></section>`;
   }
   /* the text is made before you press, because a browser only lets a page copy at the moment of the press */

@@ -2,6 +2,25 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "saves": {
+      "$id": {
+        ".read": "auth != null && $id.matches(/^[0-9a-f]{32}$/)",
+        ".validate": "$id.matches(/^[0-9a-f]{32}$/)",
+        "at": {
+          "$device": {
+            ".write": "auth != null",
+            ".validate": "$device.matches(/^[0-9a-f]{8}$/) && newData.isNumber() && newData.parent().parent().child('d').child($device).exists()"
+          }
+        },
+        "d": {
+          "$device": {
+            ".write": "auth != null",
+            ".validate": "$device.matches(/^[0-9a-f]{8}$/) && newData.isString() && newData.val().length < 600000"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
     "rooms": {
       "$room": {
         ".read": "auth != null",

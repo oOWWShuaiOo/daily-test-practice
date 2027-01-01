@@ -27,6 +27,7 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
 - **Your calendar and applications (inside Claude).** Link your Google Calendar and the planner shows the online tests and interviews coming up, with a choice to prep for each one or not. The Applications page lists roles with the dates they open and close, and can search the web for more that fit what you study.
 - **Works offline.** Press “Use it offline” at the bottom of any page and the app saves itself on your laptop or phone, about 18 MB with Python and SQL. On an iPhone, add it to your Home Screen first. You can copy your progress from one device and paste it into another, and what you did on both is added up.
+- **Devices that update each other.** Turn it on under “Use it offline”, type the code in on your other device, and your score and answers stay the same on both. With no internet it waits and catches up later. Everything is locked with the code before it leaves the device, so the online database only holds text nobody can read.
 - **Your tower.** One stone for everything you finish, coloured by what it was. It starts on the grass and passes the treetops, snowy peaks, clouds, open sky, the edge of space, space, the moon and the planets on the way to the stars. Pebble changes outfit in each place, and the places move: the ski lift runs, balloons drift and stars twinkle. You can look round any place before you reach it, and turn the movement off.
 - **Dress up Pebble.** Every new place unlocks a hat, some clothes and an extra, and some stones have a rock hidden inside, such as an emerald or a diamond. Mix anything you've unlocked. What's still to come only shows as shapes, and friends see your Pebble in challenges and races.
 
@@ -107,6 +108,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/hire.js`, `js/hire-bank.js`, `js/ears.js` | The video interview, and turning speech into words |
 | `js/store.js`, `js/study.js` | Saving, streaks and the review list |
 | `sw.js`, `js/offline.js`, `js/carry.js`, `css/offline.css`, `manifest.json` | Working with no internet, and moving progress from one device to another |
+| `js/sync.js`, `tools/carry-over.mjs` | Devices that update each other, and the daily carry-over for the version inside Claude |
 | `js/pages.js`, `js/app.js`, `js/ui.js`, `js/keys.js` | Pages, and the buttons for moving along code and numbers |
 | `js/side.js`, `js/move.js` | The menu with its five places and their tabs, and how pages change and lists open |
 | `js/friends.js` | The row on Home with the games to play with friends |
@@ -118,7 +120,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 
 ## Check the questions
 
-The scripts in `tests/` work the answers out a second way and compare. They need Node, and all but the first two also need Python 3. `puzzles.js` needs numpy as well. `race-rules.mjs` tries out the database rules, and runs inside Firebase's own emulator.
+The scripts in `tests/` work the answers out a second way and compare. They need Node, and all but the first two also need Python 3. `puzzles.js` needs numpy as well. `race-rules.mjs` and `sync-rules.mjs` try out the database rules, and run inside Firebase's own emulator.
 
 ```
 node tests/numerical.js
