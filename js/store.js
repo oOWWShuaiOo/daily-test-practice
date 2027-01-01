@@ -4,7 +4,7 @@
 window.Store = (function () {
   "use strict";
   const KEY = "daily-practice:v1";
-  let docs = {}, plain = false, col = null, ready = false, onChange = () => {}, onStatus = () => {};
+  let docs = {}, plain = false, col = null, ready = false, alone = !(window.claude && window.claude.use), onChange = () => {}, onStatus = () => {};
   const writing = {}, again = {};
   try { docs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { docs = {}; }
 
@@ -34,8 +34,8 @@ window.Store = (function () {
     try {
       [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
       uid = user && await user.id();
-    } catch (e) { return; }
-    if (!db || !uid) return;
+    } catch (e) { alone = true; return; }
+    if (!db || !uid) { alone = true; return; }
     try {                                    /* another person on this browser: don't mix their scores in */
       const who = localStorage.getItem(KEY + ":who");
       if (who && who !== uid) { docs = {}; onChange(); }
@@ -58,6 +58,9 @@ window.Store = (function () {
 
   return {
     connect, look,
+    /* for carry.js, which moves everything between two copies of the app. synced: what's in the account has arrived, or there isn't one */
+    all: () => copy(docs), synced: () => alone || ready,
+    async put(more) { const ids = Object.keys(more); ids.forEach(id => { docs[id] = copy(more[id]); }); keepLocal(); onChange(); for (const id of ids) await push(id); },
     get: id => (docs[id] && !plain ? copy(docs[id]) : {}),
     set(id, body) { if (plain) return; body.ts = Date.now(); docs[id] = copy(body); keepLocal(); push(id); },
     /* run f as if nothing was saved, so that a challenge is the same for everyone */

@@ -16,6 +16,9 @@
 <meta property="og:image:alt" content="Pebble, a smiling grey stone on a stack of stones in the snow, next to the words Daily test practice">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Practice app for graduate online tests and interviews. Timed practice for quant trading tests (80 in 8, sequences, probability, order books), numerical, verbal and logical reasoning, Watson Glaser, banking technicals, LBO models, SQL and Excel tasks, consulting cases and short games, with working and the fastest method after each question. Firm presets run a firm's tests in order. HireVue-style video interviews are recorded and marked by Claude. A planner takes a test or interview, its due date, how deep to go and how well each part is known, and builds a day-by-day plan. A Learn page has short lessons with worked examples, weak and strong example answers, and a formula sheet. Also runs a 50-minute daily session, mental maths speed rounds and spaced review of wrong answers, and keeps scores, streaks and weak topics. Also known as an online assessment trainer.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Practice">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&display=swap">
 <link rel="stylesheet" href="css/app.css">
@@ -25,6 +28,7 @@
 <link rel="stylesheet" href="css/board.css">
 <link rel="stylesheet" href="css/stories.css">
 <link rel="stylesheet" href="css/climb.css">
+<link rel="stylesheet" href="css/offline.css">
 </head>
 <body>
 <svg class="defs" width="0" height="0" aria-hidden="true"><filter id="shape" x="-40%" y="-60%" width="180%" height="190%"><feFlood class="day-shape"/><feComposite in2="SourceAlpha" operator="in"/></filter><filter id="shapen" x="-40%" y="-60%" width="180%" height="190%"><feFlood class="night-shape"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>
@@ -41,7 +45,7 @@
 <nav id="dock" aria-label="Main pages"></nav>
 <div class="col" id="col">
 <main id="main"><p class="tell">Getting things ready…</p></main>
-<footer class="foot"><span id="sync">Saving in this browser</span><span>Not connected to any firm named here</span><a href="#sources">How real is this?</a></footer>
+<footer class="foot"><span id="sync">Saving in this browser</span><span>Not connected to any firm named here</span><span class="links"><a href="#offline">Use it offline</a><a href="#sources">How real is this?</a></span></footer>
 </div>
 </div>
 <div id="shade" hidden></div>
@@ -120,6 +124,8 @@
 <script src="js/jokes.js"></script><script src="js/gags.js"></script><script src="js/exits.js"></script><script src="js/places.js"></script><script src="js/gate.js"></script><script src="js/plunge.js"></script>
 <script src="js/fall.js"></script>
 <script src="js/side.js"></script>
+<script src="js/carry.js"></script>
+<script src="js/offline.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -37,7 +37,7 @@ window.UI = (function () {
     trading: "M4 16l5-5 3.5 3.5L20 7M15 7h5v5", banking: "M4 9.5L12 5l8 4.5M5 20h14M7 10v7M12 10v7M17 10v7", pe: "M12 4l8 4.2-8 4.2-8-4.2zM4 12.2l8 4.2 8-4.2M4 16l8 4.2 8-4.2", analytics: "M4 5h16v14H4zM4 10h16M10 10v9", aptitude: "M7.5 4.5l4 7h-8zM14 5h6v6h-6zM8 20a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM14.5 14l5 5m0-5l-5 5", consulting: "M4 5h16v11h-9l-4 3.5V16H4z", drills: "M12 20a7 7 0 100-14 7 7 0 000 14zM12 9.5V13l2 1.5M10 3h4", maths: "M4 8h6M7 5v6M14 8h6M4.500 14.500l5 5m0-5l-5 5M14 15.500h6M14 19h6", num: "M5 20v-7M10 20V6M15 20v-9M20 20V4", prob: "M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01", seq: "M4 17h4v-4h4V9h4V5h4", code: "M8.500 7L4 12l4.500 5M15.500 7l4.500 5-4.500 5M13.500 5l-3 14", talk: "M12 14.5a3 3 0 003-3V7a3 3 0 00-6 0v4.5a3 3 0 003 3zM6 11.5a6 6 0 0012 0M12 17.5V20", sjt: "M4 5h16v11h-9l-4 3.500V16H4zM8 10.500l2 2 4-4", case: "M4 8h16v11H4zM9 8V5h6v3M4 13h16", learn: "M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V19", quote: "M4 5h16v11h-9l-4 3.500V16H4zM8 9h8M8 12h5",
     games: "M7 8h10a4 4 0 014 4v1.5a3 3 0 01-5.4 1.8L15 14.5H9l-.6.8A3 3 0 013 13.500V12a4 4 0 014-4zM8 10.500v2.500M6.700 11.700h2.600M16 11.500h.01"
   };
-  const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[n]}"/></svg>`;
+  const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[n] || PATH.tests}"/></svg>`;
 
   /* ---------- exhibits ---------- */
   const cap = (t, u) => `<figcaption>${esc(t)}${u ? ` <span>(${esc(u)})</span>` : ""}</figcaption>`;

@@ -15,7 +15,7 @@ window.Race = (function () {
 
   /* ---------- the connection ---------- */
   function connect() {
-    if (net) return Promise.resolve(net); if (opening) return opening; const at = n => new URL(`firebase/${n}.js`, document.baseURI).href;
+    if (net) return Promise.resolve(net); if (opening) return opening; if (navigator.onLine === false) return Promise.reject(new Error("offline")); const at = n => new URL(`firebase/${n}.js`, document.baseURI).href;
     opening = (async () => {
       const [A, U, B] = await Promise.all(["firebase-app", "firebase-auth", "firebase-database"].map(n => import(at(n)))), app = A.initializeApp(C), auth = U.initializeAuth(app, { persistence: U.browserSessionPersistence }), db = B.getDatabase(app);
       if (C.practice) { U.connectAuthEmulator(auth, C.practice.auth, { disableWarnings: true }); B.connectDatabaseEmulator(db, ...C.practice.db); }

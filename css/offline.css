@@ -1,0 +1,12 @@
+/* The page about using the app with no internet. */
+.offdo.ok { border-color: var(--done); }
+.offdo h2 i { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 10px; border-radius: 50%; background: var(--done); color: var(--done-ink); vertical-align: -6px; }
+.offdo h2 .ic { width: 18px; height: 18px; stroke-width: 3.4; }
+.howto { list-style: none; counter-reset: n; margin: 0; padding: 0; display: grid; gap: 12px; }
+.howto li { counter-increment: n; position: relative; padding-left: 42px; min-height: 30px; padding-top: 2px; text-wrap: pretty; }
+.howto li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--tint); color: var(--accent); font-weight: 800; font-size: 15px; }
+.offhow { margin-top: 4px; gap: 24px; }
+.offhow h3, .offhow + h3 { margin: 0; }
+.offhow a { overflow-wrap: anywhere; }
+#offin, #offtext { width: 100%; resize: none; font-size: 16px; }
+.foot .links { display: flex; flex-wrap: wrap; gap: 0 18px; }

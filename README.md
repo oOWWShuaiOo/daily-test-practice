@@ -2,7 +2,7 @@
 
 A web app for practising the online tests and interviews used by trading firms, banks, consultancies and the Big 4. A pebble called Pebble keeps you company, and everything you finish adds a stone to your tower, which climbs from the grass up to space.
 
-**[Open the app](https://oowwshuaioo.github.io/daily-test-practice/)**. It runs in your browser, with nothing to install.
+**[Open the app](https://oowwshuaioo.github.io/daily-test-practice/)**. It runs in your browser, with nothing to install, and it can work with no internet.
 
 ![The home page](pictures/home.png)
 
@@ -25,6 +25,7 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Fix it and go again.** After a spoken answer is marked, you get one thing to fix. Answer the same question again and see both tries side by side. The marks need Claude, but the comparison works without it.
 - **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. It checks that it can hear you before the clock starts, and if the window can't turn speech into words, your computer's own dictation can type them. Videos stay in your browser.
 - **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
+- **Works offline.** Press “Use it offline” at the bottom of any page and the app saves itself on your laptop or phone, about 18 MB with Python and SQL. On an iPhone, add it to your Home Screen first. You can copy your progress from one device and paste it into another, and what you did on both is added up.
 - **Your tower.** One stone for everything you finish, coloured by what it was. It starts on the grass and passes the treetops, snowy peaks, clouds, open sky, the edge of space, space, the moon and the planets on the way to the stars. Pebble changes outfit in each place, and the places move: the ski lift runs, balloons drift and stars twinkle. You can look round any place before you reach it, and turn the movement off.
 - **Dress up Pebble.** Every new place unlocks a hat, some clothes and an extra, and some stones have a rock hidden inside, such as an emerald or a diamond. Mix anything you've unlocked. What's still to come only shows as shapes, and friends see your Pebble in challenges and races.
 
@@ -103,6 +104,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/marks.js` | How each kind of interview answer is marked, and two tries side by side |
 | `js/hire.js`, `js/hire-bank.js`, `js/ears.js` | The video interview, and turning speech into words |
 | `js/store.js`, `js/study.js` | Saving, streaks and the review list |
+| `sw.js`, `js/offline.js`, `js/carry.js`, `css/offline.css`, `manifest.json` | Working with no internet, and moving progress from one device to another |
 | `js/pages.js`, `js/app.js`, `js/ui.js`, `js/keys.js` | Pages, and the buttons for moving along code and numbers |
 | `js/side.js`, `js/move.js` | The menu with its five places and their tabs, and how pages change and lists open |
 | `js/friends.js` | The row on Home with the games to play with friends |
