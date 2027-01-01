@@ -79,6 +79,8 @@
 .b-results { --sky1: light-dark(#d3dcf6, #151c36); --sky2: light-dark(#f6f1f7, #38436a); }
 .b-practice { --sky1: light-dark(#d6efc4, #13241f); --sky2: light-dark(#fbf6e0, #2c4a41); }
 .b-prep { --sky1: light-dark(#ffe6a6, #1f2430); --sky2: light-dark(#fff8e2, #4a4a48); }
+.b-jobs .river .pole { fill: light-dark(#8a5a3a, #5d4636); } .b-jobs .knob { fill: light-dark(#ffe08a, #e9c86b); }
+.b-jobs { --sky1: light-dark(#ffd9c4, #1c1d33); --sky2: light-dark(#fff3da, #4b4358); }
 .b-firms .river { --t1: light-dark(#f3c9a6, #353650); --t2: light-dark(#dfa988, #2a2b43); }
 .river .t1 { fill: var(--t1); } .river .t2 { fill: var(--t2); }
 .river .lit { fill: light-dark(#fff1d6, #f2cf82); }

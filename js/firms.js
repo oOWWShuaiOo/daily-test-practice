@@ -45,11 +45,14 @@ window.Firms = (function () {
       steps: [s("sqltest", "5 SQL tasks"), s("exceltest", "10 formulas"), s("pytest", "Reading code"), s("statstest", "15 questions"), s("dalong", "CodeSignal style, 70 minutes", { off: 1 })], later: ["dashtest", "dacase"], src: ["codesignal", "sqlquest", "autoda", "testgorilla"], unsure: ["Employers mix and match these."] }
   ];
   const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, "-"), find = k => LIST.find(f => slug(f.name) === k), made = {};
+  /* the firms named in a few words, such as a calendar event or a job title */
+  const NAMED = { Optiver: /optiver/i, SIG: /\bSIG\b|susquehanna/i, IMC: /\bIMC\b/, "Jane Street": /jane ?street/i, "Flow Traders": /flow ?traders/i, "Goldman Sachs": /goldman/i, JPMorgan: /j\.? ?p\.? ?morgan/i, "Morgan Stanley": /morgan stanley/i, Macquarie: /macquarie/i, Nomura: /nomura/i, BCG: /\bBCG\b|boston consulting/i, Bain: /\bBain\b(?! Capital)/, McKinsey: /mckinsey/i, Deloitte: /deloitte/i, PwC: /\bpwc\b|pricewaterhouse/i, EY: /\bEY\b|ernst (&|and) young/i, KPMG: /\bkpmg\b/i };
+  const spot = text => LIST.filter(f => NAMED[f.name] && NAMED[f.name].test(String(text))).map(f => slug(f.name));
   /* one test made of all the firm's parts, so the timer, saving and results work like any other */
   function testOf(id) {
     if (!/^f-/.test(id)) return undefined; if (made[id]) return made[id]; const f = find(id.slice(2)); if (!f) return undefined;
     const parts = f.steps.flatMap(x => { const t = TESTS.find(y => y.id === x.id); return (x.parts ? x.parts.map(i => t.parts[i]) : t.parts).map((p, i, l) => Object.assign({}, p, { from: x.id, name: l.length > 1 ? `${t.name}: ${p.name}` : t.name })); });
     return made[id] = { id, slug: id.slice(2), track: "firms", firm: 1, name: `${f.name} full run`, like: f.kind, facts: [], parts, firms: [f.name], src: f.src, unsure: f.unsure };
   }
-  return { LIST, find, slug, testOf };
+  return { LIST, find, slug, spot, testOf };
 })();

@@ -25,6 +25,7 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Fix it and go again.** After a spoken answer is marked, you get one thing to fix. Answer the same question again and see both tries side by side. The marks need Claude, but the comparison works without it.
 - **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. It checks that it can hear you before the clock starts, and if the window can't turn speech into words, your computer's own dictation can type them. Videos stay in your browser.
 - **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
+- **Your calendar and applications (inside Claude).** Link your Google Calendar and the planner shows the online tests and interviews coming up, with a choice to prep for each one or not. The Applications page lists roles with the dates they open and close, and can search the web for more that fit what you study.
 - **Works offline.** Press “Use it offline” at the bottom of any page and the app saves itself on your laptop or phone, about 18 MB with Python and SQL. On an iPhone, add it to your Home Screen first. You can copy your progress from one device and paste it into another, and what you did on both is added up.
 - **Your tower.** One stone for everything you finish, coloured by what it was. It starts on the grass and passes the treetops, snowy peaks, clouds, open sky, the edge of space, space, the moon and the planets on the way to the stars. Pebble changes outfit in each place, and the places move: the ski lift runs, balloons drift and stars twinkle. You can look round any place before you reach it, and turn the movement off.
 - **Dress up Pebble.** Every new place unlocks a hat, some clothes and an extra, and some stones have a rock hidden inside, such as an emerald or a diamond. Mix anything you've unlocked. What's still to come only shows as shapes, and friends see your Pebble in challenges and races.
@@ -99,6 +100,7 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/crowd.js`, `img/cheer.png` | The four dealers who cheer at the end, and how they jump |
 | `js/sound.js`, `js/choices.js` | The games' music and sounds, which the browser makes itself, and the turning of a typed answer into four choices |
 | `js/prep.js`, `js/prep-bank.js` | The planner |
+| `js/agenda.js`, `js/jobs.js`, `css/jobs.css` | The calendar link, and the Applications page with its search |
 | `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
 | `js/stories.js`, `js/guides.js`, `css/stories.css` | Your stories: the page, and the questions, steps and examples behind it |
 | `js/marks.js` | How each kind of interview answer is marked, and two tries side by side |

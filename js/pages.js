@@ -60,7 +60,7 @@ window.Pages = (function () {
       ["tests", "banking", "Take a test", "Modelled on the real format and timing.", `${shown().length} tests`],
       ["video", "aptitude", "Video interview", "Record your answers and get them marked.", vids ? `${vids} done` : "HireVue style"],
       due ? ["review", "analytics", "Fix your mistakes", "Questions you got wrong come back here.", `${due} due today`] : ["learn", "drills", "Learn", "Short lessons and formulas.", `${LESSONS.length} lessons`]];
-    return `<header class="page hello"><h1>${hello()}</h1><p class="date">${longDate(date)}</p>${UI.late() ? `<p class="lead">It still counts as ${DAY[fromIso(date).getDay()]} until 4 am.</p>` : ""}</header>${hero(date, parked, weak)}${also(parked.slice(1))}
+    return `<header class="page hello"><h1>${hello()}</h1><p class="date">${longDate(date)}</p>${UI.late() ? `<p class="lead">It still counts as ${DAY[fromIso(date).getDay()]} until 4 am.</p>` : ""}</header>${hero(date, parked, weak)}${also(parked.slice(1))}${Agenda.nudge() || Jobs.nudge()}
     <section class="pick-track"><h2>Or something else</h2><ul class="tiles hub">${go.map(([h, k, t, s, x]) => `<li><a class="card k-${k}" href="#${h}"><span class="badge">${icon(h)}</span><h3>${t}</h3><p>${s}</p><small>${x}</small></a></li>`).join("")}</ul></section>
     ${Friends.Band()}`;
   }

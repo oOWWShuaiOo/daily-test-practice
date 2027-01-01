@@ -23,7 +23,7 @@ window.Prep = (function () {
     if (g.stage === "video") return { f, name, what: f ? "video interview" : "", video: f ? f.video : "other", tests: [], games: [], skills: uniq(["camera", "stories", "whyfirm"].concat(bank ? ["markets", "tech"] : [])) };
     const L = B.LIVE[kind]; return { f, name, what: f ? "interview" : "", tests: L.runs, games: [], skills: L.skills, live: 1, say: L.say, video: f ? f.video : "" };
   }
-  const nameOf = g => { const s = scope(g); return s.what ? `${s.name} ${s.what}` : s.name; };
+  const nameOf = g => { if (g.title) return g.title; const s = scope(g); return s.what ? `${s.name} ${s.what}` : s.name; };
   /* how well he knows a skill, going by his answers so far: 0 new, 1 some, 2 good. -1 if there's nothing to go on. */
   function guess(k) {
     const T = Store.get("stats").types || {}, on = B.SKILLS[k].on; let n = 0, ok = 0;
@@ -126,7 +126,7 @@ window.Prep = (function () {
   }
 
   /* ---------- setting one up: one question on each screen ---------- */
-  const blank = () => ({ step: "goal", goal: {}, due: "", time: "", know: {}, level: "normal", mins: 0, off: [0], edit: 0 }); let W = blank();
+  const blank = () => ({ step: "goal", goal: {}, due: "", time: "", know: {}, level: "normal", mins: 0, off: [0], edit: 0, from: "", tip: "", title: "" }); let W = blank();
   const steps = () => ["goal"].concat(W.goal.firm && stages(W.goal).length > 1 ? ["stage"] : [], "due", "know", "level", "time");
   const lengths = () => { const o = {}; Object.keys(B.LEVELS).forEach(k => { o[k] = total(build(W.goal, k, W.know)); }); return o; };
   const MINS = [20, 30, 45, 60, 90, 120];
@@ -135,14 +135,14 @@ window.Prep = (function () {
   const ask = (mood, h, sub, prop) => `<div class="ask1">${Pebble.draw(mood, prop ? { prop } : {})}<div class="talkb"><h2>${h}</h2>${sub ? `<p>${sub}</p>` : ""}</div></div>`;
   const nextBtn = (ok, t) => `<p class="row starts wnav"><button data-act="wback">Back</button><button class="go" data-act="wnext" ${ok ? "" : "disabled"} data-focus>${t || "Continue"}</button></p>`;
   const SCREEN = {
-    goal: () => `${ask("happy", "What are you getting ready for?", "Tell me the date and how much time you've got, and I'll plan the rest.", "cap")}
+    goal: () => `${W.title ? ask("happy", "What kind of test is it?", `For “${esc(W.title)}”. Pick the firm, or the closest kind of test.`, "cap") : ask("happy", "What are you getting ready for?", "Tell me the date and how much time you've got, and I'll plan the rest.", "cap")}${all().length ? "" : Agenda.Card()}
       <h3>A firm</h3><ul class="picks">${Firms.LIST.filter(f => !/^(Private equity|Data analyst)$/.test(f.name)).concat(Firms.LIST.filter(f => /^(Private equity|Data analyst)$/.test(f.name))).map(f => `<li><button data-act="wfirm" data-v="${Firms.slug(f.name)}" aria-pressed="${W.goal.firm === Firms.slug(f.name)}">${Pages.badge(f.name)}<span>${esc(f.name)}</span></button></li>`).join("")}</ul>
       <h3>Or one kind of test</h3><ul class="picks">${B.KINDS.map(k => `<li class="k-${k.k}"><button data-act="wkind" data-v="${k.id}" aria-pressed="${W.goal.kind === k.id}"><i class="mono-b">${icon(k.ic)}</i><span>${k.name}</span></button></li>`).join("")}</ul>`,
     stage: () => { const f = firmOf(W.goal.firm), hv = f.video && VIDEO.presets.find(p => p.id === f.video), T = { test: ["tests", B.STAGE_NAME[f.name] ? B.STAGE_NAME[f.name] : "Online test", scope({ firm: W.goal.firm, stage: "test" }).tests.map(testName).slice(0, 4).join(", ")], video: ["video", "Video interview", hv ? `${hv.n} recorded questions, nobody on the other side` : ""], live: ["talk", "Live interview", B.LIVE[f.kind].say] };
       return `${ask("open", `Which part of ${esc(f.name)}?`, "")}<ul class="bigpicks">${stages(W.goal).map(s => `<li><button data-act="wstage" data-v="${s}" aria-pressed="${W.goal.stage === s}"><i class="badge2">${icon(T[s][0])}</i><span><b>${T[s][1]}</b><small>${esc(T[s][2])}</small></span></button></li>`).join("")}</ul>${W.goal.stage ? nextBtn(1) : `<p class="row starts wnav"><button data-act="wback">Back</button></p>`}`; },
     due() {
       const t = today(), live = W.goal.stage === "live", q = [["In 2 days", 2], ["In 5 days", 5], ["In a week", 7], ["In 2 weeks", 14], ["In a month", 30]], n = W.due ? between(t, W.due) : 0;
-      return `${ask("open", live ? "When is it?" : "When is it due?", live ? "I'll have you ready the day before." : "Invites often give you a few days from when the email came. I'll have you ready a day early, so you're not rushing.")}
+      return `${ask("open", live ? "When is it?" : "When is it due?", W.tip ? esc(W.tip) : live ? "I'll have you ready the day before." : "Invites often give you a few days from when the email came. I'll have you ready a day early, so you're not rushing.")}
       <section class="card"><p class="two-in"><label class="sel-box">Date<input type="date" data-w="due" min="${t}" max="${addDays(t, 180)}" value="${W.due}"></label><label class="sel-box">Time, if you know it<input type="time" data-w="time" value="${W.time}"></label></p><p class="chips">${q.map(([s, d]) => `<button class="chip ${n === d ? "on" : ""}" data-act="wdue" data-v="${d}">${s}</button>`).join("")}<button class="chip ${W.nodate ? "on" : ""}" data-act="wdue" data-v="21n">No date yet</button></p>
       <p class="tell" id="wsay">${W.nodate ? "I'll plan for three weeks from now. Change it when the invite comes." : W.due ? `${longDate(W.due)}, ${n ? plural(n, "day") + " away" : "today"}.` : "&nbsp;"}</p></section>${nextBtn(W.due)}`;
     },
@@ -168,6 +168,13 @@ window.Prep = (function () {
     return `<header class="wtop"><h1 class="sr">Make a plan</h1><div class="prog" role="progressbar" aria-label="Step ${i + 1} of ${n}" aria-valuenow="${i + 1}" aria-valuemin="1" aria-valuemax="${n}"><i style="width:${(i + 0.5) / n * 100}%"></i></div><a class="btn quietlink" href="#prep" aria-label="Close">${icon("cross")}</a></header><div class="wiz">${SCREEN[W.step]()}</div>`;
   }
   function start(goal) { W = blank(); if (goal && goal.firm) { W.goal = { firm: goal.firm }; W.step = "stage"; if (goal.stage) { W.goal.stage = goal.stage; W.step = "due"; settle(); } } }
+  /* from a date in your calendar, or a role on the applications page: goal (firm and stage, or kind), due, time, a line for Pebble to say, and the event it came from */
+  function begin(o) {
+    const g = o.goal || {}; W = blank(); Object.assign(W, { from: o.from || "", tip: o.tip || "", due: o.due || "", time: o.time || "", title: g.firm ? "" : o.title || "" });
+    if (g.firm || g.kind) { W.goal = g.firm ? { firm: g.firm } : { kind: g.kind }; const s = stages(W.goal); if (s.includes(g.stage)) W.goal.stage = g.stage; else if (s.length === 1) W.goal.stage = s[0]; W.step = W.goal.stage ? "due" : "stage"; if (W.goal.stage) settle(); } R.go("prep-new");
+  }
+  /* the real date moved: the plan spreads what's left again */
+  const move = (id, due, time) => change(id, p => { p.due = due; if (time) p.time = time; p.nodate = 0; delete p.day; });
   /* once we know what it is, guess the rest */
   function settle() { scope(W.goal).skills.forEach(k => { if (W.know[k] === undefined) W.know[k] = Math.max(0, guess(k)); }); }
   function step(d) { const l = steps(), i = l.indexOf(W.step) + d; if (i < 0) return R.go("prep"); if (i >= l.length) return finish(); W.step = l[i]; if (W.step === "level" && !W.edit && !W.picked) W.level = suggest(); if (W.step === "time" && (!W.mins || !W.touched)) W.mins = need() || 120; R.go("prep-new"); }      /* the first step can also show on #prep, which starts over each time it's drawn */
@@ -175,7 +182,7 @@ window.Prep = (function () {
     const list = all(), x = Store.get("prep"), old = W.edit && list.find(p => p.id === W.edit), had = old ? old.tasks.filter(t => t.done) : [], fresh = build(W.goal, W.level, W.know, had.map(t => t.key)), kept = [];
     had.forEach(o => { const t = fresh.find(y => !y.done && y.key === o.key && y.t === o.t) || fresh.find(y => !y.done && y.key === o.key); if (t) t.done = o.done; else kept.push(Object.assign({}, o, { id: "d" + kept.length })); });
     const { l, gone } = trim(kept.concat(fresh), room(W.due, W.off, W.mins));
-    const p = { id: old ? old.id : (x.n || 0) + 1, goal: W.goal, due: W.due, time: W.time, nodate: W.nodate ? 1 : 0, know: W.know, level: W.level, mins: W.mins, off: W.off, tasks: l, left: gone.length, made: old ? old.made : today() };
+    if (W.goal.kind && W.title) W.goal.title = W.title.slice(0, 80); const p = { id: old ? old.id : (x.n || 0) + 1, goal: W.goal, from: W.from || (old && old.from) || "", due: W.due, time: W.time, nodate: W.nodate ? 1 : 0, know: W.know, level: W.level, mins: W.mins, off: W.off, tasks: l, left: gone.length, made: old ? old.made : today() };
     x.n = Math.max(x.n || 0, p.id); x.list = list.filter(y => y.id !== p.id).concat(p).slice(-30); Store.set("prep", x); W = blank(); R.go("prep-" + p.id);
   }
 
@@ -200,7 +207,7 @@ window.Prep = (function () {
     const todayAll = l.map(p => [p, now(p).filter(t => !t.done)]), m = todayAll.reduce((n, [, x]) => n + total(x), 0), first = todayAll.find(([, x]) => x.length);
     return `${Pages.crumbs([["Test planner"]])}${Pebble.band("prep", "Test planner", "Each one works back from its date, and changes with your results.")}
     ${Pages.lookout(l.length ? (m ? `<p class="mode">Today</p><h2>${esc(first[1][0].t)}</h2><p>${plural(todayAll.reduce((n, [, x]) => n + x.length, 0), "thing")} left, about ${long(m)}. This one's for ${esc(nameOf(first[0].goal))}.</p><p class="row"><button class="go" ${press(first[0], first[1][0])}>${verb(first[1][0])}</button><button data-act="wnew">New plan</button></p>` : `<p class="mode">Today</p><h2>Nothing left for today</h2><p>Rest is part of the plan too.</p><p class="row"><button class="go" data-act="wnew">New plan</button></p>`) : `<h2>Got another one coming up?</h2><p>Tell me what it is and when, and I'll plan it.</p><p class="row"><button class="go" data-act="wnew">New plan</button></p>`, m ? "open" : "happy", m ? {} : { up: 1 })}
-    ${l.length ? `<section class="card tests"><h2>Coming up</h2><ul class="lines plans">${l.map(row).join("")}</ul></section>` : ""}${past.length ? `<section class="card tests"><h2>Finished</h2><ul class="lines plans">${past.map(row).join("")}</ul></section>` : ""}`;
+    ${Agenda.Card()}${l.length ? `<section class="card tests"><h2>Your plans</h2><ul class="lines plans">${l.map(row).join("")}</ul></section>` : ""}${past.length ? `<section class="card tests"><h2>Finished</h2><ul class="lines plans">${past.map(row).join("")}</ul></section>` : ""}`;
   }
   let whole = 0, sure = 0;
   function One(id) {
@@ -245,5 +252,5 @@ window.Prep = (function () {
   const visit = u => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); };
   function input(t) { if (!t.dataset.w) return false; W[t.dataset.w] = t.value; if (t.dataset.w === "due") { W.nodate = 0; if (t.value && t.value < today()) W.due = ""; const b = document.querySelector('[data-act="wnext"]'); if (b) b.disabled = !W.due; $("wsay").textContent = W.due ? `${longDate(W.due)}, ${between(today(), W.due) ? plural(between(today(), W.due), "day") + " away" : "today"}.` : t.value ? "That date has passed." : ""; document.querySelectorAll('[data-act="wdue"]').forEach(x => x.classList.remove("on")); } return true; }
   const Page = r => (r === "prep" ? List() : r === "prep-new" ? Wizard() : One(r.slice(5)));
-  return Object.assign(R, { Page, act, input, saw, finished, home, goHero, onward, path, active, nameOf, build, spread, trim, days, total, long, scope, stages, get: id => get(id) });
+  return Object.assign(R, { Page, act, input, begin, move, saw, finished, home, goHero, onward, path, active, nameOf, build, spread, trim, days, total, long, scope, stages, get: id => get(id) });
 })();
