@@ -9,7 +9,7 @@
   const read = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { /* a broken link: use it as it is */ } return OLD[h] !== undefined ? OLD[h] : h; };
   function page() {
     if (route === "session") return R.Session();
-    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "mydaily") return Climb.Page(); if (route === "offline") return Offline.Page(); if (route === "jobs") return Jobs.Page(); if (route === "practice") return Practice.All(); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "mat") return Mat.Page(); if (route === "tower") return Tower.Page(); if (route === "dress") return Dress.Page(); if (route === "challenge") return Duel.All(); if (/^d-/.test(route)) return Duel.One(route.slice(2)); if (/^r-/.test(route)) return Race.Page(route.slice(2)); if (Board.mine(route)) return Board.Page(route); if (route === "sources") return P.Sources(); if (RESULTS.includes(route)) return P.Results(route);
+    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "mydaily") return Climb.Page(); if (route === "offline") return Offline.Page(); if (route === "practice") return Practice.All(); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "mat") return Mat.Page(); if (route === "tower") return Tower.Page(); if (route === "dress") return Dress.Page(); if (route === "challenge") return Duel.All(); if (/^d-/.test(route)) return Duel.One(route.slice(2)); if (/^r-/.test(route)) return Race.Page(route.slice(2)); if (Board.mine(route)) return Board.Page(route); if (route === "sources") return P.Sources(); if (route === "privacy") return Start.Privacy(); if (RESULTS.includes(route)) return P.Results(route);
     if (route === "tests" || /^k-/.test(route)) return P.Tests(); if (route === "firms") return P.FirmList(); if (/^firm-/.test(route)) return P.Firm(route.slice(5));
     if (Learn.mine(route)) return Learn.Page(route); if (Stories.mine(route)) return Stories.Page(route); if (/^prep(-|$)/.test(route)) return Prep.Page(route); if (route === "review") return P.Review(); if (route === "video") return H.Page(); if (/^v-\d+$/.test(route)) return H.Result(+route.slice(2));
     if (route.startsWith("t-")) return P.Test(route.slice(2)); if (route.startsWith("a-")) return P.Attempt(route.slice(2));
@@ -31,7 +31,7 @@
   function menu(moved) {
     if (route === "session") return; const st = Study.streak(); Side.mark(route, moved);
     $("streak").hidden = !st.now; $("streakn").innerHTML = `${st.now}<span> day${st.now === 1 ? "" : "s"}</span>`; $("streak").classList.toggle("on", st.today);
-    const n = Tower.count(); Tower.calm(); $("tall").hidden = !n; $("talln").textContent = n; Board.sync(); Jobs.sync(); Agenda.wake();
+    const n = Tower.count(); Tower.calm(); $("tall").hidden = !n; $("talln").textContent = n; Board.sync(); Agenda.wake();
   }
   const section = r => Side.part(r) || r;
   function open(to) {
@@ -42,7 +42,7 @@
     if (to.startsWith("k-")) Object.assign(P.seen, { track: to.slice(2), find: "" }); if (P.seen.track && !TRACKS.some(t => t.id === P.seen.track)) P.seen.track = "";
     if (to.startsWith("a-") && to !== route) P.setOnly(""); if (/^r-/.test(route) && to !== route && to !== "session") Race.leave();
     if (/^c-/.test(to)) { const k = Duel.take(to.slice(2)); to = k ? "d-" + k : Duel.gone ? "d-gone" : "d-none"; history.replaceState(null, "", "#" + to); }
-    if (Stories.mine(route) && to !== route) Stories.left(); if (Board.mine(route) && !Board.mine(to)) Board.left(); route = to;
+    if (Stories.mine(route) && to !== route) Stories.left(); if (Board.mine(route) && !Board.mine(to)) Board.left(); if (route === "privacy") Start.left(); route = to;
     const y = Move.arrive(), tab = was !== to && section(was) === section(to), top = main.querySelector(Side.tab(was) === Side.tab(to) ? ".steps2" : ".subnav");
     if (y !== null && !tab) show("back", y); else if (tab) show("tab", y !== null ? y : Math.min(scrollY, top ? Math.max(0, top.getBoundingClientRect().top + scrollY - 76) : 0)); else show(1);
   }
@@ -60,7 +60,7 @@
   /* the bank has arrived: put it in the menu, and draw this page again if it shows any of it */
   Mat.ready = () => { const at = document.activeElement, busy = at && at.id === "jump"; if (!busy) { Side.draw(); if (route !== "session") Side.mark(route, 1); } if (route === "session") Mat.fill(main); else if (/^(home|practice|p-|mat|firm-|a-|sources)/.test(route) && !(at && main.contains(at) && /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName))) show(); };
   main.addEventListener("toggle", e => { if (e.target.open) Mat.fill(e.target); }, true);
-  Practice.show = show; Climb.show = show; Offline.show = show; Sync.show = show; Agenda.show = show; Jobs.show = show; Stories.show = show; Tower.show = show; Dress.show = show; Prep.go = to => R.go(to); Prep.show = show; Prep.start = (a, v) => act[a](v);
+  Practice.show = show; Climb.show = show; Offline.show = show; Sync.show = show; Start.show = show; Agenda.show = show; Stories.show = show; Tower.show = show; Dress.show = show; Prep.go = to => R.go(to); Prep.show = show; Prep.start = (a, v) => act[a](v);
 
   /* ---------- clicks ---------- */
   const opts = () => Object.fromEntries([...main.querySelectorAll("[data-opt]")].map(s => [s.dataset.opt, s.value]));
@@ -78,7 +78,7 @@
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
-    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Agenda.act[b.dataset.act] || Jobs.act[b.dataset.act] || Practice.act[b.dataset.act] || Climb.act[b.dataset.act] || Stories.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act] || Board.act[b.dataset.act] || Offline.act[b.dataset.act] || Sync.act[b.dataset.act] || Clash.act[b.dataset.act] || Fall.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
+    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Agenda.act[b.dataset.act] || Practice.act[b.dataset.act] || Climb.act[b.dataset.act] || Stories.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act] || Board.act[b.dataset.act] || Offline.act[b.dataset.act] || Sync.act[b.dataset.act] || Start.act[b.dataset.act] || Clash.act[b.dataset.act] || Fall.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
     const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); const to = a.hash.slice(1); if (location.hash === a.hash && route !== "session" && scrollY > 60) { Side.close(); return Move.up(); } if (location.hash !== a.hash) history.pushState(null, "", a.hash); open(OLD[to] !== undefined ? OLD[to] : to); return; }
     const td = e.target.closest("td[data-ref]"); if (td && route === "session") R.cellClick(td, e.shiftKey);
     if (e.target === $("help") || e.target.id === "peek") e.target.close();
@@ -91,7 +91,7 @@
   });
 
   /* ---------- keys ---------- */
-  const KEYS = { h: "home", d: "daily", p: "practice", n: "prep", a: "jobs", l: "learn", t: "tests", f: "firms", v: "video", w: "review", r: "results", s: "tower", c: "challenge", b: "board" };
+  const KEYS = { h: "home", d: "daily", p: "practice", n: "prep", l: "learn", t: "tests", f: "firms", v: "video", w: "review", r: "results", s: "tower", c: "challenge", b: "board" };
   document.addEventListener("keydown", e => {
     const t = e.target, typing = /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && !/checkbox|radio|range/.test(t.type)), k = e.key;
     if ($("help").open) { if (k === "?") { e.preventDefault(); $("help").close(); } return; }
@@ -122,7 +122,7 @@
     const h = read() === "home" && Offline.first() ? "offline" : read(), had = R.run; if (h === "offline") history.replaceState(null, "", "#offline"); Side.draw(); $("flame").innerHTML = UI.icon("flame"); $("tallic").innerHTML = UI.icon("tower"); $("logo").innerHTML = Pebble.head("open"); if (h !== "session") { if (had) R.park(); open(h); } else { route = "session"; show(1); }
     Store.connect(); Mat.load();
     const use = n => (window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
-    use("sample").then(s => { if (s) { R.caps.sample = s; document.body.classList.add("claude"); if (route === "jobs") show(); } }); use("dictation").then(d => { R.caps.dictation = !!d; Ears.wire(d); if (route === "video" && !H.busy()) show(); }); use("downloads").then(d => { if (d) R.caps.downloads = d; });
+    use("sample").then(s => { if (s) { R.caps.sample = s; document.body.classList.add("claude"); } }); use("dictation").then(d => { d = d || Ears.browser(); R.caps.dictation = !!d; Ears.wire(d); if (route === "video" && !H.busy()) show(); }); use("downloads").then(d => { if (d) R.caps.downloads = d; });
     use("desktop").then(async d => { if (!d || !d.install) return; const b = $("install"); try { if (await d.install.state() === "available") { b.hidden = false; b.onclick = () => d.install.request().then(() => { b.hidden = true; }, () => {}); } } catch (e) { /* not offered here */ } });
   }
   let w = 0; new ResizeObserver(() => { if (Math.abs(main.clientWidth - w) > 4) { w = main.clientWidth; if (route !== "session") P.charts(); } }).observe(main);

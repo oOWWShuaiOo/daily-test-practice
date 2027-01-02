@@ -11,7 +11,7 @@ window.Side = (function () {
   const MAIN = [["home", "Home"], ["practice", "Practise"], ["video", "Interviews"], ["challenge", "Friends"], ["results", "Progress"]];
   /* the pages inside each place: [page, its name on the tab, its name in the search] */
   const TABS = {
-    home: [["home", "Home"], ["daily", "Daily practice"], ["prep", "Test planner"], ["jobs", "Applications"]],
+    home: [["home", "Home"], ["daily", "Daily practice"], ["prep", "Test planner"]],
     practice: [["practice", "By topic", "Practice by topic"], ["tests", "Tests"], ["firms", "By firm", "Tests by firm"], ["learn", "Learn"], ["review", "Mistakes", "Review mistakes"]],
     video: [["video", "Video interview"], ["stories", "Your stories"], ["examples", "Examples", "Example answers"]],
     challenge: [["challenge", "Games", "Play with friends"], ["board", "Leaderboard"]],
@@ -19,11 +19,10 @@ window.Side = (function () {
   };
   /* pages one step further in, shown as buttons under the heading */
   const MORE = { offline: ["home", "Use it offline"], formulas: ["learn", "Formulas"], attempts: ["results", "Past attempts"], weak: ["results", "Weakest topics"], days: ["results", "Past days"], mydaily: ["daily", "What's in your daily"], answers: ["results", "Past interviews"] };
-  const shows = h => h !== "jobs" || Jobs.live();      /* on the website, only once there's something on it */
   const tabOf = to => (MORE[to] ? MORE[to][0] : to), part = to => Object.keys(TABS).find(k => TABS[k].some(t => t[0] === tabOf(to))) || "";
   function tabs(to) {
     const p = part(to), at = tabOf(to); if (!p) return "";
-    return `<nav class="subnav" aria-label="${MAIN.find(m => m[0] === p)[1]}">${TABS[p].filter(t => shows(t[0])).map(([h, t]) => `<a href="#${h}" ${h === at ? `aria-current="${h === to ? "page" : "true"}"` : ""}>${t}${h === "review" ? `<b class="due" hidden></b>` : h === "daily" ? `<b class="ofday"></b>` : ""}</a>`).join("")}</nav>`;
+    return `<nav class="subnav" aria-label="${MAIN.find(m => m[0] === p)[1]}">${TABS[p].map(([h, t]) => `<a href="#${h}" ${h === at ? `aria-current="${h === to ? "page" : "true"}"` : ""}>${t}${h === "review" ? `<b class="due" hidden></b>` : h === "daily" ? `<b class="ofday"></b>` : ""}</a>`).join("")}</nav>`;
   }
   let kept = { slim: false }, route = "home", out = false, spots = [], going = null;
   try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) kept = { slim: !!x.slim }; } catch (e) { /* first visit, or a private window */ }
@@ -36,7 +35,7 @@ window.Side = (function () {
     $("menu").innerHTML = `<div class="mfind"><label class="find">${icon("search")}<input id="jump" type="search" placeholder="Find anything" aria-label="Find a topic, test or firm" autocomplete="off" spellcheck="false"><kbd>/</kbd></label><button class="quiet shut" data-act="menu" aria-label="Close the menu">${icon("cross")}</button></div>
       <div class="mlist"><div id="hits" hidden></div><div id="tree">${MAIN.map(([h, t]) => `<a href="#${h}">${icon(h)}<span>${t}</span></a>`).join("")}</div></div><div id="again" hidden></div>`;
     $("dock").innerHTML = MAIN.map(([h, t]) => `<a href="#${h}">${icon(h)}<span>${t}</span></a>`).join("");
-    spots = Object.values(TABS).flat().filter(t => shows(t[0])).map(([h, t, n]) => [h, n || t, "Page"]).concat(Object.entries(MORE).map(([h, [, t]]) => [h, t, "Page"]), [["sources", "How real is this?", "Sources"]], Practice.all().map(t => ["p-" + t.id, `Practise ${t.name}`, "Practice by topic", ""]), Firms.LIST.map(f => ["firm-" + Firms.slug(f.name), f.name, "Firm"]), Learn.spots().slice(1), Stories.spots(), shown().map(t => ["t-" + t.id, t.name, TRACKS.find(k => k.id === t.track).name, `${t.like} ${t.firms.join(" ")}`]), Practice.all().flatMap(t => t.subs.map(x => ["p-" + t.id, x.n, `Practise, ${t.name}`, x.s, `${t.id}:${x.id}`])))
+    spots = Object.values(TABS).flat().map(([h, t, n]) => [h, n || t, "Page"]).concat(Object.entries(MORE).map(([h, [, t]]) => [h, t, "Page"]), [["sources", "How real is this?", "Sources"]], Practice.all().map(t => ["p-" + t.id, `Practise ${t.name}`, "Practice by topic", ""]), Firms.LIST.map(f => ["firm-" + Firms.slug(f.name), f.name, "Firm"]), Learn.spots().slice(1), Stories.spots(), shown().map(t => ["t-" + t.id, t.name, TRACKS.find(k => k.id === t.track).name, `${t.like} ${t.firms.join(" ")}`]), Practice.all().flatMap(t => t.subs.map(x => ["p-" + t.id, x.n, `Practise, ${t.name}`, x.s, `${t.id}:${x.id}`])))
       .map(([h, t, sub, more, one]) => ({ h, t, sub, one, a: t.toLowerCase(), b: `${t} ${sub} ${more || ""}`.toLowerCase() }));
     fit();
   }

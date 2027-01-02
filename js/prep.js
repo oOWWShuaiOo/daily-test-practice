@@ -168,7 +168,7 @@ window.Prep = (function () {
     return `<header class="wtop"><h1 class="sr">Make a plan</h1><div class="prog" role="progressbar" aria-label="Step ${i + 1} of ${n}" aria-valuenow="${i + 1}" aria-valuemin="1" aria-valuemax="${n}"><i style="width:${(i + 0.5) / n * 100}%"></i></div><a class="btn quietlink" href="#prep" aria-label="Close">${icon("cross")}</a></header><div class="wiz">${SCREEN[W.step]()}</div>`;
   }
   function start(goal) { W = blank(); if (goal && goal.firm) { W.goal = { firm: goal.firm }; W.step = "stage"; if (goal.stage) { W.goal.stage = goal.stage; W.step = "due"; settle(); } } }
-  /* from a date in your calendar, or a role on the applications page: goal (firm and stage, or kind), due, time, a line for Pebble to say, and the event it came from */
+  /* from a date in your calendar: goal (firm and stage, or kind), due, time, a line for Pebble to say, and the event it came from */
   function begin(o) {
     const g = o.goal || {}; W = blank(); Object.assign(W, { from: o.from || "", tip: o.tip || "", due: o.due || "", time: o.time || "", title: g.firm ? "" : o.title || "" });
     if (g.firm || g.kind) { W.goal = g.firm ? { firm: g.firm } : { kind: g.kind }; const s = stages(W.goal); if (s.includes(g.stage)) W.goal.stage = g.stage; else if (s.length === 1) W.goal.stage = s[0]; W.step = W.goal.stage ? "due" : "stage"; if (W.goal.stage) settle(); } R.go("prep-new");

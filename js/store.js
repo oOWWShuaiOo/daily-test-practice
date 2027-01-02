@@ -65,6 +65,8 @@ window.Store = (function () {
     set(id, body) { if (plain) return; body.ts = Date.now(); docs[id] = copy(body); keepLocal(); push(id); seenBy(id); },
     /* run f as if nothing was saved, so that a challenge is the same for everyone */
     fair(f) { plain = true; try { return f(); } finally { plain = false; } },
+    /* the first day there is */
+    since: () => Object.keys(docs).reduce((a, k) => (k.startsWith("day-") && (!a || k.slice(4) < a) ? k.slice(4) : a), ""),
     days: () => Object.keys(docs).filter(k => k.startsWith("day-")).sort().map(k => Object.assign({ date: k.slice(4) }, copy(docs[k]))),
     listen(change, status) { onChange = change; onStatus = status; },
     /* for sync.js: told the name of each document that changes */

@@ -1,0 +1,24 @@
+/* The first visit, the privacy page, choosing the usual blocks, and the small notes that keep things from getting stuck. */
+.talkb h3 { margin: 10px 0 0; font-size: 17px; font-weight: 800; }
+.talkb .chips { margin-top: 4px; }
+.talkb .chips .chip { min-height: 44px; }
+.talkb p.yourday { margin-top: 12px; padding: 12px 14px; background: var(--sunk); border-radius: var(--r2); color: var(--text); line-height: 1.45; }
+.keepers ul { display: grid; gap: 0; list-style: none; margin: 0; padding: 0; }
+.keepers li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; }
+.keepers li + li { border-top: 1px solid var(--line); }
+.keepers b { display: block; font-weight: 800; line-height: 1.3; } .keepers small { display: block; color: var(--soft); font-size: 14px; line-height: 1.4; }
+.keepers .out .tic { filter: grayscale(1); opacity: .55; }
+.keepers [role=switch] { width: 62px; min-height: 44px; padding: 0; background: none; border: 0; box-shadow: none; justify-content: center; }
+.keepers [role=switch] i { display: block; position: relative; width: 52px; height: 30px; border-radius: 99px; background: light-dark(#8b969c, #5c6b74); transition: background .15s; }
+.keepers [role=switch] i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.keepers [aria-checked=true] i { background: var(--accent); } .keepers [aria-checked=true] i::after { transform: translateX(22px); }
+.keepers [role=switch]:disabled { opacity: .45; }
+.forai { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 6px; } .forai p { margin: 0; }
+.wrongq { margin: 0; font-size: 14px; } .wrongq a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--soft); } .wrongq .ic { width: 16px; height: 16px; }
+.noscript { max-width: 640px; margin: 40px auto; padding: 0 20px; font-size: 18px; }
+.slip { position: fixed; z-index: 90; left: 16px; right: 16px; bottom: 16px; max-width: 520px; margin: 0 auto; padding: 16px 18px; background: var(--card); border: 2px solid var(--line); border-radius: var(--r2); box-shadow: 0 10px 40px rgb(0 0 0 / .28); display: grid; gap: 10px; } .slip p { margin: 0; }
+[data-menu=bar]:not(.focus) .slip { bottom: 92px; }
+.foot { align-items: center; } .foot .links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+@media (max-width: 560px) { .foot { grid-template-columns: minmax(0, 1fr); gap: 4px; } .foot span:nth-child(2) { grid-row: auto; grid-column: auto; } .foot .links { order: -1; margin-bottom: 8px; } .foot a { margin-block: 0; } }
+@media (prefers-reduced-motion: reduce) { .keepers [role=switch] i, .keepers [role=switch] i::after { transition: none; } }
+@media (max-width: 480px) { .talkb:has(.yourday) { padding: 18px 18px 20px; } .talkb:has(.yourday) h2 { font-size: 20px; } .talkb:has(.yourday) .chips { gap: 7px; } .talkb:has(.yourday) .chip { padding-inline: 13px; } .talkb p.yourday { padding: 10px 12px; margin-top: 10px; } }

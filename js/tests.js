@@ -275,7 +275,7 @@ window.TESTS = (function () {
     { firms: ["Data analyst"], tip: "Practise saying what a p-value means in plain words. It comes up a lot.", src: ["autoda", "sqlquest", "wsoJpm"], unsure: ["The timing is my choice. In interviews these are usually asked out loud."] });
   add("dashtest", "analytics", "Charts and dashboards", "Business analyst tests and interviews", ["3 dashboards", "12 questions", "15 minutes"],
     [set("Dashboards", 12, r => fresh(r, DATA.dash, d => d.title).slice(0, 3).flatMap(d => mixed(r, d.qs).map(q => tag(Object.assign({ k: "mc", type: "Reading dashboards", exs: d.ex }, q), d.title))), { secs: mins(15), stat: "da", calc: true })],
-    { firms: ["Data analyst"], wide: true, tip: "Say what changed, where, and since when, before you guess why.", src: ["autoda"], unsure: ["The format is my own. Reports describe the type of question, not a standard test."] });
+    { firms: ["Data analyst"], wide: true, tip: "Say what changed, where, and since when, before you guess why.", src: ["autoda"], unsure: ["The format is this app's own. Reports describe the type of question, not a standard test."] });
   add("dacase", "analytics", "Take-home analytics case", "Business analyst final rounds", ["1 brief with data", "Numbers first, then a written answer", "90 minutes here"],
     [set("Analytics case", 4, pack(DATA.cases, "dacase"), { secs: mins(90), stat: "da", calc: true })],
     { firms: ["Data analyst"], wide: true, tip: "The reader wants a decision. Put it in the first sentence, then two numbers that support it.", src: ["autoda"], unsure: ["Real take-homes usually give you a file and a few days. There are four cases here."] });

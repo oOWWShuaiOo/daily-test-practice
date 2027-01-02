@@ -60,7 +60,7 @@ window.Agenda = (function () {
     const p = planOf(e), moved = p && (p.due !== e.date || (e.time && p.time !== e.time)); return `<li>${mark(e)}<div><b>${esc(e.name)}</b><small>${WHAT[e.kind]}, ${shortDate(e.date)}${clock(e.time)}, ${inDays(e.date)}</small>${moved ? `<small class="odd">Your plan says ${p.nodate ? "no date yet" : shortDate(p.due) + clock(p.time)}.</small>` : ""}</div><p class="row">${p ? `${moved ? `<button data-act="agmove" data-v="${esc(e.key)}">Use the calendar's date</button>` : ""}<a class="btn" href="#prep-${p.id}">See the plan</a>` : `<button data-act="agplan" data-v="${esc(e.key)}">Prep for it</button><button class="quiet" data-act="agno" data-v="${esc(e.key)}">No thanks</button>`}</p></li>`;
   }
   function dateRow(e) {
-    const j = e.firms.length === 1 && Jobs.dated(e.firms[0], e.kind), other = j && j !== e.date; return `<li><div><b>${esc(e.name)}</b><small>${WHAT[e.kind]} ${shortDate(e.date)}${e.guess && !(j && !other) ? ", a guess" : ""}</small>${other ? `<small class="odd">The checked date is ${shortDate(j)}.</small>` : ""}</div><button class="quiet" data-act="agplan" data-v="${esc(e.key)}" aria-label="Prep for ${esc(e.name)}">Prep</button></li>`;
+    return `<li><div><b>${esc(e.name)}</b><small>${WHAT[e.kind]} ${shortDate(e.date)}${e.guess ? ", a guess" : ""}</small></div><button class="quiet" data-act="agplan" data-v="${esc(e.key)}" aria-label="Prep for ${esc(e.name)}">Prep</button></li>`;
   }
   function Card() {
     if (!here() || mcp === null && !doc().on) return ""; const head = more => `<section class="card agcal"><div class="top"><h2 class="withic">${icon("cal")}From your calendar</h2>${more || ""}</div>`;
@@ -80,8 +80,8 @@ window.Agenda = (function () {
     agjoin: join, agleave: leave, agno: k => choose(n => { n[k] = 1; }), agyes: k => choose(n => { delete n[k]; }), agwhole() { whole = whole ? 0 : 1; A.show(); }, agnos() { nos = nos ? 0 : 1; A.show(); },
     agmove(k) { const e = find(k), p = e && planOf(e); if (p) { Prep.move(p.id, e.date, e.time); A.show(); } },
     agplan(k) {
-      const e = find(k); if (!e) return; const real = STAGE[e.kind], j = !real && e.firms.length === 1 && Jobs.dated(e.firms[0], e.kind), goal = e.firms.length === 1 ? { firm: e.firms[0], stage: real || "test" } : e.kind === "video" ? { kind: "video" } : {};
-      Prep.begin({ goal, title: e.name, due: real ? e.date : "", time: real ? e.time : "", from: real ? e.key : "", tip: real ? `Your calendar says ${longDate(e.date)}${clock(e.time)}. I'll have you ready a day early.` : `Applications ${e.kind === "open" ? "open" : "close"} ${longDate(j || e.date)}. Tests often come within days of applying, so pick the day you want to be ready.` });
+      const e = find(k); if (!e) return; const real = STAGE[e.kind], goal = e.firms.length === 1 ? { firm: e.firms[0], stage: real || "test" } : e.kind === "video" ? { kind: "video" } : {};
+      Prep.begin({ goal, title: e.name, due: real ? e.date : "", time: real ? e.time : "", from: real ? e.key : "", tip: real ? `Your calendar says ${longDate(e.date)}${clock(e.time)}. I'll have you ready a day early.` : `Applications ${e.kind === "open" ? "open" : "close"} ${longDate(e.date)}. Tests often come within days of applying, so pick the day you want to be ready.` });
     }
   };
   return Object.assign(A, { Card, nudge, wake, act, test: { read, kindOf } });

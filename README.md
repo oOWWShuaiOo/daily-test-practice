@@ -2,14 +2,15 @@
 
 A web app for practising the online tests and interviews used by trading firms, banks, consultancies and the Big 4. A pebble called Pebble keeps you company, and everything you finish adds a stone to your tower, which climbs from the grass up to space.
 
-**[Open the app](https://oowwshuaioo.github.io/daily-test-practice/)**. It runs in your browser, with nothing to install, and it can work with no internet.
+**[Open the app](https://oowwshuaioo.github.io/daily-test-practice/)**. It's free and runs in your browser, with no account and nothing to install, and it can work with no internet.
 
-![The home page](pictures/home.png)
+![The first visit: what are you going for, and how long do you have each day](pictures/start.png)
 
 ## What it does
 
+- **Set up in two taps.** Say what you're going for (trading, banking, consulting, Big 4 or data) and how long you have each day, and the app puts a daily practice together for you.
 - **Practice by topic.** 21 topics split into 228 parts, from mental maths, options and brainteasers to audit, SQL and interview questions. Pick the parts you want, say how many questions, and choose hints or a clock.
-- **Daily practice that gets harder.** Five short blocks a day, about 70 minutes: mental maths, numerical, probability or sequences, coding and an interview answer. Each block has its own level. Do well and it goes up, two bad days and it eases off, or set it yourself. Add any other topic to the day, with the parts you want, every day or in turns. There's a timed mock on Saturdays if you want one.
+- **Daily practice that gets harder.** Up to five short blocks a day: mental maths, numerical, probability or sequences, coding and an interview answer. Leave out any you don't need. Each block has its own level. Do well and it goes up, two bad days and it eases off, or set it yourself. Add any other topic to the day, with the parts you want, every day or in turns. There's a timed mock on Saturdays if you want one.
 - **Coding in three small steps.** Each day's coding is three short Python problems that build on each other, with one idea explained first and your own code from the last step to look back at. There are 43 of these sets, from adding up a list to following a day of trades with rules.
 - **Tests.** More than 60 timed or untimed tests: numerical, verbal, logical, Watson Glaser, mental maths, probability, number sequences, Python, SQL, Excel, online cases and work scenarios. Timed mode runs a real clock and shows the answers at the end. Practice mode gives hints and working as you go.
 - **Python, with help when you're stuck.** 82 problems and 46 warm-ups that run in the browser. Flag one you can't do, or miss it twice, and it shows two or three easier ones that build up to it, with what each one teaches.
@@ -22,14 +23,17 @@ A web app for practising the online tests and interviews used by trading firms, 
 - **Test planner.** Pick a firm or a kind of test, the due date, how deep to go and how long you have each day. The app plans every day up to the date and changes the plan as your results come in.
 - **Learn.** 32 short lessons with worked examples, 25 example answers with a weak and a strong version side by side, and a formula sheet.
 - **Your stories.** Eighteen common interview questions, from “tell me about yourself” to a time you got something wrong. For each one you read an example answer, write your own in four steps with help, then say it out loud. The app suggests one of your stories while you think, and tells you when you've used the same one too often.
-- **Fix it and go again.** After a spoken answer is marked, you get one thing to fix. Answer the same question again and see both tries side by side. The marks need Claude, but the comparison works without it.
-- **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. It checks that it can hear you before the clock starts, and if the window can't turn speech into words, your computer's own dictation can type them. Videos stay in your browser.
+- **Fix it and go again.** After a spoken answer is marked, you get one thing to fix. Answer the same question again and see both tries side by side. On the website, one button copies the question, your answer and how to score it, ready to paste into any AI chat.
+- **Video interview.** Practice questions on camera with prep time, a timer and limited retakes. On a computer, Chrome, Edge and Safari can turn what you say into text. Anywhere else, your keyboard's microphone can type it for you. Videos stay in your browser.
 - **Review.** Questions you get wrong come back after 1, 3, 7 and 16 days.
-- **Your calendar and applications (inside Claude).** Link your Google Calendar and the planner shows the online tests and interviews coming up, with a choice to prep for each one or not. The Applications page lists roles with the dates they open and close, and can search the web for more that fit what you study.
+- **Your calendar (inside Claude).** Link your Google Calendar and the planner shows the online tests and interviews coming up, with a choice to prep for each one or not.
 - **Works offline.** Press “Use it offline” at the bottom of any page and the app saves itself on your laptop or phone, about 18 MB with Python and SQL. On an iPhone, add it to your Home Screen first. You can copy your progress from one device and paste it into another, and what you did on both is added up.
 - **Devices that update each other.** Turn it on under “Use it offline”, type the code in on your other device, and your score and answers stay the same on both. With no internet it waits and catches up later. Everything is locked with the code before it leaves the device, so the online database only holds text nobody can read.
+- **Private by default.** No account, no ads and no tracking. Your answers and videos stay in your browser. The Privacy page lists the few things that go online and when, and has a button that deletes everything.
 - **Your tower.** One stone for everything you finish, coloured by what it was. It starts on the grass and passes the treetops, snowy peaks, clouds, open sky, the edge of space, space, the moon and the planets on the way to the stars. Pebble changes outfit in each place, and the places move: the ski lift runs, balloons drift and stars twinkle. You can look round any place before you reach it, and turn the movement off.
 - **Dress up Pebble.** Every new place unlocks a hat, some clothes and an extra, and some stones have a rock hidden inside, such as an emerald or a diamond. Mix anything you've unlocked. What's still to come only shows as shapes, and friends see your Pebble in challenges and races.
+
+![The home page once you've started](pictures/home.png)
 
 ![Writing a story step by step, with the example beside it](pictures/stories.png)
 
@@ -77,7 +81,7 @@ Your results are saved in that browser.
 
 Live races need an online database. The one in `js/race-config.js` belongs to this website, so if you copy the project, make your own free Firebase project, paste `firebase/rules.json` into its Realtime Database rules, turn on anonymous sign-in, and put your own settings in that file. Without one, everything except live races still works.
 
-The app was first made as a page inside Claude. Saving to an account and having Claude mark video answers only work there. Everything else works on its own.
+The app was first made as a page inside Claude. Saving to an account, linking a calendar and having Claude mark your spoken answers only work there. Everything else works on its own.
 
 ## How it's put together
 
@@ -101,10 +105,11 @@ The app was first made as a page inside Claude. Saving to an account and having 
 | `js/crowd.js`, `img/cheer.png` | The four dealers who cheer at the end, and how they jump |
 | `js/sound.js`, `js/choices.js` | The games' music and sounds, which the browser makes itself, and the turning of a typed answer into four choices |
 | `js/prep.js`, `js/prep-bank.js` | The planner |
-| `js/agenda.js`, `js/jobs.js`, `css/jobs.css` | The calendar link, and the Applications page with its search |
+| `js/agenda.js`, `css/agenda.css` | The calendar link |
+| `js/first.js`, `js/start.js`, `css/start.css`, `404.html` | The first visit, the privacy page, deleting everything, and what shows when something goes wrong |
 | `js/learn.js`, `js/lessons.js` | Lessons, example answers and formulas |
 | `js/stories.js`, `js/guides.js`, `css/stories.css` | Your stories: the page, and the questions, steps and examples behind it |
-| `js/marks.js` | How each kind of interview answer is marked, and two tries side by side |
+| `js/marks.js` | How each kind of interview answer is marked, the text to copy for an AI chat, and two tries side by side |
 | `js/hire.js`, `js/hire-bank.js`, `js/ears.js` | The video interview, and turning speech into words |
 | `js/store.js`, `js/study.js` | Saving, streaks and the review list |
 | `sw.js`, `js/offline.js`, `js/carry.js`, `css/offline.css`, `manifest.json` | Working with no internet, and moving progress from one device to another |
@@ -131,6 +136,10 @@ node tests/coding-steps.js
 node tests/new-topics.js
 node tests/puzzles.js
 ```
+
+## Found a mistake?
+
+Press “Report a problem” at the bottom of any page, or “Something wrong with this question?” under an answer. Both open a new issue here. You need a free GitHub account for that.
 
 ## Good to know
 

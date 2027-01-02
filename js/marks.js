@@ -126,6 +126,33 @@ ${again(o.before)}${bank(l)}
 Reply with JSON only, in this shape:
 {"score":3,"note":"one or two sentences: which step of the scale their words met, and what the next one up needs","worked":"one sentence on what worked, quoting a few of their words","fix":{"do":"the one change that would help most, as an instruction of 20 words or fewer that starts with a verb","why":"one short sentence on why it helps","line":"one or two sentences they could say to do it, in a relaxed student's voice, using only facts they gave"},"opening":"their first one or two sentences, rewritten in their own relaxed voice, using only facts they gave"${againShape(o.before)}${bankShape(l, told(q))}}`;
   }
+  /* the same thing in words, for the website, where nobody marks it for you */
+  const forChat = (q, o) => { const f = F(q); return `Please mark my spoken answer to a question from a graduate job interview. I'm a student, and I'm practising.
+
+Rules:
+- Only judge the words. Ignore missing punctuation and misheard words, because this came from speech to text.
+- Score it from 1 to 5 on the scale below. Most applicants get 2 or 3. Only give 4 or 5 if you can quote the words that earned it.
+- Don't make up facts about me. Where one is missing, put a note in [square brackets].
+- Use simple words and short sentences.
+
+Question: "${q.q}"
+The interviewer looks for: ${TALK_TYPES[q.t].look}${q.pts ? `\nA good answer covers: ${q.pts}` : ""}
+The scale: ${f.scale}
+A good shape: ${f.shape}. Good proof: ${f.proof}.
+
+I spoke for ${Math.round(o.said || 0)} of ${o.limit} seconds. What I said:
+${quote(o.text)}
+
+Please give me:
+1. The score, and which words decided it.
+2. One thing that worked, in my own words.
+3. The one change that would help most, with a sentence or two I could say.
+4. My first two sentences, rewritten the way I talk.`; };
+  /* straight from a click. said is the line next to the button */
+  async function copy(t, said) {
+    let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { const b = document.createElement("textarea"); b.value = t; b.className = "sr"; document.body.appendChild(b); b.select(); try { ok = document.execCommand("copy"); } catch (x) { /* not allowed here */ } b.remove(); }
+    if (said) said.textContent = ok ? "Copied. Paste it into ChatGPT, Claude, Gemini or any other AI chat." : "This browser didn't let the page copy it. Try another browser.";
+  }
   const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : ""), five = v => { const n = Math.round(Number(v)); return n >= 1 && n <= 5 ? n : 0; };
   /* the parts that only another go has */
   function extra(r, m, l) {
@@ -163,5 +190,5 @@ Reply with JSON only, in this shape:
   /* what a finished mark says, for looking back */
   const card = m => `${m.note ? `<p>${esc(m.note)}</p>` : ""}${m.worked ? `<p><b>What worked</b> ${esc(m.worked)}</p>` : ""}${box(m.fix, "The one thing to fix")}`;
 
-  return { FAM, family, F, told, count, guess, ask, clean, extra, old, plain, chip, box, compare, card, show, again, againShape, bank, bankShape };
+  return { FAM, family, F, told, count, guess, ask, forChat, copy, clean, extra, old, plain, chip, box, compare, card, show, again, againShape, bank, bankShape };
 })();

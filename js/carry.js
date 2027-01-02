@@ -6,7 +6,7 @@
    Videos aren't in it. They stay where they were recorded. */
 window.Carry = (function () {
   "use strict";
-  const ATT = 40, VID = 60, RQ = 80, OK = /^(day-\d{4}-\d\d-\d\d|(att|rq|vi)-\d{1,3}|attempts|stats|code|talk|prefs|review|video|seen|prep|climb|stories|learn|duels|mat|board|jobs)$/;
+  const ATT = 40, VID = 60, RQ = 80, OK = /^(day-\d{4}-\d\d-\d\d|(att|rq|vi)-\d{1,3}|attempts|stats|code|talk|prefs|review|video|seen|prep|climb|stories|learn|duels|mat|board)$/;
   const obj = x => !!x && typeof x === "object" && !Array.isArray(x), size = x => JSON.stringify(x || "").length, when = x => (obj(x) ? x.up || x.at || 0 : 0);
   /* this copy's tag, and when it last heard from each of the others. Inside Claude it's saved with your account, so your phone and laptop count as one copy there */
   function me() { const d = Store.get("carry"); d.seen = d.seen || {}; if (!/^[0-9a-f]{8}$/.test(d.id || "")) { d.id = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0"); Store.set("carry", d); } return d; }

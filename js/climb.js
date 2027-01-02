@@ -3,7 +3,8 @@
    It also looks after the topics you add to the daily yourself. All of it is saved in one document, "climb":
      lv    the level of each block                 low   the last day it went badly
      code  { at: the set for today, again: times it was repeated, done: when each set was last finished }
-     add   the topics you added                    turn  1 when they take turns, one a day */
+     add   the topics you added                    turn  1 when they take turns, one a day
+     off   the usual blocks you left out */
 window.Climb = (function () {
   "use strict";
   const { esc, icon, today, fromIso } = UI, C = { show: () => {} }, plural = (n, w) => `${n} ${n === 1 ? w : w + "s"}`;
@@ -104,6 +105,15 @@ window.Climb = (function () {
     D.code = Object.assign(D.code || {}, { at: to.id, again: 0 }); Store.set("climb", D);
   }
 
+  /* ---------- the usual blocks, and the ones you left out ----------
+     Probability and sequences share a place, and so do interview answers and Thursday's work scenarios. A past day remembers what was left out then. */
+  const USUAL = [["maths", "Mental maths", "10 minutes", "maths"], ["num", "Numerical reasoning", "15 minutes", "num"], ["brain", "Probability and sequences", "One or the other, 15 minutes", "prob"], ["code", "Coding", "3 small steps in Python, 20 minutes", "code"], ["talk", "Interview answer", "Work scenarios on Thursdays, 10 minutes", "talk"]];
+  const placeOf = b => ({ prob: "brain", seq: "brain", redo: "code", sjt: "talk" }[b] || b), off = () => look().off || [];
+  const wants = (b, date) => { const d = Store.look("day-" + date), past = date < today(); return !(past ? d.off || [] : off()).includes(placeOf(b)) || (!past && !!(d.blocks || {})[b]); };
+  /* set the whole thing at once, on the first visit, and what that day would look like */
+  const shape = (o, add, goal) => { const D = doc(); D.off = o; D.add = add; if (goal) D.goal = goal; Store.set("climb", D); };
+  const preview = (o, add, date) => { const l = Plan.usual(date).filter(b => !o.includes(placeOf(b))); return { names: l.map(b => Plan.block(b).name).concat(add.map(a => a.name)), mins: Plan.mins(l) + add.reduce((n, a) => n + extraMins(a), 0) }; };
+
   /* ---------- your own topics ---------- */
   /* the daily has these two in turns already, so an added one needs a name of its own */
   const MORE = { seq: "Extra number sequences", prob: "Extra probability" };
@@ -160,7 +170,7 @@ window.Climb = (function () {
 
   /* ---------- pages ---------- */
   let change = 0, openTopic = "", openParts = "";
-  const usual = date => [...new Set(["maths", "num", "seq", "prob", "code", "talk"].concat(live(date).filter(has)))];
+  const usual = date => [...new Set(["maths", "num", "seq", "prob", "code", "talk"].filter(b => !off().includes(placeOf(b))).concat(live(date).filter(has)))];
   function Levels() {
     const l = usual(today()); return `<section class="card levels"><div class="top"><h2>Your levels</h2><button class="quiet" data-act="lvopen" aria-expanded="${!!change}">${change ? "Done" : "Change"}</button></div><p class="tell">${change ? "Too easy or too hard? Set it yourself." : "Do well and a block gets harder. Two bad days in a row and it eases off."}</p><ul>${l.map(b => { const lv = level(b), of = top(b), n = Plan.block(b).name; return `<li><span>${esc(n)}</span>${change ? `<span class="stepper"><button data-act="lvset" data-v="${b}:-1" aria-label="${esc(n)}: easier" ${lv <= 1 ? "disabled" : ""}>−</button><b>${lv}</b><button data-act="lvset" data-v="${b}:1" aria-label="${esc(n)}: harder" ${lv >= of ? "disabled" : ""}>+</button></span>` : `${meter(lv, of)}<em>${lv} of ${of}</em>`}</li>`; }).join("")}</ul></section>`;
   }
@@ -172,8 +182,9 @@ window.Climb = (function () {
       return `<li class="k-${T.k} ${on ? "on" : ""}"><button class="mytopic" data-act="dopen" data-v="${a.id}" aria-expanded="${on}"><i class="tic">${icon(T.ic)}</i><span><b>${esc(T.name)}</b><small>${plural(a.n, T.word)}, ${S.all ? "every part" : `${S.subs.length} of ${T.subs.length} parts`}, about ${plural(extraMins(a), "minute")}</small></span>${icon("right")}</button>
         ${on ? `<div class="inside"><h3>How many a day?</h3><p class="chips mins">${counts(T).map(n => `<button class="chip ${a.n === n ? "on" : ""}" data-act="dcount" data-v="${a.id}:${n}" aria-pressed="${a.n === n}">${n}</button>`).join("")}</p>${T.subs.length > 1 ? `<h3>Which parts?</h3><p class="chips small"><button class="chip ${S.all ? "on" : ""}" data-act="dsub" data-v="${a.id}:" aria-pressed="${S.all}">Every part</button>${few || pick ? "" : `<button class="chip" data-act="dparts">Choose parts</button>`}${!few && !pick ? "" : T.subs.map(x => { const p = !S.all && S.subs.includes(x.id); return `<button class="chip ${p ? "on" : ""}" data-act="dsub" data-v="${a.id}:${x.id}" aria-pressed="${p}">${esc(x.n)}</button>`; }).join("")}</p>` : ""}<p class="row"><button data-act="ddel" data-v="${a.id}">Take it out of the daily</button></p></div>` : ""}</li>`;
     };
-    return `${Pages.crumbs([["Daily practice", "daily"], ["Your topics"]])}<header class="page"><h1>What's in your daily</h1><p class="lead">Mental maths, numerical, probability or sequences, coding and an interview answer are always there. Add any other topic you want to keep up.</p></header>
-    <section class="card mytopics"><div class="top"><div><h2>Your topics</h2><p>${l.length ? `With ${l.length === 1 ? "it" : turn ? "one of them" : "all of them"}, today is about ${mins(date)} minutes.` : "Nothing added yet. Pick one below."}</p></div><a class="btn go" href="#daily">Back to today</a></div>
+    return `${Pages.crumbs([["Daily practice", "daily"], ["Your topics"]])}<header class="page"><h1>What's in your daily</h1><p class="lead">Keep the blocks you need, and add any other topic. Today is about ${mins(date)} minutes.</p></header>
+    <section class="card keepers"><div class="top"><h2>The usual blocks</h2><a class="btn go" href="#daily">Back to today</a></div><ul>${USUAL.map(([k, n, s, ic]) => { const on = !off().includes(k), only = on && off().length === USUAL.length - 1 && !l.length; return `<li class="k-${Pages.lookAt(ic)[1]} ${on ? "" : "out"}"><i class="tic">${icon(ic)}</i><span><b>${n}</b><small>${s}</small></span><button data-act="dkeep" data-v="${k}" role="switch" aria-checked="${on}" aria-label="${n}" ${only ? "disabled" : ""}><i></i></button></li>`; }).join("")}</ul></section>
+    <section class="card mytopics"><div class="top"><div><h2>Your topics</h2><p>${l.length ? (turn ? "One of these each day, in turns." : "All of these, every day.") : "Nothing added yet. Pick one below."}</p></div></div>
       ${l.length > 1 ? `<p class="chips small" role="group" aria-label="How often"><button class="chip ${turn ? "" : "on"}" data-act="dturn" data-v="0" aria-pressed="${!turn}">All of them, every day</button><button class="chip ${turn ? "on" : ""}" data-act="dturn" data-v="1" aria-pressed="${turn}">One a day, in turns</button></p>` : ""}${l.length ? `<ul>${l.map(row).join("")}</ul>` : ""}</section>
     <section class="pick-track"><h2>Add a topic</h2><div class="accs">${G.map(g => { const t = Practice.all().filter(T => T.group === g && free(T)); return t.length ? Pages.group("dd-" + g, g, plural(t.length, "topic"), `<ul class="tcards">${t.map(T => { const on = isIn(T.id); return `<li><button class="tcard addt k-${T.k} ${on ? "did" : ""}" data-act="${on ? "ddel" : "dadd"}" data-v="${T.id}" aria-pressed="${on}"><i class="tic">${icon(T.ic)}</i><span><b>${esc(T.name)}</b><small>${esc(T.s)}</small></span><span class="bits"><em>${on ? `${icon("check")}In your daily` : "Add"}</em></span></button></li>`; }).join("")}</ul>`, g === G[0]) : ""; }).join("")}</div></section>`;
   }
@@ -184,11 +195,12 @@ window.Climb = (function () {
   const act = {
     lvopen() { change = change ? 0 : 1; C.show(); },
     lvset(v) { const i = v.lastIndexOf(":"), b = v.slice(0, i), d = +v.slice(i + 1); if (b === "code") codeMove(d); else { const D = doc(); D.lv = Object.assign(D.lv || {}, { [b]: clamp(level(b) + d, 1, top(b)) }); D.low = Object.assign(D.low || {}, { [b]: 0 }); if (b === "talk") D.said = 0; Store.set("climb", D); } C.show(); },
+    dkeep(k) { save(D => { const o = (D.off || []).filter(x => USUAL.some(u => u[0] === x)); D.off = o.includes(k) ? o.filter(x => x !== k) : o.length < USUAL.length - 1 || D.add.length ? o.concat(k) : o; }); },
     dadd: id => put(id), daddp(id) { const S = Practice.state(id), T = Practice.get(id); put(id, S.n, S.subs.length && S.subs.length < T.subs.length ? S.subs : null); },
-    ddel(id) { save(D => { D.add = D.add.filter(a => a.id !== id); }); }, dparts() { openParts = openTopic; C.show(); }, dopen(id) { openParts = ""; openTopic = openTopic === id ? "" : id; C.show(); }, dturn(v) { save(D => { D.turn = +v; }); },
+    ddel(id) { save(D => { D.add = D.add.filter(a => a.id !== id); if (!D.add.length && (D.off || []).length >= USUAL.length) D.off = D.off.slice(1); }); }, dparts() { openParts = openTopic; C.show(); }, dopen(id) { openParts = ""; openTopic = openTopic === id ? "" : id; C.show(); }, dturn(v) { save(D => { D.turn = +v; }); },
     dcount(v) { const i = v.indexOf(":"); save(D => { D.add.find(a => a.id === v.slice(0, i)).n = +v.slice(i + 1); }); },
     /* the first tap picks just that part. Later taps add or take away, and none left means all of them */
     dsub(v) { const i = v.indexOf(":"), id = v.slice(0, i), x = v.slice(i + 1); save(D => { const a = D.add.find(y => y.id === id), had = a.subs || []; const l = !x ? [] : had.includes(x) ? had.filter(y => y !== x) : had.concat(x); if (l.length && l.length < Practice.get(id).subs.length) a.subs = l; else delete a.subs; }); }
   };
-  return Object.assign(C, { sum, roundLv, GOAL, opName, deal, makes: b => !!STEPS[b], level, top, block, optOf, look: lookOf, goal, finish, Card, Levels, Page, Offer, extras, meter, act, codeSet, codeMove, has, STEPS, need });
+  return Object.assign(C, { sum, roundLv, GOAL, opName, deal, makes: b => !!STEPS[b], level, top, block, optOf, look: lookOf, goal, finish, Card, Levels, Page, Offer, extras, meter, act, codeSet, codeMove, has, STEPS, need, USUAL, off, wants, shape, preview });
 })();

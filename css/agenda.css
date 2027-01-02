@@ -1,0 +1,14 @@
+/* The calendar card in the planner, and its line on Home. */
+.agcal .top { align-items: center; flex-wrap: nowrap; } .agcal h2 { margin: 0; } .agcal h3 { margin: 18px 0 0; font-size: 17px; }
+.calrows, .caldates { list-style: none; margin: 0; padding: 0; display: grid; }
+.calrows li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 12px 0; }
+.calrows li + li, .caldates li + li { border-top: 1px solid var(--line); }
+.calrows b, .caldates b { display: block; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.calrows small, .caldates small { display: block; color: var(--soft); font-size: 14px; line-height: 1.4; }
+.calrows .row, .calnudge .row { margin: 0; }
+.agcal small.odd { color: light-dark(#7a5400, #f0cf74); font-weight: 700; }
+.caldates li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; }
+.caldates button { color: var(--accent); font-weight: 800; min-height: 44px; }
+.calnudge { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; }
+.calnudge h2 { font-size: 19px; margin: 0; } .calnudge p { margin: 0; }
+@container main (max-width: 640px) { .calrows li, .calnudge { grid-template-columns: auto minmax(0, 1fr); } .calrows .row, .calnudge .row { grid-column: 1 / -1; } }

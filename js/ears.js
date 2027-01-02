@@ -3,17 +3,19 @@
    A "session" is one answer: { text, part, heard, state, why }. */
 window.Ears = (function () {
   "use strict";
-  const { esc, icon } = UI;
+  const { esc, icon } = UI, WEB = !(window.claude && window.claude.use), phone = navigator.maxTouchPoints > 1 && !matchMedia("(any-pointer: fine)").matches;
   let api = null, cur = null, asked = false, waiting = true;
 
   const WHY = {
     /* which window this is decides what would help: the website outside Claude, Chrome, or a window of the Claude app */
     get none() {
-      if (!(window.claude && window.claude.use)) return "Speech to text only works when this page is open in Claude.";
+      if (WEB) return phone ? "On a phone or tablet, your keyboard's microphone turns your words into text." : "This browser can't turn speech into words. Chrome, Edge and Safari can.";
       if (/Chrome\//.test(navigator.userAgent) && !/Electron|Claude\//.test(navigator.userAgent)) return "Claude's speech to text isn't available in this browser at the moment. Refreshing the page may help.";
       return "This window can't turn speech into words. Chrome can, and so can the main window of the Claude app on a Mac or PC.";
     },
     waiting: "Claude is still connecting to this page. Give it a few seconds, then try again.",
+    blocked: "Your browser isn't letting this page listen. Press the icon next to the web address, allow the microphone, then try again. On a Mac, also check System Settings, Privacy and Security, Microphone.",
+    offline: "Your browser needs internet to turn speech into words, and it couldn't get through.",
     not_granted: "Listening isn't allowed for this page yet. Open the page's Permissions menu in Claude and allow dictation. On a Mac, also check System Settings, Privacy and Security, Microphone.",
     dismissed: "The question about listening was closed without an answer. Try again and choose Allow.",
     no_gesture: "Listening has to be started with a click. Press the button to start it.",
@@ -45,6 +47,32 @@ window.Ears = (function () {
     paint();
   }
   function got() { const s = cur; if (s.part || s.text) { s.heard = performance.now(); if (["silent", "nowords", "nothing"].includes(s.why)) s.why = ""; } tell(s); }
+
+  /* on the website there's no Claude, so the browser does the listening, on computers only: phones can't record and listen at the same time.
+     It looks the same as Claude's: start, stop, and what to do with words that are still changing, words that are final, and when it stops.
+     Browsers stop by themselves after a while, or when it's quiet, so it starts again until it's told to stop. */
+  function browser() {
+    const Ear = window.SpeechRecognition || window.webkitSpeechRecognition; if (!WEB || !Ear || phone || /Android|iP(hone|ad|od)/.test(navigator.userAgent)) return null;
+    const CODE = { "not-allowed": "blocked", "service-not-allowed": "blocked", "audio-capture": "silent", network: "offline", aborted: "stopped" };
+    let r = null, on = false, bad = "", begun = 0, quick = 0, opening = null, ended = null, part = () => {}, final = () => {}, state = () => {};
+    function make() {
+      const me = r = new Ear(); me.lang = /^en/i.test(navigator.language || "") ? navigator.language : "en-US"; me.continuous = true; me.interimResults = true; bad = ""; begun = performance.now();
+      me.onstart = () => { if (opening) { opening.ok(); opening = null; } };
+      me.onresult = e => { let now = ""; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) final({ text: t.trim() }); else now += t; } part({ text: now.trim() }); };
+      me.onerror = e => { bad = CODE[e.error] || (e.error === "no-speech" ? "" : "upstream_error"); };
+      me.onend = () => {
+        if (r !== me) return; r = null; quick = performance.now() - begun < 400 ? quick + 1 : 0; if (!bad && quick > 4) bad = "upstream_error";
+        if (on && !bad) { try { make().start(); return; } catch (e) { bad = "upstream_error"; } }
+        on = false; if (opening) { opening.no({ code: bad || "stopped" }); opening = null; } else if (!ended) state({ state: "idle", reason: bad || "stopped" }); if (ended) { ended(); ended = null; }
+      };
+      return me;
+    }
+    return {
+      start: () => new Promise((ok, no) => { if (r) { const was = r; r = null; try { was.abort(); } catch (e) { /* already over */ } } on = true; quick = 0; opening = { ok, no }; try { make().start(); } catch (e) { on = false; opening = null; no({ code: "upstream_error" }); } }),
+      stop: () => new Promise(ok => { on = false; if (!r) return ok(); ended = ok; setTimeout(() => { if (ended === ok) { ended = null; ok(); } }, 2500); try { r.stop(); } catch (e) { ended = null; ok(); } }),
+      onPartial(f) { part = f; }, onFinal(f) { final = f; }, onState(f) { state = f; }
+    };
+  }
 
   /* must be called straight from a click. s.go(true) is called once it is listening, s.go(false) if it can't.
      The answers are in English, whatever language the computer is set to. */
@@ -103,7 +131,7 @@ window.Ears = (function () {
   const box = (live, extra = "") => `<div class="ears" data-live="${live ? 1 : ""}" data-extra="${esc(extra)}" role="status">${inside(live, extra)}</div>`;
   function inside(live, extra) {
     const s = cur, t = words(s); if (!s) return "";
-    if (s.state === "opening") return `<p class="tell">${icon("mic")}<span>Getting ready to listen. If Claude asks to use your microphone, choose Allow.</span></p>`;
+    if (s.state === "opening") return `<p class="tell">${icon("mic")}<span>Getting ready to listen. If ${WEB ? "your browser" : "Claude"} asks to use your microphone, choose Allow.</span></p>`;
     if (s.why) return `<div class="say">${icon("cross")}<div><b>I can't hear you${t ? " any more" : ""}</b><p>${esc(why(s))}</p>${s.why === "none" && extra ? stay() : ""}<p class="row">${s.why === "none" ? "" : `<button data-act="hear">Try listening again</button>`}${extra ? `<button data-act="${extra.split("|")[0]}">${esc(extra.split("|")[1])}</button>` : ""}</p></div></div>`;
     if (live) return t ? `<p class="heard">${esc(t.length > 260 ? "…" + t.slice(-250).replace(/^\S*\s/, "") : t)}</p>` : `<p class="tell">${icon("mic")}<span>Listening. Your words show up here as you talk.</span></p>`;
     return `<p class="tell ${s.heard ? "hears" : ""}">${icon(s.heard ? "check" : "mic")}<span>${s.heard ? "I can hear your words." : "Listening for your words."}</span></p>`;
@@ -113,5 +141,5 @@ window.Ears = (function () {
     document.querySelectorAll('[data-act="dictate"] span').forEach(b => { const t = into && into.id === b.parentElement.dataset.v ? "Stop" : "Say it instead of typing"; if (b.textContent !== t) b.textContent = t; });
   }
 
-  return { wire, start, again, stop, drop, watch, dictate, quit, mic, box, own, mine, fresh, paint, why, get none() { return WHY.none; }, words, count, get can() { return !!api; }, get now() { return cur; }, get asked() { return asked; } };
+  return { wire, browser, start, again, stop, drop, watch, dictate, quit, mic, box, own, mine, fresh, paint, why, get none() { return WHY.none; }, words, count, get can() { return !!api; }, get now() { return cur; }, get asked() { return asked; } };
 })();

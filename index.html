@@ -15,8 +15,11 @@
 <meta property="og:image:height" content="627">
 <meta property="og:image:alt" content="Pebble, a smiling grey stone on a stack of stones in the snow, next to the words Daily test practice">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Practice app for graduate online tests and interviews. Timed practice for quant trading tests (80 in 8, sequences, probability, order books), numerical, verbal and logical reasoning, Watson Glaser, banking technicals, LBO models, SQL and Excel tasks, consulting cases and short games, with working and the fastest method after each question. Firm presets run a firm's tests in order. HireVue-style video interviews are recorded and marked by Claude. A planner takes a test or interview, its due date, how deep to go and how well each part is known, and builds a day-by-day plan. A Learn page has short lessons with worked examples, weak and strong example answers, and a formula sheet. Also runs a 50-minute daily session, mental maths speed rounds and spaced review of wrong answers, and keeps scores, streaks and weak topics. Also known as an online assessment trainer.">
+<meta name="claude:search" content="Practice app for graduate online tests and interviews. Timed practice for quant trading tests (80 in 8, sequences, probability, order books), numerical, verbal and logical reasoning, Watson Glaser, banking technicals, LBO models, SQL and Excel tasks, consulting cases and short games, with working and the fastest method after each question. Firm presets run a firm's tests in order. HireVue-style video interviews are recorded and marked by Claude. A planner takes a test or interview, its due date, how deep to go and how well each part is known, and builds a day-by-day plan. A Learn page has short lessons with worked examples, weak and strong example answers, and a formula sheet. Also runs a daily session of about 70 minutes, mental maths speed rounds and spaced review of wrong answers, and keeps scores, streaks and weak topics. Also known as an online assessment trainer.">
+<link rel="canonical" href="https://oowwshuaioo.github.io/daily-test-practice/">
+<meta name="theme-color" content="#17506a">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Practice">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +32,8 @@
 <link rel="stylesheet" href="css/stories.css">
 <link rel="stylesheet" href="css/climb.css">
 <link rel="stylesheet" href="css/offline.css">
-<link rel="stylesheet" href="css/jobs.css">
+<link rel="stylesheet" href="css/agenda.css">
+<link rel="stylesheet" href="css/start.css">
 </head>
 <body>
 <svg class="defs" width="0" height="0" aria-hidden="true"><filter id="shape" x="-40%" y="-60%" width="180%" height="190%"><feFlood class="day-shape"/><feComposite in2="SourceAlpha" operator="in"/></filter><filter id="shapen" x="-40%" y="-60%" width="180%" height="190%"><feFlood class="night-shape"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>
@@ -46,7 +50,8 @@
 <nav id="dock" aria-label="Main pages"></nav>
 <div class="col" id="col">
 <main id="main"><p class="tell">Getting things ready…</p></main>
-<footer class="foot"><span id="sync">Saving in this browser</span><span>Not connected to any firm named here</span><span class="links"><a href="#offline">Use it offline</a><a href="#sources">How real is this?</a></span></footer>
+<noscript><p class="noscript">This app needs JavaScript. Turn it on in your browser's settings, then load the page again.</p></noscript>
+<footer class="foot"><span id="sync">Saving in this browser</span><span>Not connected to any firm named here</span><span class="links"><a href="#offline">Use it offline</a><a href="#sources">How real is this?</a><a href="#privacy">Privacy</a><a href="https://github.com/oOWWShuaiOo/daily-test-practice/issues/new" target="_blank" rel="noopener">Report a problem</a></span></footer>
 </div>
 </div>
 <div id="shade" hidden></div>
@@ -55,9 +60,10 @@
   <h3>In a test</h3>
   <dl><div><dt><kbd>1</kbd> to <kbd>9</kbd></dt><dd>Pick an answer</dd></div><div><dt><kbd>Enter</kbd></dt><dd>Check, or go to the next question</dd></div><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move between questions</dd></div><div><dt><kbd>F</kbd></dt><dd>Flag it to come back</dd></div><div><dt><kbd>S</kbd></dt><dd>Skip</dd></div><div><dt><kbd>H</kbd></dt><dd>Hint (in practice)</dd></div><div><dt><kbd>⌘</kbd> <kbd>Enter</kbd></dt><dd>Run your SQL or check your Python</dd></div></dl>
   <h3>Anywhere else</h3>
-  <dl><div><dt><kbd>H</kbd></dt><dd>Home</dd></div><div><dt><kbd>D</kbd></dt><dd>Daily practice</dd></div><div><dt><kbd>S</kbd></dt><dd>Your tower</dd></div><div><dt><kbd>P</kbd></dt><dd>Practice by topic</dd></div><div><dt><kbd>N</kbd></dt><dd>Test planner</dd></div><div><dt><kbd>A</kbd></dt><dd>Applications</dd></div><div><dt><kbd>C</kbd></dt><dd>Challenge a friend</dd></div><div><dt><kbd>B</kbd></dt><dd>Leaderboard</dd></div><div><dt><kbd>L</kbd></dt><dd>Learn</dd></div><div><dt><kbd>T</kbd></dt><dd>Tests</dd></div><div><dt><kbd>F</kbd></dt><dd>Tests by firm</dd></div><div><dt><kbd>V</kbd></dt><dd>Video interview</dd></div><div><dt><kbd>W</kbd></dt><dd>Review mistakes</dd></div><div><dt><kbd>R</kbd></dt><dd>Results</dd></div><div><dt><kbd>Enter</kbd></dt><dd>Start or continue what's at the top</dd></div><div><dt><kbd>/</kbd></dt><dd>Find a topic, test or firm</dd></div><div><dt><kbd>M</kbd></dt><dd>Show or hide the menu</dd></div><div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div></dl>
+  <dl><div><dt><kbd>H</kbd></dt><dd>Home</dd></div><div><dt><kbd>D</kbd></dt><dd>Daily practice</dd></div><div><dt><kbd>S</kbd></dt><dd>Your tower</dd></div><div><dt><kbd>P</kbd></dt><dd>Practice by topic</dd></div><div><dt><kbd>N</kbd></dt><dd>Test planner</dd></div><div><dt><kbd>C</kbd></dt><dd>Challenge a friend</dd></div><div><dt><kbd>B</kbd></dt><dd>Leaderboard</dd></div><div><dt><kbd>L</kbd></dt><dd>Learn</dd></div><div><dt><kbd>T</kbd></dt><dd>Tests</dd></div><div><dt><kbd>F</kbd></dt><dd>Tests by firm</dd></div><div><dt><kbd>V</kbd></dt><dd>Video interview</dd></div><div><dt><kbd>W</kbd></dt><dd>Review mistakes</dd></div><div><dt><kbd>R</kbd></dt><dd>Results</dd></div><div><dt><kbd>Enter</kbd></dt><dd>Start or continue what's at the top</dd></div><div><dt><kbd>/</kbd></dt><dd>Find a topic, test or firm</dd></div><div><dt><kbd>M</kbd></dt><dd>Show or hide the menu</dd></div><div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div></dl>
   <button class="go" data-act="closehelp">Close</button>
 </dialog>
+<script src="js/first.js"></script>
 <script src="js/gen.js"></script>
 <script src="js/bank.js"></script>
 <script src="js/bank-verbal.js"></script>
@@ -86,6 +92,7 @@
 <script src="js/python.js"></script>
 <script src="js/sql.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/start.js"></script>
 <script src="js/move.js"></script>
 <script src="js/ears.js"></script>
 <script src="js/keys.js"></script>
@@ -116,7 +123,6 @@
 <script src="js/practice.js"></script>
 <script src="js/climb.js"></script>
 <script src="js/prep-bank.js"></script>
-<script src="js/jobs.js"></script>
 <script src="js/agenda.js"></script>
 <script src="js/prep.js"></script>
 <script src="js/duel.js"></script>
