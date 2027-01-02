@@ -524,6 +524,9 @@ button.wrong em { color: var(--no); }
 .numbox { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; gap: 7px; align-items: stretch; }
 .numbox button { --lip: color-mix(in srgb, var(--accent) 45%, var(--card)); min-height: 44px; padding: 0; background: var(--tint); border-color: var(--lip); color: var(--accent); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .numbox .ic { width: 24px; height: 24px; stroke-width: 3.2; }
+.numbox button { -webkit-touch-callout: none; }
+.signs { display: none; grid-column: 1 / -1; }
+@media (pointer: coarse) { .numbox.on .signs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; } .signs button { font-size: 20px; font-weight: 800; } }
 .type { display: grid; gap: 6px; max-width: 420px; }
 .type input#ans { font-size: 18px; }
 .pair { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -930,7 +933,7 @@ dialog dd { color: var(--soft); }
   .card.mid { padding: 24px 16px; }
   .nav kbd, .stuck kbd, .go kbd, .opts:not(.figs, .nine) kbd, .gbtns kbd, .sqlpad kbd { display: none; }
   .nav button { flex: 1 1 auto; } .nav .go { flex: 3 1 100px; min-width: 0; margin: 0; }
-  main.session .q .nav { position: sticky; bottom: 0; z-index: 4; flex-wrap: nowrap; margin: 0 -10px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: var(--card); } .nav .wide { display: none; } .nav button:has(.wide) { flex: 0 0 52px; padding: 0; justify-content: center; }
+  main.session .q .nav { position: sticky; bottom: var(--kb, 0px); z-index: 4; flex-wrap: nowrap; margin: 0 -10px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: var(--card); } .nav .wide { display: none; } .nav button:has(.wide) { flex: 0 0 52px; padding: 0; justify-content: center; }
   .sjt li { display: grid; }
   .byt li { grid-template-columns: 1fr auto auto; }
   .byt .spark, .byt li > span:empty { display: none; }

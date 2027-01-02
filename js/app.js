@@ -21,12 +21,12 @@
   function show(top, y) {
     if (route === "session" && !R.run) { route = "home"; history.replaceState(null, "", "#home"); }
     R.view = route === "session" ? "session" : "page";
-    const was = document.activeElement, back = was && was.matches && was.matches("main button:focus-visible") ? [was.dataset.act, was.dataset.v] : null, scrolls = top ? [] : [...main.querySelectorAll(".scroll")].map(s => [s.scrollLeft, s.scrollTop]);
+    const box = top || route !== "session" ? null : CodeKeys.held(), was = document.activeElement, back = was && was.matches && was.matches("main button:focus-visible") ? [was.dataset.act, was.dataset.v] : null, scrolls = top ? [] : [...main.querySelectorAll(".scroll")].map(s => [s.scrollLeft, s.scrollTop]);
     const live = route === "video" && H.inside(), test = route === "session" || live; const went = Move.width(main.querySelector(".prog > i")), tab = Move.box(main.querySelector(".subnav [aria-current]")); main.className = `${test ? "session" : ""} ${top ? "enter" : ""} ${top === "back" || top === "tab" ? top : ""}`; document.body.classList.toggle("focus", test); main.innerHTML = tabbed(page()); Clash.place(); Mat.fill(main); menu(top);
     [...main.querySelectorAll(".scroll")].forEach((s, i) => { if (scrolls[i]) [s.scrollLeft, s.scrollTop] = scrolls[i]; });
     if (route === "session") { Move.stretch(main.querySelector(".prog > i"), went); R.after(); R.keep(); } else P.charts(); if (route === "video" || /^[va]-/.test(route)) H.after();
     main.querySelectorAll(".subnav, .swipe").forEach(l => Move.row(l)); if (top) { Move.to(y || 0); if (top === "tab") Move.glide(main.querySelector(".subnav [aria-current]"), tab, "::after"); const n = main.querySelector(".score[data-n]"); if (n) UI.countUp(n); if (main.querySelector("[data-party]")) Pebble.party(); }
-    const f = main.querySelector("[data-focus]") || (back && back[0] && [...main.querySelectorAll(`button[data-act="${back[0]}"]`)].find(b => b.dataset.v === back[1])); if (f && !(f.tagName === "INPUT" && !matchMedia("(pointer:fine)").matches)) f.focus({ preventScroll: true });
+    if (CodeKeys.again(box)) return; const f = main.querySelector("[data-focus]") || (back && back[0] && [...main.querySelectorAll(`button[data-act="${back[0]}"]`)].find(b => b.dataset.v === back[1])); if (f && !(f.tagName === "INPUT" && !matchMedia("(pointer:fine)").matches)) f.focus({ preventScroll: true });
   }
   function menu(moved) {
     if (route === "session") return; const st = Study.streak(); Side.mark(route, moved);
