@@ -8,22 +8,25 @@ window.Race = (function () {
   "use strict";
   const { $, esc, icon, clockText } = UI, C = window.RACE && window.RACE.databaseURL ? window.RACE : null, D = { show: () => {}, on: !!C && !window.claude, away: !!C && !!window.claude };
   const ABC = "abcdefghjkmnpqrstuvwxyz23456789", DAY = 864e5, WAIT = 5000, CODE = /^[a-z2-9]{8}$/;
-  let net = null, opening = null, gap = 0, up = true, room = null, sent = -1, sure = 0, making = 0;
+  let net = null, opening = null, rest = 0, gap = 0, up = true, room = null, sent = -1, sure = 0, making = 0;
   /* the game for a whole group, which looks after itself: Avalanche */
   const group = d => (d && d.f ? Fall : null);
   const now = () => Date.now() + gap, most = () => (room && room.d && room.d.c && !group(room.d) ? 2 : 8);
 
   /* ---------- the connection ---------- */
   function connect() {
-    if (net) return Promise.resolve(net); if (opening) return opening; if (navigator.onLine === false) return Promise.reject(new Error("offline")); const at = n => new URL(`firebase/${n}.js`, document.baseURI).href;
+    if (net) { net.B.goOnline(net.db); idle(); return Promise.resolve(net); } if (opening) return opening; if (navigator.onLine === false) return Promise.reject(new Error("offline")); const at = n => new URL(`firebase/${n}.js`, document.baseURI).href;
     opening = (async () => {
-      const [A, U, B] = await Promise.all(["firebase-app", "firebase-auth", "firebase-database"].map(n => import(at(n)))), app = A.initializeApp(C), auth = U.initializeAuth(app, { persistence: U.browserSessionPersistence }), db = B.getDatabase(app);
+      const [A, U, B] = await Promise.all(["firebase-app", "firebase-auth", "firebase-database"].map(n => import(at(n)))), app = A.initializeApp(C), auth = U.initializeAuth(app, { persistence: U.browserSessionPersistence }); B.forceWebSockets(); const db = B.getDatabase(app);
       if (C.practice) { U.connectAuthEmulator(auth, C.practice.auth, { disableWarnings: true }); B.connectDatabaseEmulator(db, ...C.practice.db); }
-      await auth.authStateReady(); const who = auth.currentUser || (await U.signInAnonymously(auth)).user; net = { B, db, uid: who.uid };
+      await auth.authStateReady(); const who = auth.currentUser || (await U.signInAnonymously(auth)).user; net = { U, B, db, auth, uid: who.uid };
       B.onValue(B.ref(db, ".info/serverTimeOffset"), s => { gap = s.val() || 0; }); B.onValue(B.ref(db, ".info/connected"), s => { const was = up; up = !!s.val(); if (up && mine()) here(); if (was !== up) changed(); });
-      tidy(); return net;
+      tidy(); idle(); return net;
     })(); opening.catch(() => { opening = null; }); return opening;
   }
+  /* only so many people can be connected at once, so the line is put down when you're not in a room. It's picked up again by connect */
+  function idle() { clearTimeout(rest); rest = setTimeout(() => { if (room) return idle(); net.B.goOffline(net.db); }, 20000); }
+  const forget = async () => { if (net) { const u = net.auth.currentUser; net.B.goOffline(net.db); if (u) await net.U.deleteUser(u); } };
   const ref = p => net.B.ref(net.db, p), put = (p, v) => net.B.set(ref(p), v).catch(() => { /* the room has gone, or the rules said no */ }), of = (...p) => ["rooms", room.code, ...p].join("/");
   const mine = () => (room && room.v && net && (room.v.players || {})[net.uid]) || null, host = () => !!(room && room.v && net && room.v.host === net.uid);
   /* tell the others I'm here, and have the database tell them if I drop out */
@@ -46,7 +49,7 @@ window.Race = (function () {
     const x = Duel.get(room.k), me = mine(); if (x && x.me && me && !me.d) finished(room.code, room.k); if (over()) settle();
   }
   /* a player's b is how their Pebble looks (six letters and digits, from wear.js), then which questions they got right */
-  const players = () => Object.entries((room && room.v && room.v.players) || {}).slice(0, 40).map(([id, p]) => ({ id, me: !!net && id === net.uid, n: Duel.clean(p.n, 20) || "A friend", on: p.on === true, d: p.d === true, i: +p.i || 0, s: +p.s || 0, m: +p.m || 0, t: +p.t || 0, k: String(p.b || "").slice(0, 6), b: String(p.b || "").slice(6) })), rivals = () => players().filter(p => !p.me);
+  const players = () => Object.entries((room && room.v && room.v.players) || {}).filter(([id, p]) => p && /^[\w-]{1,128}$/.test(id)).slice(0, 40).map(([id, p]) => ({ id, me: !!net && id === net.uid, n: Duel.clean(p.n, 20) || "A friend", on: p.on === true, d: p.d === true, i: +p.i || 0, s: +p.s || 0, m: +p.m || 0, t: +p.t || 0, k: /^[0-9a-f]{6}/.test(p.b) ? p.b.slice(0, 6) : "", b: /^[0-9a-f]{6,40}$/.test(p.b) ? p.b.slice(6) : "" })), rivals = () => players().filter(p => !p.me);
   const begun = () => !!room && (!!room.done || [Runner.run].concat(Object.values(Runner.parked)).some(r => r && r.opt && r.opt.race === room.code) || !!(Duel.get(room.k) || {}).me);
   /* everyone has finished or gone */
   const late = () => !!room.d.c && gone() > room.d.c + 8, over = () => { const me = mine(); if (group(room.d)) return !!me && me.d && group(room.d).over(); return !!me && me.d && rivals().every(p => p.d || !p.on || late()); };
@@ -98,7 +101,7 @@ window.Race = (function () {
   function Page(code) {
     if (D.away) return `${crumbs()}${card(["think", { prop: "glasses" }], "Live races are on the website", "This version can't connect two people at once. Open the race in your browser instead.", `<a class="btn go" href="${esc(Duel.site())}#r-${esc(CODE.test(code) ? code : "")}" target="_blank" rel="noopener">Open it on the website</a>`)}`;
     if (!D.on || !CODE.test(code)) return Pages.Missing(); enter(code);
-    if (room.bad === "net") return `${crumbs()}${card(["think"], "Can't reach the race", "Check your connection, then try again.", `<button class="go" data-act="raceretry" data-v="${code}">Try again</button>`)}`;
+    if (room.bad === "net") return `${crumbs()}${card(["think"], "Can't reach the race", "Check your internet, then try again. If that's fine, too many people may be playing at once, so give it a few minutes.", `<button class="go" data-act="raceretry" data-v="${code}">Try again</button>`)}`;
     if (room.bad === "gone") return Duel.Gone();
     if (room.bad === "old") return `${crumbs()}${card(["think"], "Your apps don't match", "One of you has an older version of this page, so you'd get different questions. Both refresh the page, then make a new race.", fresh)}`;
     if (room.v === undefined) return `${crumbs()}${card(["open"], "Finding the race…", "This takes a few seconds.", "")}`; if (!room.v) return `${crumbs()}${card(["sleep"], "This race has gone", "Races are cleared after about a day. Ask your friend for a new link.", fresh)}`;
@@ -142,5 +145,5 @@ window.Race = (function () {
   let typing = 0; function input(t) { if (t.id === "duelname" && mine() && !room.v.start) { clearTimeout(typing); typing = setTimeout(() => { if (mine()) put(of("players", net.uid, "n"), Duel.name() || "A friend"); }, 500); } }
   /* the part of the challenge page about racing */
   const Card = t => (D.on ? `${ok(t) ? "" : `<p>This test has more than one part, so it can't be raced. Pick another one.</p>`}${ok(t) ? `<p class="row"><button class="go" data-act="racenew">Make a live race <kbd>Enter</kbd></button><span class="tell" id="raceerr" role="status"></span></p>` : ""}` : D.away ? `<p>Live races are on <a href="${esc(Duel.site())}#challenge" target="_blank" rel="noopener">the website</a>, because this version can't connect two people at once.</p>` : "");
-  return Object.assign(D, { Page, Strip, Card, next, act, input, leave, finished, gone, now, tell, send, players, rivals, settled, room: () => room });
+  return Object.assign(D, { Page, forget, Strip, Card, next, act, input, leave, finished, gone, now, tell, send, players, rivals, settled, room: () => room });
 })();

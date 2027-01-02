@@ -2,14 +2,14 @@
 (function () {
   "use strict";
   const { $ } = UI, main = $("main"), R = Runner, P = Pages, H = Hire;
-  const RESULTS = ["results", "attempts", "weak", "days", "answers"], OLD = { "": "home", today: "daily", practise: "practice", progress: "results", "t-hirevue": "video", "p-mat1": "mat" };
+  const RESULTS = ["results", "attempts", "weak", "days", "answers"], OLD = Object.assign(Object.create(null), { "": "home", today: "daily", practise: "practice", progress: "results", "t-hirevue": "video", "p-mat1": "mat" });
   let route = "home";
 
   /* ---------- pages ---------- */
   const read = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { /* a broken link: use it as it is */ } return OLD[h] !== undefined ? OLD[h] : h; };
   function page() {
     if (route === "session") return R.Session();
-    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "mydaily") return Climb.Page(); if (route === "offline") return Offline.Page(); if (route === "practice") return Practice.All(); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "mat") return Mat.Page(); if (route === "tower") return Tower.Page(); if (route === "dress") return Dress.Page(); if (route === "challenge") return Duel.All(); if (/^d-/.test(route)) return Duel.One(route.slice(2)); if (/^r-/.test(route)) return Race.Page(route.slice(2)); if (Board.mine(route)) return Board.Page(route); if (route === "sources") return P.Sources(); if (route === "privacy") return Start.Privacy(); if (RESULTS.includes(route)) return P.Results(route);
+    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "mydaily") return Climb.Page(); if (route === "offline") return Offline.Page(); if (route === "feedback") return Feedback.Page(); if (route === "practice") return Practice.All(); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "mat") return Mat.Page(); if (route === "tower") return Tower.Page(); if (route === "dress") return Dress.Page(); if (route === "challenge") return Duel.All(); if (/^d-/.test(route)) return Duel.One(route.slice(2)); if (/^r-/.test(route)) return Race.Page(route.slice(2)); if (Board.mine(route)) return Board.Page(route); if (route === "sources") return P.Sources(); if (route === "privacy") return Start.Privacy(); if (RESULTS.includes(route)) return P.Results(route);
     if (route === "tests" || /^k-/.test(route)) return P.Tests(); if (route === "firms") return P.FirmList(); if (/^firm-/.test(route)) return P.Firm(route.slice(5));
     if (Learn.mine(route)) return Learn.Page(route); if (Stories.mine(route)) return Stories.Page(route); if (/^prep(-|$)/.test(route)) return Prep.Page(route); if (route === "review") return P.Review(); if (route === "video") return H.Page(); if (/^v-\d+$/.test(route)) return H.Result(+route.slice(2));
     if (route.startsWith("t-")) return P.Test(route.slice(2)); if (route.startsWith("a-")) return P.Attempt(route.slice(2));
@@ -22,7 +22,7 @@
     if (route === "session" && !R.run) { route = "home"; history.replaceState(null, "", "#home"); }
     R.view = route === "session" ? "session" : "page";
     const box = top || route !== "session" ? null : CodeKeys.held(), was = document.activeElement, back = was && was.matches && was.matches("main button:focus-visible") ? [was.dataset.act, was.dataset.v] : null, scrolls = top ? [] : [...main.querySelectorAll(".scroll")].map(s => [s.scrollLeft, s.scrollTop]);
-    const live = route === "video" && H.inside(), test = route === "session" || live; const went = Move.width(main.querySelector(".prog > i")), tab = Move.box(main.querySelector(".subnav [aria-current]")); main.className = `${test ? "session" : ""} ${top ? "enter" : ""} ${top === "back" || top === "tab" ? top : ""}`; document.body.classList.toggle("focus", test); main.innerHTML = tabbed(page()); Clash.place(); Mat.fill(main); menu(top);
+    const live = route === "video" && H.inside(), test = route === "session" || live; const went = Move.width(main.querySelector(".prog > i")), tab = Move.box(main.querySelector(".subnav [aria-current]")); main.className = `${test ? "session" : ""} ${top ? "enter" : ""} ${top === "back" || top === "tab" ? top : ""}`; document.body.classList.toggle("focus", test); let html; try { html = tabbed(page()); } catch (e) { console.error(e); main.innerHTML = Start.Broke(route, e); menu(top); return; } main.innerHTML = html; Clash.place(); Mat.fill(main); menu(top);
     [...main.querySelectorAll(".scroll")].forEach((s, i) => { if (scrolls[i]) [s.scrollLeft, s.scrollTop] = scrolls[i]; });
     if (route === "session") { Move.stretch(main.querySelector(".prog > i"), went); R.after(); R.keep(); } else P.charts(); if (route === "video" || /^[va]-/.test(route)) H.after();
     main.querySelectorAll(".subnav, .swipe").forEach(l => Move.row(l)); if (top) { Move.to(y || 0); if (top === "tab") Move.glide(main.querySelector(".subnav [aria-current]"), tab, "::after"); const n = main.querySelector(".score[data-n]"); if (n) UI.countUp(n); if (main.querySelector("[data-party]")) Pebble.party(); }
@@ -35,14 +35,14 @@
   }
   const section = r => Side.part(r) || r;
   function open(to) {
-    const was = route; Move.leave();
+    const was = route; Move.leave(); UI.toast();
     if (route === "session" && to !== "session" && R.run) { const say = R.saved(R.run); R.park(); UI.toast(say); } if (route === "video" && to !== "video") H.leave(); if (OLD[to] !== undefined) to = OLD[to];
     if (to === "session" && !R.run && R.last && R.parked[R.last]) return R.resume(R.last);
     if (to === "tests") P.seen.track = ""; if (to !== "tower") Tower.reset();
     if (to.startsWith("k-")) Object.assign(P.seen, { track: to.slice(2), find: "" }); if (P.seen.track && !TRACKS.some(t => t.id === P.seen.track)) P.seen.track = "";
     if (to.startsWith("a-") && to !== route) P.setOnly(""); if (/^r-/.test(route) && to !== route && to !== "session") Race.leave();
     if (/^c-/.test(to)) { const k = Duel.take(to.slice(2)); to = k ? "d-" + k : Duel.gone ? "d-gone" : "d-none"; history.replaceState(null, "", "#" + to); }
-    if (Stories.mine(route) && to !== route) Stories.left(); if (Board.mine(route) && !Board.mine(to)) Board.left(); if (route === "privacy") Start.left(); route = to;
+    if (Stories.mine(route) && to !== route) Stories.left(); if (Board.mine(route) && !Board.mine(to)) Board.left(); if (route === "privacy") Start.left(); if (to === "feedback") Feedback.came(route); route = to;
     const y = Move.arrive(), tab = was !== to && section(was) === section(to), top = main.querySelector(Side.tab(was) === Side.tab(to) ? ".steps2" : ".subnav");
     if (y !== null && !tab) show("back", y); else if (tab) show("tab", y !== null ? y : Math.min(scrollY, top ? Math.max(0, top.getBoundingClientRect().top + scrollY - 76) : 0)); else show(1);
   }
@@ -53,12 +53,12 @@
   ["pointerup", "keyup"].forEach(n => addEventListener(n, () => { if (late) setTimeout(() => { if (late && document.activeElement.tagName !== "TEXTAREA") { const id = late; late = 0; H.changed(id); } }, 80); }));
   H.go = (to, again) => { if (again && route === to) return show(1); R.go(to); };
   /* spot: the number of a page you were on before (move.js), to come back to the same place on it */
-  R.go = (to, spot) => { if (location.hash !== "#" + to) history[route === "session" && to !== "session" ? "replaceState" : "pushState"](spot ? { at: spot } : null, "", "#" + to); if (to === "session") { Move.leave(); route = to; Move.arrive(); show(1); } else { if (route === "session" && !R.run) route = "leaving"; open(to); } };
+  R.go = (to, spot) => { if (location.hash !== "#" + to) history[route === "session" && to !== "session" ? "replaceState" : "pushState"](spot ? { at: spot } : null, "", "#" + to); if (to === "session") { Move.leave(); UI.toast(); route = to; Move.arrive(); show(1); } else { if (route === "session" && !R.run) route = "leaving"; open(to); } };
   addEventListener("hashchange", () => { const to = read(); if (to !== route) open(to); });
   /* leaving a test puts the page you began on in the test's place, so it's there twice in a row. Going back skips one of them */
   addEventListener("popstate", () => { const to = read(); if (to !== route) return open(to); if (Start.WEB && Move.twice()) history.back(); });
 
-  Mat.show = show; Duel.show = show; Race.show = show; Board.show = show;
+  Mat.show = show; Duel.show = show; Race.show = show; Board.show = show; Feedback.show = show;
   /* the bank has arrived: put it in the menu, and draw this page again if it shows any of it */
   Mat.ready = () => { const at = document.activeElement, busy = at && at.id === "jump"; if (!busy) { Side.draw(); if (route !== "session") Side.mark(route, 1); } if (route === "session") Mat.fill(main); else if (/^(home|practice|p-|mat|firm-|a-|sources)/.test(route) && !(at && main.contains(at) && /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName))) show(); };
   main.addEventListener("toggle", e => { if (e.target.open) Mat.fill(e.target); }, true);
@@ -74,19 +74,19 @@
     tapset(v) { Choices.set(v); show(); }, review: () => R.start("review", "practice", {}), retryall: () => R.start("retry", "practice", { fresh: 1 }), retry: v => R.start("retry", "practice", { fresh: 1, from: +v }), retryflag: v => R.start("retry", "practice", { fresh: 1, from: +v, flag: 1 }),
     speed: v => R.start("speed", "practice", { fresh: 1, len: v }), firm: v => (R.parked["real:" + v] ? R.resume("real:" + v) : firm(v)), firmnew: v => firm(v), hire: v => { H.pick(v); R.go("video"); },
     chart(v) { P.seen.chart = v; show(); }, kind(v) { P.seen.kind = v; show(); }, allruns() { P.seen.all = 1; show(); }, minis() { P.seen.minis = 1; show(); }, acc: v => P.acc(v), problem: v => R.start("b-code", "practice", { id: v, fresh: 1 }), stepfrom(v) { const [up, id] = v.split(":"); R.start("b-code", "practice", { id, trail: [up], fresh: 1 }); }, unflag(v) { Steps.flag(v, false); show(); }, flagit(v) { Steps.flag(v); show(); },
-    resume: v => R.resume(v), discard: v => R.discard(v), only(v) { P.setOnly(v); show(); }, clearfind() { P.seen.find = ""; location.hash === "#tests" ? open("tests") : (location.hash = "tests"); },
+    resume: v => R.resume(v), discard: v => R.discard(v), quitbroken() { R.run = null; try { sessionStorage.removeItem("daily-practice:run2"); localStorage.removeItem("daily-practice:run2"); } catch (e) { /* a private window */ } R.go("home"); }, only(v) { P.setOnly(v); show(); }, clearfind() { P.seen.find = ""; location.hash === "#tests" ? open("tests") : (location.hash = "tests"); },
     talkone: v => R.start("b-talk", "practice", { fresh: 1, only: v }), learnt(v) { Learn.tick(v); show(); }, todayview(v) { P.seen.today = v; show(); },
     talkredo: v => P.talkredo(v), hear: () => Ears.again(), dictate: v => Ears.dictate(v), menu: () => Side.toggle(), help: () => $("help").showModal(), closehelp: () => $("help").close()
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
-    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Agenda.act[b.dataset.act] || Practice.act[b.dataset.act] || Climb.act[b.dataset.act] || Stories.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act] || Board.act[b.dataset.act] || Offline.act[b.dataset.act] || Sync.act[b.dataset.act] || Start.act[b.dataset.act] || Clash.act[b.dataset.act] || Fall.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
+    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Agenda.act[b.dataset.act] || Practice.act[b.dataset.act] || Climb.act[b.dataset.act] || Stories.act[b.dataset.act] || Mat.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act] || Board.act[b.dataset.act] || Offline.act[b.dataset.act] || Sync.act[b.dataset.act] || Start.act[b.dataset.act] || Feedback.act[b.dataset.act] || Clash.act[b.dataset.act] || Fall.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
     const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); const to = a.hash.slice(1); if (location.hash === a.hash && route !== "session" && scrollY > 60) { Side.close(); return Move.up(); } if (location.hash !== a.hash) history.pushState(null, "", a.hash); open(OLD[to] !== undefined ? OLD[to] : to); return; }
     const td = e.target.closest("td[data-ref]"); if (td && route === "session") R.cellClick(td, e.shiftKey);
-    if (e.target === $("help") || e.target.id === "peek") e.target.close();
+    if (e.target === $("help") || e.target === $("say") || e.target.id === "peek") e.target.close();
   });
   document.addEventListener("input", e => {
-    const t = e.target; if (route === "session" && R.input(t)) return; if (Offline.input(t) || Sync.input(t)) return; if ((route === "video" || /^v-/.test(route)) && H.input(t)) return;
+    const t = e.target; if (route === "session" && R.input(t)) return; if (Offline.input(t) || Sync.input(t) || Feedback.input(t)) return; if ((route === "video" || /^v-/.test(route)) && H.input(t)) return;
     if (Prep.input(t) || Stories.input(t) || Practice.input(t) || Mat.input(t) || (Duel.input(t) && (Race.input(t), Board.input(t), 1))) return;
     if (t.id === "find") { P.seen.find = t.value; $("found").innerHTML = P.found(); }
     if (t.id === "which") { P.seen.chart = t.value; show(); }
@@ -97,6 +97,7 @@
   document.addEventListener("keydown", e => {
     const t = e.target, typing = /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && !/checkbox|radio|range/.test(t.type)), k = e.key;
     if ($("help").open) { if (k === "?") { e.preventDefault(); $("help").close(); } return; }
+    if ($("say").open) return;
     if (Tower.key(k)) return;
     if ((e.metaKey || e.ctrlKey) && k === "Enter" && t.id === "sql") { e.preventDefault(); if (Sql.ready()) R.act.runsql(t.dataset.db); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;

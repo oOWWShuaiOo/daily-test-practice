@@ -35,6 +35,9 @@ window.Sync = (function () {
     if (!j) { j = await ask(door("identitytoolkit.googleapis.com/v1/accounts:signUp"), { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"returnSecureToken":true}' }); j = { t: j.idToken, r: j.refreshToken, s: j.expiresIn }; }
     save({ tok: j.t, renew: j.r, until: Date.now() + j.s * 1000 }); return j.t;
   }
+  /* the number the database knows this browser by. It's inside the pass */
+  const who = async () => JSON.parse(atob((await pass()).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).user_id;
+  async function forget() { if (!L.renew) return; await ask(door("identitytoolkit.googleapis.com/v1/accounts:delete"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: await pass() }) }); save({ tok: "", renew: "", until: 0 }); }
   async function call(p, method, body) { const go = async t => ask(place(p, t), { method: method || "GET", body: body === undefined ? undefined : JSON.stringify(body) }); try { return await go(await pass()); } catch (e) { if (e.code !== 401) throw e; return go(await pass(1)); } }
 
   /* ---------- one round: take in what the others sent, then send what's new here ---------- */
@@ -106,5 +109,5 @@ window.Sync = (function () {
   }
   addEventListener("load", wake);
   const input = t => { if (t.id !== "linkin") return false; typed = t.value; return true; };
-  return Object.assign(S, { Card, on, go, input, line, act: { linkon: () => begin(fresh()), linkjoin: join, linkstop: stop, linknow: go, linkcopy: copy, linkshow() { shown = !shown; draw(); } }, test: { key, lock, unlock, tidy, good, nice, leave } });
+  return Object.assign(S, { Card, can, who, forget, put: (p, v) => call(p, "PUT", v), on, go, input, line, act: { linkon: () => begin(fresh()), linkjoin: join, linkstop: stop, linknow: go, linkcopy: copy, linkshow() { shown = !shown; draw(); } }, test: { key, lock, unlock, tidy, good, nice, leave } });
 })();

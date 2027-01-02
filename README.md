@@ -79,7 +79,7 @@ It's plain HTML, CSS and JavaScript, so there is nothing to install or build. It
 
 Your results are saved in that browser.
 
-Live races need an online database. The one in `js/race-config.js` belongs to this website, so if you copy the project, make your own free Firebase project, paste `firebase/rules.json` into its Realtime Database rules, turn on anonymous sign-in, and put your own settings in that file. Without one, everything except live races still works.
+Live races need an online database. The one in `js/race-config.js` belongs to this website, so if you copy the project, make your own free Firebase project, paste `firebase/rules.json` into its Realtime Database rules, turn on anonymous sign-in, and put your own settings in that file. Without one, everything still works except the live games, the leaderboard, devices that update each other and the feedback box.
 
 The app was first made as a page inside Claude. Saving to an account, linking a calendar and having Claude mark your spoken answers only work there. Everything else works on its own.
 
@@ -99,6 +99,9 @@ The app was first made as a page inside Claude. Saving to an account, linking a 
 | `js/run.js`, `js/kinds.js`, `js/games.js` | The clock, each kind of question, and the games |
 | `js/duel.js` | Challenge links: the same questions for both people, and the scores |
 | `js/live.js`, `js/race-config.js`, `firebase/` | Live races, which database they use, and the rules that protect it |
+| `js/guard.js` | Cleaning progress that comes from another device, so nothing in it can run as code |
+| `js/feedback.js` | The feedback box |
+| `fonts/`, `css/fonts.css` | The font, kept with the app so nothing is loaded from anywhere else |
 | `js/clash.js`, `js/roll.js`, `css/clash.css` | Rock clash: the rules and the computer player, and the drawing of the mountains and the ending |
 | `js/board.js`, `css/board.css` | The leaderboard |
 | `js/fall.js`, `js/plunge.js`, `js/places.js`, `js/gate.js`, `js/exits.js`, `js/gags.js`, `js/jokes.js`, `css/fall.css` | Avalanche: the rules, the computer rocks and playing with friends, the rocks and dangers, the scenery of the five places, the race through the gate, the ways to get knocked out, and the jokes |
@@ -123,6 +126,14 @@ The app was first made as a page inside Claude. Saving to an account, linking a 
 | `tests/` | Scripts that check the questions and answers |
 | `mat-questions/` | A separate bank of interview problems from Michigan Algorithmic Traders. This website doesn't load it, and its own README says how it's laid out |
 
+## Keeping it safe
+
+- The page only runs its own files. A browser rule at the top of every page (`js/first.js`) blocks code from anywhere else, and only lets the page talk to its own database.
+- Progress you paste in, or that comes from another device, is cleaned before it's used (`js/guard.js`).
+- The database checks every write itself (`firebase/rules.json`). You can only change your own line in a race or on a leaderboard, only the owner can read the feedback, and anything that isn't on the list is refused.
+- The key in `js/race-config.js` is meant to be public. It says which Firebase project to use and doesn't open anything by itself. There are no secret keys in this project.
+- Scores in races and on leaderboards come from each player's own browser, so somebody who knows how could fake theirs. They're for fun.
+
 ## Check the questions
 
 The scripts in `tests/` work the answers out a second way and compare. They need Node, and all but the first two also need Python 3. `puzzles.js` needs numpy as well. `race-rules.mjs` and `sync-rules.mjs` try out the database rules, and run inside Firebase's own emulator.
@@ -139,7 +150,7 @@ node tests/puzzles.js
 
 ## Found a mistake?
 
-Press “Report a problem” at the bottom of any page, or “Something wrong with this question?” under an answer. Both open a new issue here. You need a free GitHub account for that.
+Press “Send feedback” at the bottom of any page, or “Something wrong with this question?” under an answer, and write what's wrong. You don't need an account. You can also open an issue here on GitHub.
 
 ## Good to know
 

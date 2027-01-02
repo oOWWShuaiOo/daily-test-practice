@@ -40,7 +40,7 @@ window.Duel = (function () {
 
   /* ---------- the ones kept on this device ---------- */
   /* games from before one was taken out (they have an o) stay saved, but nothing can open them any more */
-  const kept = () => Store.get("duels").l || {}, was = k => !!(kept()[k] || {}).o, all = () => Object.fromEntries(Object.entries(kept()).filter(([, d]) => !d.o)), get = k => (was(k) ? undefined : kept()[k]);
+  const kept = () => Store.get("duels").l || {}, own = k => (Object.hasOwn(kept(), k) ? kept()[k] : undefined), was = k => !!(own(k) || {}).o, all = () => Object.fromEntries(Object.entries(kept()).filter(([, d]) => !d.o)), get = k => (was(k) ? undefined : own(k));
   const drop = k => { const S = Store.get("duels"); if (S.l) delete S.l[k]; Store.set("duels", S); };
   function put(d) { const S = Store.get("duels"), l = S.l || {}; l[keyOf(d)] = d; const old = Object.keys(l).sort((a, b) => l[b].at - l[a].at).slice(40); old.forEach(k => { delete l[k]; }); S.l = l; Store.set("duels", S); }
   /* a link that came in: keep it, with any new players added to the ones already here */

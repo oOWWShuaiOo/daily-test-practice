@@ -19,10 +19,19 @@
 .slip { position: fixed; z-index: 90; left: 16px; right: 16px; bottom: 16px; max-width: 520px; margin: 0 auto; padding: 16px 18px; background: var(--card); border: 2px solid var(--line); border-radius: var(--r2); box-shadow: 0 10px 40px rgb(0 0 0 / .28); display: grid; gap: 10px; } .slip p { margin: 0; }
 [data-menu=bar]:not(.focus) .slip { bottom: 92px; }
 .foot { align-items: center; } .foot .links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-@media (max-width: 560px) { .foot { grid-template-columns: minmax(0, 1fr); gap: 4px; } .foot span:nth-child(2) { grid-row: auto; grid-column: auto; } .foot .links { order: -1; margin-bottom: 8px; } .foot a { margin-block: 0; } }
+@media (max-width: 560px) { .foot { grid-template-columns: minmax(0, 1fr); gap: 4px; } .foot span:nth-child(2) { grid-row: auto; grid-column: auto; } .foot .links { order: -1; margin-bottom: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .foot a { margin-block: 0; } }
 @media (prefers-reduced-motion: reduce) { .keepers [role=switch] i, .keepers [role=switch] i::after { transition: none; } }
 @media (max-width: 480px) { .talkb:has(.yourday) { padding: 18px 18px 20px; } .talkb:has(.yourday) h2 { font-size: 20px; } .talkb:has(.yourday) .chips { gap: 7px; } .talkb:has(.yourday) .chip { padding-inline: 13px; } .talkb p.yourday { padding: 10px 12px; margin-top: 10px; } }
 #toast { position: fixed; z-index: 80; left: 16px; right: 16px; bottom: 24px; width: fit-content; max-width: min(520px, 100vw - 32px); margin: 0 auto; padding: 12px 20px; border-radius: 99px; background: light-dark(#17303b, #e8eef1); color: light-dark(#fff, #14232a); font-weight: 700; font-size: 16px; line-height: 1.35; text-align: center; box-shadow: 0 8px 30px rgb(0 0 0 / .25); pointer-events: none; animation: toast 5s both; }
 [data-menu=bar]:not(.focus) #toast { bottom: 88px; border-radius: 18px; }
 @keyframes toast { 0% { opacity: 0; transform: translateY(12px); } 5%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #toast { animation: none; } }
+/* sending feedback: the page, and the same box on top of a question */
+#say { width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; }
+#say textarea, .saypage textarea { width: 100%; resize: vertical; font-size: 16px; }
+.saypage { display: grid; gap: 12px; } .saypage > *, #say > * { min-width: 0; }
+.saypage label, #say label { font-weight: 800; }
+.sayabout { margin: 0; padding: 10px 14px; border-radius: var(--r2); background: var(--bg); font-size: 15px; max-height: 132px; overflow-y: auto; white-space: pre-line; overflow-wrap: anywhere; }
+.saybad { font-weight: 700; }
+.wrongq .quiet { padding-inline: 0; background: none; }
+@media (max-width: 760px) { .saycard:not(.sent) > svg, .saycard:not(.sent) > .peb { display: none; } }

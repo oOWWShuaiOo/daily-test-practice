@@ -6,7 +6,7 @@ window.Offline = (function () {
   "use strict";
   const { $, esc, icon } = UI, KEEP = "daily-practice-1", MARK = "daily-practice:offline", HOUR = 36e5, CLAUDE = !!window.claude, D = { show: () => {} };
   const BIG = [["pyodide/pyodide.js", 14761], ["pyodide/pyodide.asm.js", 1229099], ["pyodide/pyodide.asm.wasm", 10088051], ["pyodide/python_stdlib.b64.txt", 3122496], ["pyodide/pyodide-lock.json", 106335], ["sqljs/sql-wasm.js", 63692], ["sqljs/sql-wasm.wasm", 688280]];
-  const MORE = ["img/cheer.png", "img/icon-180.png", "img/icon-192.png", "img/icon-512.png", "manifest.json"], ALL = BIG.reduce((n, x) => n + x[1], 0) + 3.4e6;
+  const MORE = ["img/cheer.png", "img/icon-180.png", "img/icon-192.png", "img/icon-512.png", "manifest.json", "fonts/nunito-latin.woff2", "fonts/nunito-latin-ext.woff2"], ALL = BIG.reduce((n, x) => n + x[1], 0) + 3.4e6;
   const can = !CLAUDE && "serviceWorker" in navigator && "caches" in window && isSecureContext, url = f => new URL(f, document.baseURI.split("#")[0]).href;
   const PHONE = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), installed = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   let S = { at: 0, big: 0 }, busy = 0, got = 0, bad = "", text = "", making = 0, said = "", back = "", wait = 0;
@@ -21,11 +21,6 @@ window.Offline = (function () {
     const files = await Promise.all(list.map(async u => { const [, r] = await one(u); return [u, new Response(await r.blob(), { headers: { "Content-Type": r.headers.get("Content-Type") || "" } })]; })), box = await caches.open(KEEP);
     await Promise.all(files.map(([u, r]) => box.put(u, r))); const had = await box.keys(); await Promise.all(had.filter(r => r.url.startsWith(url("./")) && !list.includes(r.url) && !/\/(pyodide|sqljs|firebase)\//.test(r.url)).map(r => box.delete(r)));
     S.at = Date.now(); keep();
-  }
-  async function letters() {
-    const l = document.querySelector('link[href*="fonts.googleapis.com/css"]'); if (!l) return; const box = await caches.open(KEEP); if (await box.match(l.href)) return;
-    const r = await fetch(l.href, { mode: "cors", credentials: "omit" }); if (r.status !== 200) return; const css = await r.clone().text(), part = css.split("/*").filter(x => /^ latin(-ext)? \*\//.test(x)).join("") || css;
-    await Promise.all([...new Set((part.match(/https:\/\/fonts\.gstatic\.com\/[^)"']+/g) || []))].slice(0, 12).map(async u => { const f = await fetch(u, { mode: "cors", credentials: "omit" }); if (f.status === 200) await box.put(u, f); })); await box.put(l.href, r);
   }
   async function big() {
     const box = await caches.open(KEEP); let done = 0;
@@ -45,7 +40,7 @@ window.Offline = (function () {
   let line = Promise.resolve(); const save = all => { if (all) { if (busy === 2) return line; busy = 2; bad = ""; got = .02; draw(); } return (line = line.then(() => run(all))); };
   async function run(all) {
     if (!all && busy) return; busy = all ? 2 : 1;
-    try { if (all && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); if (all || Date.now() - S.at > HOUR) await pages(); await letters().catch(() => { /* the letters fall back to the device's own */ }); if (all) await big(); }
+    try { if (all && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); if (all || Date.now() - S.at > HOUR) await pages(); if (all) await big(); }
     catch (e) { if (all) bad = e && e.name === "QuotaExceededError" ? "There isn't enough room on this device. Free up about 50 MB and try again." : "That didn't finish. Check your internet and try again. What's already saved is kept."; }
     busy = busy === 2 && !all ? 2 : 0; draw();
   }

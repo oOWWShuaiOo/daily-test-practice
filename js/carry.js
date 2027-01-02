@@ -18,7 +18,7 @@ window.Carry = (function () {
     const m = me(), docs = {}, at = Date.now(); Object.entries(Store.all()).forEach(([id, d]) => { if (OK.test(id)) docs[id] = d; });
     const bytes = new TextEncoder().encode(JSON.stringify({ at, id: m.id, seen: m.seen, docs })), zip = window.CompressionStream ? 1 : 0; return { at, id: m.id, zip, b: zip ? await through(bytes, new CompressionStream("gzip")) : bytes };
   }
-  async function open(b, zip) { const x = JSON.parse(new TextDecoder().decode(zip ? await through(b, new DecompressionStream("gzip")) : b)); if (!obj(x) || !obj(x.docs) || !(x.at > 0)) throw new Error("what"); return x; }
+  async function open(b, zip) { const x = JSON.parse(new TextDecoder().decode(zip ? await through(b, new DecompressionStream("gzip")) : b)); if (!obj(x) || !obj(x.docs) || !(x.at > 0)) throw new Error("what"); x.docs = Guard.progress(x.docs); return x; }
   async function pack() { const r = await raw(); return `PEBBLE${r.zip}:${to64(r.b)}:END`; }
   async function unpack(text) {
     const m = /PEBBLE([01]):([A-Za-z0-9+/=\s]+):END/.exec(text); if (!m) throw new Error(/PEBBLE[01]:/.test(text) ? "cut" : "what"); return open(from64(m[2].replace(/\s+/g, "")), m[1] === "1");

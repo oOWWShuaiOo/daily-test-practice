@@ -7,7 +7,7 @@ window.Board = (function () {
   "use strict";
   const { $, esc, icon } = UI, C = window.RACE && window.RACE.databaseURL ? window.RACE : null, D = { show: () => {}, on: !!C && !window.claude, away: !!C && !!window.claude };
   const ABC = "abcdefghjkmnpqrstuvwxyz23456789", CODE = /^[a-z2-9]{8}$/, MOST = 50, plural = (n, w) => `${n} ${n === 1 ? w : w + "s"}`, th = n => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
-  let net = null, opening = null, bad = "", busy = 0, view = "all", leaving = 0; const V = {}, stops = {};
+  let net = null, opening = null, rest = 0, bad = "", busy = 0, view = "all", leaving = 0; const V = {}, stops = {};
 
   /* ---------- what's saved: a tag that's only for the board, which boards you're on, and who you've hidden ---------- */
   const doc = () => { const S = Store.get("board"); S.l = (S.l || []).filter(c => CODE.test(c)); return S; }, save = S => Store.set("board", S);
@@ -21,13 +21,16 @@ window.Board = (function () {
 
   /* ---------- the connection. The browser stays the same person here, so the line you wrote last week is still yours ---------- */
   function connect() {
-    if (net) return Promise.resolve(net); if (opening) return opening; if (navigator.onLine === false) return Promise.reject(new Error("offline")); const at = n => new URL(`firebase/${n}.js`, document.baseURI).href;
+    if (net) { net.B.goOnline(net.db); idle(); return Promise.resolve(net); } if (opening) return opening; if (navigator.onLine === false) return Promise.reject(new Error("offline")); const at = n => new URL(`firebase/${n}.js`, document.baseURI).href;
     opening = (async () => {
-      const [A, U, B] = await Promise.all(["firebase-app", "firebase-auth", "firebase-database"].map(n => import(at(n)))), app = A.initializeApp(C, "board"), auth = U.initializeAuth(app, { persistence: [U.indexedDBLocalPersistence, U.browserLocalPersistence] }), db = B.getDatabase(app);
+      const [A, U, B] = await Promise.all(["firebase-app", "firebase-auth", "firebase-database"].map(n => import(at(n)))), app = A.initializeApp(C, "board"), auth = U.initializeAuth(app, { persistence: [U.indexedDBLocalPersistence, U.browserLocalPersistence] }); B.forceWebSockets(); const db = B.getDatabase(app);
       if (C.practice) { U.connectAuthEmulator(auth, C.practice.auth, { disableWarnings: true }); B.connectDatabaseEmulator(db, ...C.practice.db); }
-      await auth.authStateReady(); return (net = { B, db, uid: (auth.currentUser || (await U.signInAnonymously(auth)).user).uid });
+      await auth.authStateReady(); net = { U, B, db, auth, uid: (auth.currentUser || (await U.signInAnonymously(auth)).user).uid }; idle(); return net;
     })(); opening.catch(() => { opening = null; }); return opening;
   }
+  /* only so many people can be connected at once, so the line is put down when no board is on the screen. It's picked up again by connect */
+  function idle() { clearTimeout(rest); rest = setTimeout(() => { if (!net) return; if (Object.keys(stops).length) return idle(); net.B.goOffline(net.db); }, 15000); }
+  const forget = async () => { if (net) { const u = net.auth.currentUser; net.B.goOffline(net.db); if (u) await net.U.deleteUser(u); } };
   const ref = p => net.B.ref(net.db, "rooms/" + p), at = () => location.hash === "#board" || /^#b-/.test(location.hash), changed = () => { if (!at()) return; const a = document.activeElement; if (a && a.id === "duelname") return parts(); D.show(); };
   function watch(code) {
     if (stops[code]) return; stops[code] = () => {}; bad = ""; const slow = setTimeout(() => { if (V[code] === undefined) { bad = "net"; changed(); } }, 12000);
@@ -43,7 +46,7 @@ window.Board = (function () {
   function people(code) {
     const v = V[code], by = {}, mine = tag(), hide = doc().hide || []; if (!v || v.set !== "board") return [];
     Object.entries(v.players || {}).slice(0, 200).forEach(([id, p]) => {
-      if (!p || p.d === true) return; const b = String(p.b || ""), t = /^[0-9a-f]{14}$/.test(b) ? b.slice(6) : id, x = { t, me: t === mine || (!!net && id === net.uid), n: Duel.clean(p.n, 20) || "A friend", i: Math.max(0, +p.i || 0), w: +p.t === week() ? Math.max(0, +p.s || 0) : 0, k: b.slice(0, 6) }, o = by[t]; if (hide.includes(t) && !x.me) return;
+      if (!p || p.d === true || !/^[\w-]{1,128}$/.test(id)) return; const b = String(p.b || ""), t = /^[0-9a-f]{14}$/.test(b) ? b.slice(6) : id, x = { t, me: t === mine || (!!net && id === net.uid), n: Duel.clean(p.n, 20) || "A friend", i: Math.max(0, +p.i || 0), w: +p.t === week() ? Math.max(0, +p.s || 0) : 0, k: /^[0-9a-f]{6}/.test(b) ? b.slice(0, 6) : "" }, o = by[t]; if (hide.includes(t) && !x.me) return;
       if (!o) by[t] = x; else { o.i < x.i && Object.assign(o, { i: x.i, k: x.k, n: x.n }); o.w = Math.max(o.w, x.w); o.me = o.me || x.me; }      /* the same person on two devices */
     });
     const l = Object.values(by), m = l.find(x => x.me); if (m) { const x = me(); Object.assign(m, { i: Math.max(m.i, x.n), w: Math.max(m.w, x.w), k: x.k, n: Duel.name() || m.n }); } return l.slice(0, MOST);
@@ -75,7 +78,7 @@ window.Board = (function () {
     const l = ranked(code), S = doc(), hid = (S.hide || []).length; note(l); return `<section class="card bcard"><div class="bsay" role="status">${Say(l)}</div>${Towers(l)}${Rows(l)}</section>${Invite(code, l.length < 2)}
     <details class="card bmore" ${leaving ? "open" : ""}><summary>Hide someone, or leave the board</summary>${l.filter(x => !x.me).length ? `<p>Hiding someone only changes what you see.</p><ul>${l.filter(x => !x.me).map(x => `<li><b>${esc(x.n)}</b><button class="quiet" data-act="boardhide" data-v="${x.t}">Hide</button></li>`).join("")}</ul>` : ""}${hid ? `<p><button class="quiet" data-act="boardshow">Show everyone you've hidden (${hid})</button></p>` : ""}<p class="row">${leaving ? `<span>Your name and stones come off the board.</span><button class="go" data-act="boardleave" data-v="${code}">Leave the board</button><button data-act="boardstay">Stay</button>` : `<button data-act="boardask">Leave this board</button>`}</p></details>`;
   }
-  const Wait = h => `<section class="card mid" role="status">${Pebble.draw("open")}<h1>${h}</h1></section>`, Lost = () => Card(["think", { prop: "glasses" }], "The leaderboard can't connect", "Check your internet and try again. Your stones are safe in this browser.", `<p class="row"><button class="go" data-act="boardretry">Try again</button></p>`);
+  const Wait = h => `<section class="card mid" role="status">${Pebble.draw("open")}<h1>${h}</h1></section>`, Lost = () => Card(["think", { prop: "glasses" }], "The leaderboard can't connect", "Check your internet and try again. If that's fine, too many people may be on at once, so give it a few minutes. Your stones are safe in this browser.", `<p class="row"><button class="go" data-act="boardretry">Try again</button></p>`);
   /* the link that carries your count from the app inside Claude to the website */
   const carry = () => { const x = here(); return `${Duel.site()}#b-me.${x.n.toString(36)}.${x.w.toString(36)}.${week().toString(36)}.${x.k}.${tag()}.${encodeURIComponent(Duel.name())}`; };
   function arrive(s) { const p = s.split("."); if (p.length < 7 || !/^[0-9a-z]{1,3}$/.test(p[1]) || !/^[0-9a-z]{1,3}$/.test(p[2]) || !/^[0-9a-z]{1,4}$/.test(p[3]) || !/^[0-9a-f]{6}$/.test(p[4]) || !/^[0-9a-f]{8}$/.test(p[5])) return; const S = doc(); S.from = { n: Math.min(999, parseInt(p[1], 36)), w: Math.min(999, parseInt(p[2], 36)), t: parseInt(p[3], 36), k: p[4] }; S.tag = p[5]; save(S); const n = Duel.clean(p.slice(6).join("."), 20), q = Store.get("prefs"); if (n && !q.name) { q.name = n; Store.set("prefs", q); } }
@@ -103,10 +106,10 @@ window.Board = (function () {
     boardnew() { if (busy) return; busy = 1; const code = Array.from(crypto.getRandomValues(new Uint32Array(8)), v => ABC[v % ABC.length]).join(""); D.show(); connect().then(() => make(code)).then(() => { joined(code); D.show(1); }).catch(fail); },
     boardjoin(code) { if (busy) return; busy = 1; D.show(); connect().then(() => put(code)).then(() => { joined(code); history.replaceState(null, "", "#board"); Runner.go("board"); D.show(1); }).catch(fail); },
     boardhide(t) { const S = doc(); S.hide = (S.hide || []).filter(x => x !== t).concat(t).slice(-100); save(S); D.show(); }, boardshow() { const S = doc(); S.hide = []; save(S); D.show(); },
-    boardleave(code) { const S = doc(); S.l = S.l.filter(c => c !== code); save(S); leaving = 0; if (stops[code]) { stops[code](); delete stops[code]; } delete V[code]; connect().then(() => net.B.set(ref(`${code}/players/${net.uid}`), { n: "-", on: false, i: 0, d: true, s: 0, m: 0, t: 0, b: "" })).catch(() => { /* the board has gone already */ }); D.show(1); }
+    boardleave(code) { const S = doc(); S.l = S.l.filter(c => c !== code); save(S); leaving = 0; if (stops[code]) { stops[code](); delete stops[code]; } delete V[code]; connect().then(() => { const mine = ref(`${code}/players/${net.uid}`); return net.B.remove(mine).catch(() => net.B.set(mine, { n: "-", on: false, i: 0, d: true, s: 0, m: 0, t: 0, b: "" })); }).catch(() => { /* the board has gone already */ }); D.show(1); }
   };
   /* your name goes to the board a moment after you stop typing. Duel.input has already saved it */
   let typing = 0; function input(t) { if (t.id !== "duelname" || !at()) return; if ($("boardgo")) $("boardgo").href = carry(); clearTimeout(typing); if (doc().l.length && D.on) typing = setTimeout(() => { parts(); sync(); }, 500); }
   function left() { leaving = 0; Object.keys(stops).forEach(c => { stops[c](); delete stops[c]; delete V[c]; }); }
-  return Object.assign(D, { Page, place, act, input, left, sync, mine: r => r === "board" || r.startsWith("b-"), test: { V, people, line, arrive, carry, week } });
+  return Object.assign(D, { Page, place, forget, act, input, left, sync, mine: r => r === "board" || r.startsWith("b-"), test: { V, people, line, arrive, carry, week } });
 })();
