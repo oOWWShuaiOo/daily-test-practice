@@ -1,6 +1,6 @@
 {
-  "name": "Daily test practice",
-  "short_name": "Practice",
+  "name": "Pebble",
+  "short_name": "Pebble",
   "description": "Practice for graduate online tests and interviews.",
   "id": "./",
   "start_url": "./",
