@@ -14,7 +14,7 @@ window.Stories = (function () {
   const get = id => held[id] || doc().a[id] || {};
   function flush() { clearTimeout(timer); const l = Object.keys(held); if (!l.length) return; const d = doc(); l.forEach(id => { d.a[id] = held[id]; }); held = {}; Store.set("stories", d); }
   function put(id, f, later) { const x = held[id] || doc().a[id] || {}; f(x); x.up = Date.now(); held[id] = x; clearTimeout(timer); if (later) timer = setTimeout(flush, 500); else flush(); return x; }
-  addEventListener("pagehide", flush);
+  addEventListener("pagehide", flush); document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
 
   const parts = (g, x) => g.steps.map((_, i) => (x.parts && x.parts[i]) || ""), full = (g, x) => parts(g, x).map(t => t.trim()).filter(Boolean).join("\n");
   const filled = (g, x) => parts(g, x).filter(has).length, finished = (g, x) => filled(g, x) === g.steps.length, usable = (g, x) => parts(g, x).slice(0, 3).every(has);

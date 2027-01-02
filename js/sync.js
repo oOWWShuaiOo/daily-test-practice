@@ -99,7 +99,7 @@ window.Sync = (function () {
   async function copy() { const c = nice(link().code); let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch (e) { shown = 1; draw(); } if ($("linksaid")) $("linksaid").textContent = ok ? "Copied. Paste it on this page on your other device." : "Copy the code above by hand."; }
 
   function wake() {
-    if (!can) return; Store.watch(id => { if (/^(outbox|link|carry)$/.test(id) || !on()) return; if (/^inbox-/.test(id)) return later(500); later(CLAUDE ? 2 * MIN : MIN / 4); });
+    if (!can) return; Store.watch(id => { if (/^(outbox|link|carry|pa-.*)$/.test(id) || !on()) return; if (/^inbox-/.test(id)) return later(500); later(CLAUDE ? 2 * MIN : MIN / 4); });
     if (CLAUDE) { document.addEventListener("visibilitychange", () => { if (document.hidden) leave(); else later(1500); }); sleep(4000).then(() => later(1)); return; }
     addEventListener("online", () => later(1200)); addEventListener("offline", () => { state = "off"; tell(); }); document.addEventListener("visibilitychange", () => { if (on()) document.hidden ? Carry.newest() > (L.sent || 0) && !testing() && go() : later(400); });
     if (on()) { state = navigator.onLine ? "busy" : "off"; tell(); later(900); }

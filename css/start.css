@@ -22,3 +22,7 @@
 @media (max-width: 560px) { .foot { grid-template-columns: minmax(0, 1fr); gap: 4px; } .foot span:nth-child(2) { grid-row: auto; grid-column: auto; } .foot .links { order: -1; margin-bottom: 8px; } .foot a { margin-block: 0; } }
 @media (prefers-reduced-motion: reduce) { .keepers [role=switch] i, .keepers [role=switch] i::after { transition: none; } }
 @media (max-width: 480px) { .talkb:has(.yourday) { padding: 18px 18px 20px; } .talkb:has(.yourday) h2 { font-size: 20px; } .talkb:has(.yourday) .chips { gap: 7px; } .talkb:has(.yourday) .chip { padding-inline: 13px; } .talkb p.yourday { padding: 10px 12px; margin-top: 10px; } }
+#toast { position: fixed; z-index: 80; left: 16px; right: 16px; bottom: 24px; width: fit-content; max-width: min(520px, 100vw - 32px); margin: 0 auto; padding: 12px 20px; border-radius: 99px; background: light-dark(#17303b, #e8eef1); color: light-dark(#fff, #14232a); font-weight: 700; font-size: 16px; line-height: 1.35; text-align: center; box-shadow: 0 8px 30px rgb(0 0 0 / .25); pointer-events: none; animation: toast 5s both; }
+[data-menu=bar]:not(.focus) #toast { bottom: 88px; border-radius: 18px; }
+@keyframes toast { 0% { opacity: 0; transform: translateY(12px); } 5%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #toast { animation: none; } }

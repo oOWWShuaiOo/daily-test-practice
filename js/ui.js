@@ -87,5 +87,9 @@ window.UI = (function () {
   const pop = el => { if (el && el.animate && !still()) el.animate([{ transform: "translateY(6px)", opacity: 0.3 }, { transform: "none", opacity: 1 }], { duration: 120, easing: "ease-out" }); };
   function countUp(el) { const to = parseFloat(el.dataset.n), fix = +el.dataset.fix || 0; if (still() || !(to > 0)) return; const t0 = performance.now(), put = v => { el.firstChild.nodeValue = v.toFixed(fix); }; const f = () => { if (!el.isConnected) return; const k = Math.min(1, (performance.now() - t0) / 550), e = 1 - (1 - k) ** 3; put(to * e); if (k < 1) requestAnimationFrame(f); }; put(0); requestAnimationFrame(f); setTimeout(() => el.isConnected && put(to), 700); }
   const ring = (done, of, label) => `<span class="ring" role="img" aria-label="${label}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="100" style="stroke-dashoffset:${100 - (of ? done / of * 100 : 0)}"/></svg><b>${done}/${of}</b></span>`;
-  return { $, esc, paras, clockText, spell, DAY, iso, fromIso, addDays, today, dayOf, late, longDate, shortDate, when, whenIn, icon, table, exhibit, exhibits, spark, trend, still, pop, countUp, ring };
+  /* one line at the bottom that goes away by itself, and a box that stays until it's closed */
+  let bye = 0;
+  function toast(t) { const was = $("toast"); if (was) was.remove(); clearTimeout(bye); if (!t) return; const b = document.createElement("div"); b.id = "toast"; b.setAttribute("role", "status"); b.textContent = t; document.body.appendChild(b); bye = setTimeout(() => b.remove(), 5000); }
+  function notice(t) { const b = document.createElement("div"); b.className = "slip"; b.setAttribute("role", "alert"); b.innerHTML = `<p>${esc(t)}</p><p class="row"><button>Close</button></p>`; b.querySelector("button").onclick = () => b.remove(); document.body.appendChild(b); }
+  return { toast, notice, $, esc, paras, clockText, spell, DAY, iso, fromIso, addDays, today, dayOf, late, longDate, shortDate, when, whenIn, icon, table, exhibit, exhibits, spark, trend, still, pop, countUp, ring };
 })();

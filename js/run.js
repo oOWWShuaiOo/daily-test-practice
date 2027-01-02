@@ -12,7 +12,20 @@ window.Runner = (function () {
   const old1 = r => r.mode === "daily" && r.block === "code" && !r.opt.trio && !(r.parts[r.p] || {}).solved;
   const testOf = id => SPECIAL[id] || TESTS.find(t => t.id === id) || Practice.testOf(id) || Firms.testOf(id), partsOf = r => (r.opt.trio ? trio(r) : /^mix-/.test(r.test) ? Practice.parts(r) : testOf(r.test).parts).filter(p => !p.from || !(r.opt.leave || []).includes(p.from)), part = () => R.run && R.run.parts[R.run.p], cur = () => { const P = part(); return P.ans[P.i] || (P.ans[P.i] = {}); }, real = () => R.run.mode === "real";
   const keyOf = r => (r.mode === "daily" ? `daily:${r.block}` : `${r.mode}:${r.test}${r.opt && r.opt.duel ? ":" + r.opt.duel : ""}${r.test === "b-talk" && r.opt && r.opt.id ? ":" + r.opt.id : ""}`);
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ run: R.run, parked: R.parked })); } catch (e) { /* private window or full */ } };
+  /* the test you're in is written down all the time: in this tab, and in the browser for after it's closed */
+  const keep = () => { const t = JSON.stringify({ run: R.run, ts: Date.now() }); [() => sessionStorage, () => localStorage].forEach(f => { try { f().setItem(KEY, t); } catch (e) { /* private window or full */ } }); };
+  /* paused tests are saved like everything else, a document each, so they're there in every tab and, inside Claude, on every device.
+     The one you're in has its document too, brought up to date now and then, in case this window never gets to close properly */
+  const spot = key => "pa-" + Seen.key(key); let put = "";
+  const stow = key => { const t = JSON.stringify(R.run || R.parked[key]); if (t === put) return; put = t; Store.set(spot(key), { key, run: R.run || R.parked[key] }); };
+  const gone = key => { delete R.parked[key]; if (Store.look(spot(key)).run) Store.set(spot(key), { key, gone: 1 }); };
+  const safe = () => { if (!R.run) return; keep(); if (!old1(R.run)) stow(keyOf(R.run)); };
+  const okay = r => r && r.v === 2 && r.test !== OUT.id && !(r.opt && r.opt.sarge) && r.parts && r.parts[r.p] && testOf(r.test) && (!(r.opt && r.opt.trio) || Ladders.get(r.opt.trio)) && (r.mode === "daily" ? r.date === today() : Date.now() - r.at < 14 * 864e5);
+  /* what's paused, read again: another tab or device may have changed it */
+  const had = {};
+  function reread() {
+    const mine = R.run && keyOf(R.run), now = {}; Store.names("pa-").forEach(id => { const d = Store.look(id); if (!d.run || d.key === mine || !okay(d.run) || old1(d.run)) return; if (had[d.key] === d.ts && R.parked[d.key]) { now[d.key] = R.parked[d.key]; return; } had[d.key] = d.ts; const r = Store.get(id).run; calm(r.parts[r.p]); now[d.key] = r; }); R.parked = now;
+  }
   const fine = () => matchMedia("(pointer:fine)").matches;
 
   /* question types missed lately come up more often */
@@ -25,20 +38,26 @@ window.Runner = (function () {
   const typeName = (stat, t) => ({ num: Gen.NUM[t], prob: Gen.PROB[t], seq: Gen.SEQ[t], trade: Gen.OPS[String(t).replace("m:", "")] || (/^m:/.test(t) ? "Missing number" : "") }[stat] || t);
 
   /* ---------- starting, leaving, coming back ---------- */
-  function park() { if (R.run) { const P = part(); if (P) calm(P); R.last = keyOf(R.run); delete R.run.sure; if (!old1(R.run)) R.parked[R.last] = R.run; } stopLive(); R.run = null; keep(); }
+  function park() { if (R.run) { const P = part(); if (P) calm(P); R.last = keyOf(R.run); delete R.run.sure; if (!old1(R.run)) { stow(R.last); R.parked[R.last] = R.run; had[R.last] = Store.look(spot(R.last)).ts; } } stopLive(); R.run = null; put = ""; keep(); }
+  /* the page you began on, so that leaving takes you back to it, as far down as you were. Moving from one block to the next keeps the first one */
+  const origin = () => { if (R.run) return R.run.from; const to = location.hash.slice(1) || "home"; return /^(session|[cr]-)/.test(to) ? null : { to, at: (history.state || {}).at }; };
   /* a clock that was tied to this moment can't be picked up later */
   function calm(P) { if (P.stage === "play") P.stage = P.kind === "game" ? "how" : "ready"; if (P.stage === "speak" || P.stage === "mic") P.stage = "prep"; P.prepAt = P.spent; P.ans.forEach(a => { if (a) delete a.saying; }); }
   function start(id, mode, opt) {
     opt = opt || {}; if (!testOf(id)) return;
-    park(); const key = keyOf({ test: id, mode, block: opt.block, opt }); let old = R.parked[key]; if (old && mode === "daily" && old.date !== today()) old = null;
-    if (old && !opt.fresh) { delete R.parked[key]; R.run = reopen(old); return R.go("session"); }
-    delete R.parked[key];
-    R.run = { v: 2, test: id, mode, block: opt.block, date: today(), at: Date.now(), opt, p: -1, parts: [], results: [], stage: "" };
+    const from = origin(); park(); const key = keyOf({ test: id, mode, block: opt.block, opt }); let old = R.parked[key]; if (old && mode === "daily" && old.date !== today()) old = null;
+    if (old && !opt.fresh) { delete R.parked[key]; R.run = reopen(old); R.run.from = from; return R.go("session"); }
+    gone(key);
+    R.run = { v: 2, test: id, mode, from, block: opt.block, date: today(), at: Date.now(), opt, p: -1, parts: [], results: [], stage: "" };
     nextPart(); const P = part(); if (P && P.kind === "set" && !P.qs.length) { R.run = null; return R.go("review"); } R.go("session");
   }
-  const resume = key => { const r = R.parked[key]; if (!r) return R.go("home"); park(); delete R.parked[key]; R.run = reopen(r); R.go("session"); };
-  const discard = key => { delete R.parked[key]; keep(); R.show(); };
-  const leave = () => { const t = R.run.test, d = R.run.mode === "daily", c = R.run.opt.duel; park(); R.go(c ? "d-" + c : d ? "daily" : homeOf(t)); };
+  const resume = key => { const r = R.parked[key]; if (!r) return R.go("home"); const from = origin(); park(); delete R.parked[key]; R.run = reopen(r); R.run.from = from; R.go("session"); };
+  const discard = key => { gone(key); keep(); R.show(); };
+  /* a block of the day goes back to Daily practice. Everything else goes back to the page it was started from */
+  const backTo = r => { const f = r.from, to = r.mode === "daily" ? "daily" : r.opt.duel ? "d-" + r.opt.duel : f ? f.to : homeOf(r.test); return [to, f && f.to === to ? f.at : undefined]; };
+  const place = r => { const P = r.parts[r.p], n = P && P.kind === "set" && !P.endless && P.qs ? P.qs.length : 0, all = partsOf(r).length; return n > 1 ? `Saved at question ${P.i + 1} of ${n}` : all > 1 ? `Saved at part ${r.p + 1} of ${all}` : "Saved"; };
+  const saved = r => (Store.bad() ? "This window isn't saving. Keep it open until you've finished." : old1(r) ? "" : `${place(r)}. Press Continue to carry on.`);
+  const leave = () => { const r = R.run, [to, at] = backTo(r), say = saved(r); park(); R.go(to, at); UI.toast(say); };
   const OUT = { id: "sarge", track: "drills", name: "Drill Sergeant", gone: 1, firms: [], src: [], unsure: [], facts: [], parts: [] };
   const homeOf = id => ({ weak: "weak", review: "review", retry: "review", video: "video", clash: "challenge", fall: "challenge", [OUT.id]: "challenge" }[id] || (id.startsWith("f-") ? "firm-" + id.slice(2) : id === "mix-mat1" ? "mat" : id.startsWith("mix-") ? "p-" + id.slice(4) : "t-" + id));
   function startBlock(b, fresh) { const B = Plan.block(b); if (!testOf(B.test)) return R.go("p-" + b.slice(2)); start(B.test, "daily", Object.assign({}, Climb.optOf(b), { block: b, fresh })); }
@@ -100,7 +119,7 @@ window.Runner = (function () {
     if (t.up !== undefined) c.textContent = clockText(t.up); else c.textContent = t.left < 0 && t.soft ? `${clockText(-t.left)} over` : clockText(t.left);
     c.parentElement.classList.toggle("late", t.left !== undefined && t.left <= (t.per ? 10 : 30)); const w = t.word || (t.lim ? `of ${clockText(t.lim)}` : t.up !== undefined ? "so far" : t.soft && t.left < 0 ? "" : t.per ? "" : "left"), one = !t.word && (t.lim || t.per); if (c.dataset.w !== w + one) { c.dataset.w = w + one; $("clockword").innerHTML = `${w}${one ? `<span class="wide"> for this one</span>` : ""}`; }
   }
-  let last = performance.now(), since = 0;
+  let last = performance.now(), since = 0, beats = 0;
   /* time spent on the question itself, not on reading the working afterwards */
   function onIt(P, dt) { if (P.kind !== "set" || P.stage !== "go") return; const a = P.ans[P.i] || (P.ans[P.i] = {}); if (!a.over || real()) a.t = (a.t || 0) + dt; }
   /* called before the question changes, so a quick answer still gets its share of the clock */
@@ -116,7 +135,7 @@ window.Runner = (function () {
     if (live && live.kind === "say" && live.start) { const l = 60 - (now - live.start) / 1000; if (l <= 0) return act.say(); if ($("saying")) $("saying").textContent = `${clockText(l)} left`; }
     if (hard && P.kind === "set") { if (P.per ? P.qspent >= limitFor(P) && P.stage === "go" : P.spent >= P.secs) return P.per ? step(true) : endPart(); }
     if (hard && P.kind === "code" && P.spent >= P.secs) return act.codestop();
-    if ((since += dt) > 5) { since = 0; keep(); }
+    if ((since += dt) > 5) { since = 0; keep(); if (++beats >= 9) { beats = 0; safe(); } }
   }, 250);
 
   /* ---------- moving through a set ---------- */
@@ -225,7 +244,7 @@ window.Runner = (function () {
     else if (r.mode === "daily" && /^x-/.test(r.block || "")) Plan.save(r.date, r.block, Object.assign({ secs: Math.round(secs), lv: r.opt.lv }, max ? { right: Math.round(score * 10) / 10, total: max } : {}), true);
     else if (t.drill) { const P = r.parts[0], x = res[0], id = r.block || t.drill; Plan.save(r.date, id, P.kind === "sprint" ? { score: x.score, rounds: P.done.map(y => y.n), slow: x.slow, level: P.level, lv: P.lv, tap: P.tap || undefined } : P.kind === "code" ? { id: P.id, right: P.solved ? 1 : 0, total: 1, tries: P.tries, secs: Math.round(P.spent) } : P.kind === "talk" ? { id: P.id, said: Math.round(P.said), text: (P.text || "").slice(0, 6000), reply: (P.reply || "").slice(0, 3000), ticks: P.ticks, lv: r.opt.lv, mark: P.mark || undefined, tries: (P.tries || []).length ? keepTries(P) : undefined, story: P.story || undefined } : P.kind === "case" ? { id: P.id } : { right: x.score, total: x.max, secs: x.secs, lv: r.opt.lv }, r.mode === "daily"); }
     r.parts.forEach((P, i) => { if (P.kind !== "talk") return; const k = { slot: e.slot, id: e.id, i, day: t.drill ? r.date : "", block: r.mode === "daily" }; if (judging && judging.P === P) judging.saved = k; if (P.story) Stories.tell(`a${e.id}:${i}`, P.story, P.id, P.mark && P.mark.score); });
-    Prep.finished(r, e); if (r.opt.duel) Duel.done(r, e, res); if (r.opt.race) Race.finished(r.opt.race, r.opt.duel); R.run = null; keep(); R.go(r.opt.race ? "r-" + r.opt.race : r.opt.duel ? "d-" + r.opt.duel : "a-" + e.id);
+    Prep.finished(r, e); if (r.opt.duel) Duel.done(r, e, res); if (r.opt.race) Race.finished(r.opt.race, r.opt.duel); R.run = null; put = ""; gone(keyOf(r)); keep(); R.came = { id: e.id, to: r.mode === "daily" ? "daily" : (r.from || {}).to }; R.go(r.opt.race ? "r-" + r.opt.race : r.opt.duel ? "d-" + r.opt.duel : "a-" + e.id);
   }
 
   /* ---------- the session screen ---------- */
@@ -658,9 +677,14 @@ window.Runner = (function () {
 
   /* ---------- coming back after a reload ---------- */
   function restore(saved) {
-    let was = saved; if (!was) { try { was = JSON.parse(localStorage.getItem(KEY)); } catch (e) { was = null; } } if (!was) return;
-    const okay = r => r && r.v === 2 && r.test !== OUT.id && !(r.opt && r.opt.sarge) && r.parts && r.parts[r.p] && testOf(r.test) && (!(r.opt && r.opt.trio) || Ladders.get(r.opt.trio)) && (r.mode === "daily" ? r.date === today() : Date.now() - r.at < 14 * 864e5);
-    Object.entries(was.parked || {}).forEach(([k, r]) => { if (okay(r) && !old1(r)) R.parked[k] = r; }); if (okay(was.run)) { R.run = was.run; calm(part()); }
+    let was = saved; [() => sessionStorage, () => localStorage].forEach(f => { if (was && (was.run || was.parked)) return; try { was = JSON.parse(f().getItem(KEY)) || was; } catch (e) { /* a private window */ } }); was = was || {};
+    /* paused tests used to be kept beside the one you're in */
+    Object.entries(was.parked || {}).forEach(([k, r]) => { if (okay(r) && !old1(r) && !Store.look(spot(k)).ts) Store.set(spot(k), { key: k, run: r }); });
+    /* finished, or taken further, in another tab since */
+    if (okay(was.run)) { const d = Store.look(spot(keyOf(was.run))); if (d.ts > (was.ts || 0) && (d.gone || (d.run && d.run.at === was.run.at))) was.run = d.gone ? null : Store.get(spot(keyOf(was.run))).run; }
+    if (okay(was.run)) { R.run = was.run; calm(part()); } reread();
+    /* too old to go back to: make room */
+    Store.names("pa-").forEach(id => { const d = Store.look(id), r = d.run; if (r && (r.mode === "daily" ? r.date < today() : Date.now() - r.at > 14 * 864e5)) Store.set(id, { key: d.key, gone: 1 }); });
     [R.run].concat(Object.values(R.parked)).forEach(r => { const P = r && r.parts[r.p]; if (P && (P.stage === "loading" || P.stage === "nosql")) { P.stage = "loading"; if (R.run === r) needSql(P); } });
   }
   const resumeSafe = key => { resume(key); const P = part(); if (P && P.qs && P.qs.some(q => q.find || q.near)) { needSql(P); R.show(); } };
@@ -697,5 +721,5 @@ window.Runner = (function () {
   }
   function weak() { return Object.entries(Store.get("stats").types || {}).filter(([, x]) => x.n >= 2).map(([k, x]) => { const i = k.indexOf(":"), b = k.slice(0, i), t = k.slice(i + 1); return { b, t, n: x.n, ok: x.last.reduce((a, c) => a + c, 0), of: x.last.length }; }).filter(w => w.ok < w.of && w.b !== "sjt" && (TESTS.some(t => !CASEY.includes(t.id) && t.parts.some(p => p.stat === w.b)) || Practice.has(w.b, w.t))).sort((a, b) => a.ok / a.of - b.ok / b.of || b.n - a.n); }
 
-  return Object.assign(R, { start, deal, step, nextSum, slip, startBlock, resume: resumeSafe, discard, park, act, Session, after, input, enter, cellClick, restore, keep, part, cur, jump, weak, WEAK, SPECIAL, homeOf, partsOf, missed, typeName, fastest, testOf, problem, live: () => live, TARGET, SLOTS });
+  return Object.assign(R, { start, deal, step, nextSum, slip, startBlock, resume: resumeSafe, discard, park, safe, reread, saved, act, Session, after, input, enter, cellClick, restore, keep, part, cur, jump, weak, WEAK, SPECIAL, homeOf, partsOf, missed, typeName, fastest, testOf, problem, live: () => live, TARGET, SLOTS });
 })();

@@ -18,6 +18,7 @@ window.Move = (function () {
     const was = at; at = tag(); if (at) return at === was || spots[at] === undefined ? null : spots[at];
     at = Date.now().toString(36) + (++n).toString(36); try { history.replaceState({ at }, "", location.hash || undefined); } catch (e) { /* not allowed here */ } return null;
   }
+  const twice = () => !!at && tag() === at;
   addEventListener("pagehide", () => { leave(); save(); }); document.addEventListener("visibilitychange", () => { if (document.hidden) { leave(); save(); } });
   /* the page moves a little when the lettering arrives, so go to the place once more, unless you've scrolled by then */
   let own = 0; ["wheel", "touchstart", "keydown", "mousedown"].forEach(k => addEventListener(k, () => { own++; }, { passive: true, capture: true }));
@@ -48,5 +49,5 @@ window.Move = (function () {
     el.addEventListener("touchmove", e => { if (!on) return; const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0; if (on === 1) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { on = 0; return; } if (dx > -10) return; on = 2; } x = Math.min(0, dx); el.style.transform = `translateX(${x}px)`; }, { passive: true });
     ["touchend", "touchcancel"].forEach(k => el.addEventListener(k, () => { if (on !== 2) return; on = 0; if (x < -70 && k === "touchend") done(x); else { if (!calm()) el.animate([{ transform: `translateX(${x}px)` }, { transform: "none" }], { duration: 180, easing: EASE }); el.style.transform = ""; } }));
   }
-  return { calm, leave, arrive, to, up, box, glide, width, stretch, fold, row, drag };
+  return { calm, leave, arrive, twice, to, up, box, glide, width, stretch, fold, row, drag };
 })();

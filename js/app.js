@@ -36,7 +36,7 @@
   const section = r => Side.part(r) || r;
   function open(to) {
     const was = route; Move.leave();
-    if (route === "session" && to !== "session") R.park(); if (route === "video" && to !== "video") H.leave(); if (OLD[to] !== undefined) to = OLD[to];
+    if (route === "session" && to !== "session" && R.run) { const say = R.saved(R.run); R.park(); UI.toast(say); } if (route === "video" && to !== "video") H.leave(); if (OLD[to] !== undefined) to = OLD[to];
     if (to === "session" && !R.run && R.last && R.parked[R.last]) return R.resume(R.last);
     if (to === "tests") P.seen.track = ""; if (to !== "tower") Tower.reset();
     if (to.startsWith("k-")) Object.assign(P.seen, { track: to.slice(2), find: "" }); if (P.seen.track && !TRACKS.some(t => t.id === P.seen.track)) P.seen.track = "";
@@ -52,9 +52,11 @@
   H.changed = id => { const typing = document.activeElement && document.activeElement.tagName === "TEXTAREA"; if (H.busy()) return; if (typing) { late = id; return; } if (route === "v-" + id || (route === "video" && H.stage() === "after")) show(); };
   ["pointerup", "keyup"].forEach(n => addEventListener(n, () => { if (late) setTimeout(() => { if (late && document.activeElement.tagName !== "TEXTAREA") { const id = late; late = 0; H.changed(id); } }, 80); }));
   H.go = (to, again) => { if (again && route === to) return show(1); R.go(to); };
-  R.go = to => { if (location.hash !== "#" + to) history[route === "session" && to !== "session" ? "replaceState" : "pushState"](null, "", "#" + to); if (to === "session") { Move.leave(); route = to; Move.arrive(); show(1); } else { if (route === "session" && !R.run) route = "leaving"; open(to); } };
+  /* spot: the number of a page you were on before (move.js), to come back to the same place on it */
+  R.go = (to, spot) => { if (location.hash !== "#" + to) history[route === "session" && to !== "session" ? "replaceState" : "pushState"](spot ? { at: spot } : null, "", "#" + to); if (to === "session") { Move.leave(); route = to; Move.arrive(); show(1); } else { if (route === "session" && !R.run) route = "leaving"; open(to); } };
   addEventListener("hashchange", () => { const to = read(); if (to !== route) open(to); });
-  addEventListener("popstate", () => { const to = read(); if (to !== route) open(to); });
+  /* leaving a test puts the page you began on in the test's place, so it's there twice in a row. Going back skips one of them */
+  addEventListener("popstate", () => { const to = read(); if (to !== route) return open(to); if (Start.WEB && Move.twice()) history.back(); });
 
   Mat.show = show; Duel.show = show; Race.show = show; Board.show = show;
   /* the bank has arrived: put it in the menu, and draw this page again if it shows any of it */
@@ -118,15 +120,15 @@
 
   /* ---------- starting up ---------- */
   function boot(saved) {
-    R.restore(saved); Store.listen(() => { const a = document.activeElement; if (route !== "session" && !H.inside() && !(a && main.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) show(); }, t => { $("sync").textContent = t; });
+    R.restore(saved); Store.listen(() => { R.reread(); const a = document.activeElement; if (route !== "session" && !H.inside() && !(a && main.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) show(); }, t => { $("sync").textContent = t; });
     const h = read() === "home" && Offline.first() ? "offline" : read(), had = R.run; if (h === "offline") history.replaceState(null, "", "#offline"); Side.draw(); $("flame").innerHTML = UI.icon("flame"); $("tallic").innerHTML = UI.icon("tower"); $("logo").innerHTML = Pebble.head("open"); if (h !== "session") { if (had) R.park(); open(h); } else { route = "session"; show(1); }
-    Store.connect(); Mat.load();
+    Store.check(k => UI.notice(k === "full" ? "This browser has no room left, so your latest results aren't being saved. Delete old interview videos, or clear some space for websites in the browser's settings." : "This window doesn't let the app save anything, so your results go when you close it. A private window does that. Open the app in a normal window to keep them.")); Store.connect(); Mat.load();
     const use = n => (window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
     use("sample").then(s => { if (s) { R.caps.sample = s; document.body.classList.add("claude"); } }); use("dictation").then(d => { d = d || Ears.browser(); R.caps.dictation = !!d; Ears.wire(d); if (route === "video" && !H.busy()) show(); }); use("downloads").then(d => { if (d) R.caps.downloads = d; });
     use("desktop").then(async d => { if (!d || !d.install) return; const b = $("install"); try { if (await d.install.state() === "available") { b.hidden = false; b.onclick = () => d.install.request().then(() => { b.hidden = true; }, () => {}); } } catch (e) { /* not offered here */ } });
   }
   let w = 0; new ResizeObserver(() => { if (Math.abs(main.clientWidth - w) > 4) { w = main.clientWidth; if (route !== "session") P.charts(); } }).observe(main);
-  addEventListener("pagehide", () => { R.keep(); H.leave(); });
-  const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ run: R.run, parked: R.parked }));
+  addEventListener("pagehide", () => { R.safe(); H.leave(); }); document.addEventListener("visibilitychange", () => { if (document.hidden) R.safe(); });
+  const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ run: R.run, ts: Date.now() }));
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
 })();

@@ -279,6 +279,8 @@ window.Pages = (function () {
     const sprint = parts.find(p => p.kind === "sprint"), r0 = parts[0] && parts[0].res;
     const big = e.test === "g-balloon" ? `$${Number(e.count).toFixed(2)}` : e.count !== undefined ? e.count : e.pct !== undefined && !parts.every(p => p.kind === "code") ? `${e.pct}%` : "";
     if (fix && has) next = next.replace('class="go"', "").replace("btn go", "btn"), next = `<button class="go" data-act="retry" data-v="${e.id}">Retry the ${fix === 1 ? "one" : fix} you got wrong</button>${flags ? `<button data-act="retryflag" data-v="${e.id}">Practise the ${plural(flags, "flagged one")}</button>` : ""}${next}`;
+    /* the page you started it from, when nothing here leads back to it */
+    const came = Runner.came && Runner.came.id === e.id ? Runner.came.to : ""; if (came && came !== `a-${id}` && !next.includes(`href="#${came}"`)) next += `<a class="btn quiet" href="#${came}">Back to where you were</a>`;
     const say = [];
     if (sprint && e.test === "speed") { say.push(`${r0.score} right in ${UI.spell(e.secs)}.`, r0.slow ? `Slowest: ${Climb.opName(r0.slow).toLowerCase()}.` : "", t.good); }
     else if (sprint && sprint.lv) { const g = Climb.GOAL[sprint.lv]; say.push(`Rounds: ${sprint.done.map(x => x.n).join(", ")}.`, `The goal at level ${sprint.lv} is ${g}.`, r0.slow ? `Slowest: ${Climb.opName(r0.slow).toLowerCase()}.` : ""); }
