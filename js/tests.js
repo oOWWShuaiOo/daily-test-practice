@@ -23,6 +23,7 @@ window.SOURCES = {
   gapShl: ["Game Assessment Prep: SHL general ability", "https://www.gameassessmentprep.com/shl/general-ability"],
   cohesyve: ["Cohesyve: SHL test guide", "https://www.cohesyve.com/blog/shl-test"],
   aonNotes: ["Aon cut-e study notes (GitHub)", "https://github.com/mkhalid1/aon-cut-e-study-notes"],
+  aonBack: ["Aon's help page: no going back (in Spanish)", "https://aonlatam.freshdesk.com/en/support/solutions/articles/80000675364-can-i-go-back-to-previous-questions-if-i-have-time-left-in-the-exam-"],
   gfAon: ["GraduatesFirst: Aon assessments", "https://www.graduatesfirst.com/aon-cut-e-practice-assessments"],
   logik: ["Logiktester: Aon tests", "https://logiktester.se/en/aon-test/"],
   mcpAon: ["MConsultingPrep: Aon assessments", "https://mconsultingprep.com/aon-assessments"],
@@ -58,6 +59,7 @@ window.SOURCES = {
   mccBcg: ["MyConsultingCoach: BCG tests in 2026", "https://www.myconsultingcoach.com/bcg-online-assessment-2026"],
   mcBcg: ["Management Consulted: BCG online case", "https://managementconsulted.com/bcg-online-case/"],
   solve: ["Hacking the Case Interview: McKinsey Solve", "https://www.hackingthecaseinterview.com/pages/mckinsey-digital-assessment"],
+  redBack: ["Casestar: Red Rock guide", "https://www.casestar.io/guides/mckinsey-solve/red-rock"],
   solve2: ["Case Prep: McKinsey Solve guide", "https://www.case-prep.com/mckinsey-solve/guide"],
   mck: ["McKinsey: official Solve questions and answers (August 2025)", "https://www.mckinsey.com/~/media/mckinsey/careers%20redesign/interviewing/getting%20ready%20for%20your%20interviews/faqs-solve-aug-2025.pdf"],
   pym: ["Game Assessment Prep: Pymetrics games", "https://www.gameassessmentprep.com/pymetrics"],
@@ -253,9 +255,9 @@ window.TESTS = (function () {
   add("petech", "pe", "Private equity technicals", "All rounds", ["15 questions", "15 minutes", "Returns, debt, structure and picking targets"],
     [set("Technical questions", 15, (r, w) => Gen.kit(r).shuffle(Make.draw(r, FINANCE.pe, 10, w).concat(Make.pe(r, 5))), { secs: mins(15), stat: "pe", calc: true })],
     { firms: ["Private equity"], tip: "Have one real company ready that you'd buy, and why.", src: ["wsp", "soreno", "lboWalk"], unsure: ["These are asked live, not as a timed test. The clock is my choice."] });
-  add("pecase", "pe", "Case study and memo", "Final rounds and take-homes", ["1 short company pack", "Quick numbers, then risks", "Ends with a one-page memo", "60 minutes here"],
-    [set("Case study", 5, pack(FINANCE.peCases, "pecase"), { secs: mins(60), stat: "pe", calc: true })],
-    { firms: ["Private equity"], wide: true, tip: "Put the decision and the price in the first line. Everything after that is support.", src: ["wspb", "sorenoCase", "rtoPe", "pepath"], unsure: ["Take-homes run from 3 hours to a week with a 40-page pack. This is a short version. There are four companies here, and you get a new one each time until they run out."] });
+  add("pecase", "pe", "Case study and memo", "Final rounds and take-homes", ["1 short company pack", "Quick numbers, then risks", "Ends with a one-page memo", "60 minutes here", "No going back"],
+    [set("Case study", 5, pack(FINANCE.peCases, "pecase"), { secs: mins(60), back: false, stat: "pe", calc: true })],
+    { firms: ["Private equity"], wide: true, tip: "Put the decision and the price in the first line. Everything after that is support.", src: ["wspb", "sorenoCase", "rtoPe", "pepath"], unsure: ["Take-homes run from 3 hours to a week with a 40-page pack. This is a short version. In a real take-home you could go back and change an answer. Here you can't, as in an online case.", "There are four companies here, and you get a new one each time until they run out."] });
 
   /* ---------- analytics ---------- */
   add("dalong", "analytics", "Data analyst assessment", "CodeSignal, used by Capital One and others", ["6 questions on one table", "1 SQL task", "8 questions on several tables and statistics", "70 minutes in total"],
@@ -276,20 +278,20 @@ window.TESTS = (function () {
   add("dashtest", "analytics", "Charts and dashboards", "Business analyst tests and interviews", ["3 dashboards", "12 questions", "15 minutes"],
     [set("Dashboards", 12, r => fresh(r, DATA.dash, d => d.title).slice(0, 3).flatMap(d => mixed(r, d.qs).map(q => tag(Object.assign({ k: "mc", type: "Reading dashboards", exs: d.ex }, q), d.title))), { secs: mins(15), stat: "da", calc: true })],
     { firms: ["Data analyst"], wide: true, tip: "Say what changed, where, and since when, before you guess why.", src: ["autoda"], unsure: ["The format is this app's own. Reports describe the type of question, not a standard test."] });
-  add("dacase", "analytics", "Take-home analytics case", "Business analyst final rounds", ["1 brief with data", "Numbers first, then a written answer", "90 minutes here"],
-    [set("Analytics case", 4, pack(DATA.cases, "dacase"), { secs: mins(90), stat: "da", calc: true })],
-    { firms: ["Data analyst"], wide: true, tip: "The reader wants a decision. Put it in the first sentence, then two numbers that support it.", src: ["autoda"], unsure: ["Real take-homes usually give you a file and a few days. There are four cases here."] });
+  add("dacase", "analytics", "Take-home analytics case", "Business analyst final rounds", ["1 brief with data", "Numbers first, then a written answer", "90 minutes here", "No going back"],
+    [set("Analytics case", 4, pack(DATA.cases, "dacase"), { secs: mins(90), back: false, stat: "da", calc: true })],
+    { firms: ["Data analyst"], wide: true, tip: "The reader wants a decision. Put it in the first sentence, then two numbers that support it.", src: ["autoda"], unsure: ["Real take-homes usually give you a file and a few days, and you could go back and change an answer. Here you can't, as in an online case.", "There are four cases here."] });
 
   /* ---------- aptitude ---------- */
   add("shlg", "aptitude", "SHL general ability", "SHL Verify Interactive G+: PwC, Deloitte and others", ["24 questions", "36 minutes", "Numerical, inductive and deductive mixed", "Move, rank and fill in answers"],
     [set("General ability", 24, r => Make.shlMix(r), { secs: mins(36), back: false, stat: "shl", calc: true })],
     { firms: ["PwC", "Deloitte"], tip: "90 seconds each. For the people puzzles, draw five boxes and start with the clue that leaves the fewest places.", src: ["shlG", "shlNum", "shlInd", "gapShl", "cohesyve"], unsure: ["SHL confirms 24 questions and 36 minutes. The kinds of task come from prep sites.", "The real test adjusts to how you're doing. This one doesn't."] });
-  add("aonnum", "aptitude", "Aon numerical", "Morgan Stanley, Nomura and others (Aon scales)", ["37 statements", "12 minutes", "True, false or cannot say", "The data is spread over tabs"],
-    [set("Numerical", 37, r => Make.aonNum(r, 37), { secs: mins(12), quick: true, mark: -1, stat: "aon", calc: true })],
-    { firms: ["Morgan Stanley", "Nomura"], tip: "Read the statement, choose the tab, then look for the number. You aren't expected to finish.", src: ["aonNotes", "gfAon", "rtoMs"], unsure: ["How wrong answers are scored. Prep sites say they usually cost marks, and Aon doesn't say."] });
-  add("aonverbal", "aptitude", "Aon verbal", "Nomura and others (Aon scales)", ["Real test: 49 statements in 12 minutes", "Here: 25 in 6 minutes, at the same speed", "True, false or cannot say", "Texts in tabs"],
-    [set("Verbal", 25, r => { const v = least(r, VERBAL.aons.map(a => Object.assign({ name: a.company }, a)), "aon"), l = Gen.kit(r).shuffle(v.st).slice(0, 25); return { pick: "aon:" + v.name, tabs: v.tabs.map(t => ({ name: t.name, ex: { kind: "text", title: v.company + ": " + t.name, text: t.text } })), qs: l.map(([q, a, tab, why]) => ({ k: "tfc", type: "Statements across tabs", q, a, tab, why: `${why} (${v.tabs[tab].name} tab)` })) }; }, { secs: mins(6), quick: true, mark: -1, stat: "verbal" })],
-    { firms: ["Nomura"], tip: "About 15 seconds each. The tab name usually tells you where to look.", src: ["aonNotes", "gfAon"], unsure: ["How wrong answers are scored.", "There are two companies here, so it gets easier from the third time."] });
+  add("aonnum", "aptitude", "Aon numerical", "Morgan Stanley, Nomura and others (Aon scales)", ["37 statements", "12 minutes", "True, false or cannot say", "The data is spread over tabs", "No going back"],
+    [set("Numerical", 37, r => Make.aonNum(r, 37), { secs: mins(12), back: false, quick: true, mark: -1, stat: "aon", calc: true })],
+    { firms: ["Morgan Stanley", "Nomura"], tip: "Read the statement, choose the tab, then look for the number. You aren't expected to finish.", src: ["aonNotes", "gfAon", "aonBack", "rtoMs"], unsure: ["How wrong answers are scored. Prep sites say they usually cost marks, and Aon doesn't say."] });
+  add("aonverbal", "aptitude", "Aon verbal", "Nomura and others (Aon scales)", ["Real test: 49 statements in 12 minutes", "Here: 25 in 6 minutes, at the same speed", "True, false or cannot say", "Texts in tabs", "No going back"],
+    [set("Verbal", 25, r => { const v = least(r, VERBAL.aons.map(a => Object.assign({ name: a.company }, a)), "aon"), l = Gen.kit(r).shuffle(v.st).slice(0, 25); return { pick: "aon:" + v.name, tabs: v.tabs.map(t => ({ name: t.name, ex: { kind: "text", title: v.company + ": " + t.name, text: t.text } })), qs: l.map(([q, a, tab, why]) => ({ k: "tfc", type: "Statements across tabs", q, a, tab, why: `${why} (${v.tabs[tab].name} tab)` })) }; }, { secs: mins(6), back: false, quick: true, mark: -1, stat: "verbal" })],
+    { firms: ["Nomura"], tip: "About 15 seconds each. The tab name usually tells you where to look.", src: ["aonNotes", "gfAon", "aonBack"], unsure: ["How wrong answers are scored.", "There are two companies here, so it gets easier from the third time."] });
   add("switch", "aptitude", "Switch challenge", "Morgan Stanley, Nomura and others (Aon)", ["As many as you can", "6 minutes", "Find the code that reorders the shapes"],
     [set("Switch challenge", 40, r => Make.switcher(r, 40), { secs: mins(6), back: false, quick: true, endless: true, stat: "logic" })],
     { firms: ["Morgan Stanley", "Nomura"], tip: "Number the shapes above the gap 1 to 4. Then just read the numbers off the row below.", src: ["mcpAon", "logik", "rtoMs"], unsure: ["Aon's own practice papers couldn't be opened, so the layout follows two prep sites."] });
@@ -306,7 +308,7 @@ window.TESTS = (function () {
     { firms: ["BCG"], wide: true, tip: "Write down every number you work out. Later questions use them, and you can't go back to look.", src: ["bcgAnz", "scBcg", "mcHq", "casey", "casey2", "mccBcg", "mcBcg"], unsure: ["BCG confirms an online case for Australia and New Zealand. That it runs on HireQuotient for about 35 minutes comes from prep sites.", "Whether a calculator is allowed. Most guides say yes.", "Time to prepare for the video: 60 seconds or 5 minutes, depending on the source."] });
   add("redrock", "consulting", "Redrock study", "McKinsey Solve", ["35 minutes", "Investigate, analyse, write the report", "Then six short cases", "No going back"],
     [set("Study", 6, (r, w, o) => { const c = least(r, REDROCKS, "redrock"); if (o) o.study = c.name; return { pick: "redrock:" + c.name, exs: [c.text, c.table], title: c.name, qs: mixed(r, c.qs) }; }, { secs: mins(23), back: false, skip: false, stat: "case", calc: true }), set("Short cases", 6, (r, w, o) => ({ title: "Six short cases", qs: mixed(r, (REDROCKS.find(c => o && c.name === o.study) || least(r, REDROCKS, "redrock")).minis) }), { secs: mins(12), back: false, stat: "case", calc: true })],
-    { firms: ["McKinsey"], wide: true, tip: "Collect only what the question needs. In the real one you drag numbers into a journal, so label them.", src: ["solve", "solve2", "mck"], unsure: ["McKinsey doesn't publish the content or the scoring. It says no preparation is needed and that outside tools aren't allowed.", "The split between the two halves is my estimate.", "There are three studies here, so each one works best the first time."] });
+    { firms: ["McKinsey"], wide: true, tip: "Collect only what the question needs. In the real one you drag numbers into a journal, so label them.", src: ["solve", "solve2", "redBack", "mck"], unsure: ["McKinsey doesn't publish the content or the scoring. It says no preparation is needed and that outside tools aren't allowed.", "The split between the two halves is my estimate.", "Whether you can go back from the analysis to the investigation. Guides disagree, so here you can't. They agree that the report is one way.", "There are three studies here, so each one works best the first time."] });
   add("seawolf", "consulting", "Microbe sites", "Sea Wolf in McKinsey Solve", ["3 sites", "30 minutes", "Build a pool, then choose three microbes"], [game("seawolf")],
     { firms: ["McKinsey"], wide: true, src: ["solve", "solve2", "mck"], unsure: ["The real game has two more steps: choosing filters and sorting microbes between sites. I've left them out, since reports say most marks come from the final three.", "Scoring. Prep sites say 20% for each of five checks."] });
   add("casemaths", "consulting", "Case maths", "BCG, Bain, McKinsey case interviews", ["10 questions", "10 minutes", "No calculator"],

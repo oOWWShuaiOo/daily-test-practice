@@ -143,9 +143,10 @@ window.Runner = (function () {
   const unsaid = (q, a) => q.k === "self" && a.v === undefined && !a.gave;
   /* in a timed set, moving on from one of these counts as answering it: the working is on paper */
   const dealt = (q, a) => Kinds.given(q, a) || (q.k === "self" && !!a.gone && !a.skipped);
-  const locked = (P, a) => a.over || (real() && !P.back && a.gone);
+  /* P.back is off where the real test doesn't let you go back to a question. Then it's off in untimed practice too */
+  const locked = (P, a) => a.over || (!P.back && a.gone);
   function mark(q, a) { const g = Kinds.grade(q, a); a.s = g.s; a.ok = g.ok; return g; }
-  function jump(i) { const P = part(); if (P.kind !== "set" || P.clash || (real() && !P.back) || i < 0 || i >= P.qs.length) return; if (P.stage === "go") stamp(); delete P.tour; P.i = i; P.qspent = 0; P.stage = "go"; R.show(1); }
+  function jump(i) { const P = part(); if (P.kind !== "set" || P.clash || !P.back || i < 0 || i >= P.qs.length) return; if (P.stage === "go") stamp(); delete P.tour; P.i = i; P.qspent = 0; P.stage = "go"; R.show(1); }
   function step(timeout) {
     const P = part(), a = cur(); stamp(); a.gone = true; if (timeout) a.late = true;
     if (P.clash && P.i >= P.qs.length - 3) P.qs = P.qs.concat(Clash.more(P, R.run.opt));
@@ -153,7 +154,7 @@ window.Runner = (function () {
     P.qspent = 0;
     if (P.tour) { const n = P.tour.find(i => i > P.i); if (n !== undefined) { P.i = n; return R.show(1); } delete P.tour; P.stage = "check"; return R.show(1); }
     if (P.i + 1 < P.qs.length) { P.i++; return R.show(1); }
-    if ((real() && P.back) || (!real() && P.qs.some((q, i) => { const x = P.ans[i]; return !x || x.flag || !(x.over || x.skipped); }))) { P.stage = "check"; return R.show(1); }
+    if (P.back && (real() || P.qs.some((q, i) => { const x = P.ans[i]; return !x || x.flag || !(x.over || x.skipped); }))) { P.stage = "check"; return R.show(1); }
     endPart();
   }
   function forward() {
@@ -263,7 +264,7 @@ window.Runner = (function () {
   const Wait = (P, n) => `<section class="card mid">${Pebble.draw("sleep")}<h2>Part ${R.run.p + 1} of ${n}: ${esc(P.name)}</h2><p>${P.qs ? `${P.endless ? "As many as you can" : `${P.qs.length} questions`}${P.secs ? ` in ${UI.spell(P.secs)}` : ""}.` : P.secs ? UI.spell(P.secs) + "." : ""} ${P.nocalc ? "No calculator." : P.calc ? "You can use a calculator." : ""}${P.mark ? " A wrong answer costs a mark." : ""}</p><p>The clock is stopped. Take a breath.</p><button class="go" data-act="begin" data-focus>Start this part <kbd>Enter</kbd></button></section>`;
 
   function palette(P) {
-    if (P.endless || P.qs.length < 2 || P.qs.length > 60 || (real() && !P.back)) return "";
+    if (P.endless || P.qs.length < 2 || P.qs.length > 60 || !P.back) return "";
     return `<nav class="map" aria-label="Questions">${P.qs.map((q, i) => { const a = P.ans[i] || {}, got = !real() && a.over ? (unsaid(q, a) ? "has" : a.ok ? "right" : "wrong") : dealt(q, a) ? "has" : ""; return `<button data-act="jump" data-v="${i}" class="${got} ${i === P.i && P.stage === "go" ? "now" : ""} ${a.flag ? "flag" : ""}" aria-label="Question ${i + 1}${a.flag ? ", flagged" : ""}${got === "right" ? ", right" : got === "wrong" ? ", wrong" : got ? ", answered" : ""}" ${i === P.i && P.stage === "go" ? 'aria-current="true"' : ""}>${i + 1}</button>`; }).join("")}</nav>`;
   }
   /* has this one been dealt with? In practice that means its answer has been shown. */
@@ -286,13 +287,13 @@ window.Runner = (function () {
     const fb = show.reveal ? feedback(P, q, a) : "", calc = P.calc && !a.over ? `<div class="calc"><label for="calc">Calculator</label>${CodeKeys.digits("calc", `<input id="calc" autocomplete="off" placeholder="480 / 520 - 1">`)}<output id="calcout"></output></div>` : "";
     const lastOne = P.i + 1 >= P.qs.length, auto = q.k === "mc" || q.k === "tfc", self = q.k === "self", more = q.hint && (q.bank ? (+a.hint || 0) < q.hint : !a.hint);
     const stuck = prac && !a.over && (more || !self) ? `<p class="row stuck"><span class="tell">Stuck?</span>${more ? `<button data-act="hint">${a.hint ? `Next hint, ${+a.hint + 1} of ${q.hint}` : "Hint"} <kbd>H</kbd></button>` : ""}${self ? "" : `<button class="${more ? "quiet" : ""}" data-act="giveup">Show the answer</button>`}</p>` : "";
-    const nav = `<div class="nav">${prac || P.back ? `<button data-act="back" aria-label="Back" ${P.i ? "" : "disabled"}>${icon("left")}<span class="wide">Back</span></button>` : ""}${prac || P.back ? `<button data-act="flag" aria-label="${a.flag ? "Flagged" : "Flag"}" aria-pressed="${!!a.flag}">${icon("flag")}<span class="wide">${a.flag ? "Flagged" : "Flag"}</span> <kbd>F</kbd></button>` : ""}${!over && (prac || P.skip !== false) ? `<button data-act="skip">Skip <kbd>S</kbd></button>` : ""}${prac ? (a.over && unsaid(q, a) ? "" : a.over ? `<button class="go" data-act="next" data-focus>${lastOne ? "Finish" : "Next"} <kbd>Enter</kbd></button>` : auto ? "" : `<button class="go" data-act="next">${self ? "Show the solution" : "Check"} <kbd>Enter</kbd></button>`) : P.quick ? "" : `<button class="go" data-act="next">${lastOne ? "Finish" : "Next"} <kbd>Enter</kbd></button>`}</div>`;
+    const nav = `<div class="nav">${P.back ? `<button data-act="back" aria-label="Back" ${P.i ? "" : "disabled"}>${icon("left")}<span class="wide">Back</span></button>` : ""}${prac || P.back ? `<button data-act="flag" aria-label="${a.flag ? "Flagged" : "Flag"}" aria-pressed="${!!a.flag}">${icon("flag")}<span class="wide">${a.flag ? "Flagged" : "Flag"}</span> <kbd>F</kbd></button>` : ""}${!over && P.skip !== false ? `<button data-act="skip">Skip <kbd>S</kbd></button>` : ""}${prac ? (a.over && unsaid(q, a) ? "" : a.over ? `<button class="go" data-act="next" data-focus>${lastOne ? "Finish" : "Next"} <kbd>Enter</kbd></button>` : auto ? "" : `<button class="go" data-act="next">${self ? "Show the solution" : "Check"} <kbd>Enter</kbd></button>`) : P.quick ? "" : `<button class="go" data-act="next">${lastOne ? "Finish" : "Next"} <kbd>Enter</kbd></button>`}</div>`;
     const card = `<section class="card q ${R.fresh ? "fresh" : ""}">${head}${say}${ask}${Kinds.picture(q, a, show)}${Kinds.body(q, a, show)}${bad}${hint}${stuck}${fb}${nav}${calc}</section>`;
     const tabs = P.tabs ? tabbed(P, q, a) : "", side = `${P.i === 0 && P.intro ? `<div class="card soft">${paras(P.intro)}</div>` : ""}${tabs}${P.exs ? exhibits(P.exs) : ""}${q.exs ? exhibits(q.exs) : ""}${q.ex ? exhibits(q.ex) : ""}${q.k === "sql" || P.sqlpad || q.pad ? Kinds.schema(q.db || P.sqlpad || q.pad) : ""}`;
     const scratch = (P.sqlpad || q.pad) && q.k !== "sql" ? `<section class="card scratch"><h3>Try a query</h3>${Kinds.pad(P.sqlpad || q.pad, P.padtext, "pad", true, P.padout)}</section>` : "";
     const inner = q.k === "model" || (q.k === "sheet" && !side) ? card : side ? `<div class="two"><div class="side">${side}</div><div>${card}${scratch}</div></div>` : `<div class="solo">${card}</div>`;
-    const end = `<p class="row end">${R.run.sure ? `<span>End it here and mark what you've done?</span><button data-act="endnow">Yes, end it</button><button class="quiet" data-act="endno">Keep going</button>` : `<button class="quiet" data-act="endask">End ${R.run.mode === "real" ? "this part" : "here"} and see results</button>`}${P.nocalc && real() ? `<span class="tell">No calculator in this one.</span>` : ""}</p>`;
-    const fl = tourList(P, "flag").filter(i => i !== P.i), again = fl.length && (prac || P.back) && !P.endless ? `<button class="quiet" data-act="tour" data-v="flag">${icon("flag")}Go through ${fl.length} flagged</button>` : "";
+    const end = `<p class="row end">${R.run.sure ? `<span>End it here and mark what you've done?</span><button data-act="endnow">Yes, end it</button><button class="quiet" data-act="endno">Keep going</button>` : `<button class="quiet" data-act="endask">End ${R.run.mode === "real" ? "this part" : "here"} and see results</button>`}${P.nocalc && real() ? `<span class="tell">No calculator in this one.</span>` : ""}${!P.back && !P.quick && !P.clash && P.qs.length > 1 ? `<span class="tell">You can't go back to a question in this one.</span>` : ""}</p>`;
+    const fl = tourList(P, "flag").filter(i => i !== P.i), again = fl.length && P.back && !P.endless ? `<button class="quiet" data-act="tour" data-v="flag">${icon("flag")}Go through ${fl.length} flagged</button>` : "";
     return `${inner}<footer class="under qmap">${palette(P)}${end.replace('<p class="row end">', `<p class="row end">${R.run.sure ? "" : again}`)}</footer>`;
   }
   const tabbed = (P, q, a) => { const on = P.tab || 0, hit = a.over && !real() ? q.tab : -1; return `<div class="tabs" role="tablist">${P.tabs.map((t, i) => `<button role="tab" data-act="tab" data-v="${i}" aria-selected="${i === on}" class="${i === hit ? "hit" : ""}">${esc(t.name)}</button>`).join("")}</div>${exhibit(P.tabs[on].ex)}`; };
@@ -539,7 +540,7 @@ window.Runner = (function () {
     leave, begin() { const P = part(); P.wait = false; P.spent = 0; P.qspent = 0; R.show(1); },
     next: forward, back: () => jump(part().i - 1), jump: v => jump(+v),
     flag() { const a = cur(); a.flag = !a.flag; R.show(); },
-    skip() { const P = part(), a = cur(); if (P.clash) return Clash.skip(); if (locked(P, a) || (real() && P.skip === false)) return; if (!P.back || !real()) { delete a.v; delete a.draft; } a.skipped = true; a.bad = ""; step(); },
+    skip() { const P = part(), a = cur(); if (P.clash) return Clash.skip(); if (locked(P, a) || P.skip === false) return; if (!P.back || !real()) { delete a.v; delete a.draft; } a.skipped = true; a.bad = ""; step(); },
     hint() { const P = part(), a = cur(); a.hint = P.qs[P.i].bank ? Math.min((+a.hint || 0) + 1, P.qs[P.i].hint) : true; R.show(); },
     selfpick(v) { const [i, x] = v.split(":").map(Number), P = part(); P.ans[i].v = x; mark(P.qs[i], P.ans[i]); R.show(); },
     count() { const a = cur(); a.ok = true; a.s = 1; a.own = 1; a.tries = 0; R.show(); },
